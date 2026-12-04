@@ -19,10 +19,13 @@ use SentDm\Core\Contracts\BaseModel;
  *   receivedAt: string,
  *   accountID?: string|null,
  *   channel?: string|null,
+ *   currency?: string|null,
  *   media?: list<InboundMedia|InboundMediaShape>|null,
  *   messageID?: string|null,
  *   outboundNumber?: string|null,
+ *   price?: float|null,
  *   referral?: mixed,
+ *   segments?: int|null,
  *   sentAgentID?: string|null,
  *   sentInstanceID?: string|null,
  *   text?: string|null,
@@ -59,6 +62,12 @@ final class InboundMessageEventPayload implements BaseModel
     public ?string $channel;
 
     /**
+     * The currency of price: always USD. Sent with price and omitted without it.
+     */
+    #[Optional(nullable: true)]
+    public ?string $currency;
+
+    /**
      * Attachments the contact sent, present only on channels that carry them (mms today) and
      * omitted entirely otherwise.
      *
@@ -87,6 +96,12 @@ final class InboundMessageEventPayload implements BaseModel
     public ?string $outboundNumber;
 
     /**
+     * What receiving this message was charged, in USD. Omitted when it cost nothing.
+     */
+    #[Optional(nullable: true)]
+    public ?float $price;
+
+    /**
      * The ad the contact tapped to start the conversation, present only on whatsapp
      * messages sent from a Click to WhatsApp ad and omitted entirely otherwise.
      *
@@ -99,6 +114,13 @@ final class InboundMessageEventPayload implements BaseModel
      */
     #[Optional(nullable: true)]
     public mixed $referral;
+
+    /**
+     * The segments Price was charged for: always 1 for a received message. Omitted with
+     *             price.
+     */
+    #[Optional(nullable: true)]
+    public ?int $segments;
 
     /**
      * The Sent agent whose conversation this reply arrived in, when the contact is in one, as on the messages it sent.
@@ -159,10 +181,13 @@ final class InboundMessageEventPayload implements BaseModel
         string $receivedAt,
         ?string $accountID = null,
         ?string $channel = null,
+        ?string $currency = null,
         ?array $media = null,
         ?string $messageID = null,
         ?string $outboundNumber = null,
+        ?float $price = null,
         mixed $referral = null,
+        ?int $segments = null,
         ?string $sentAgentID = null,
         ?string $sentInstanceID = null,
         ?string $text = null,
@@ -175,10 +200,13 @@ final class InboundMessageEventPayload implements BaseModel
 
         null !== $accountID && $self['accountID'] = $accountID;
         null !== $channel && $self['channel'] = $channel;
+        null !== $currency && $self['currency'] = $currency;
         null !== $media && $self['media'] = $media;
         null !== $messageID && $self['messageID'] = $messageID;
         null !== $outboundNumber && $self['outboundNumber'] = $outboundNumber;
+        null !== $price && $self['price'] = $price;
         null !== $referral && $self['referral'] = $referral;
+        null !== $segments && $self['segments'] = $segments;
         null !== $sentAgentID && $self['sentAgentID'] = $sentAgentID;
         null !== $sentInstanceID && $self['sentInstanceID'] = $sentInstanceID;
         null !== $text && $self['text'] = $text;
@@ -232,6 +260,17 @@ final class InboundMessageEventPayload implements BaseModel
     }
 
     /**
+     * The currency of price: always USD. Sent with price and omitted without it.
+     */
+    public function withCurrency(?string $currency): self
+    {
+        $self = clone $this;
+        $self['currency'] = $currency;
+
+        return $self;
+    }
+
+    /**
      * Attachments the contact sent, present only on channels that carry them (mms today) and
      * omitted entirely otherwise.
      *
@@ -275,6 +314,17 @@ final class InboundMessageEventPayload implements BaseModel
     }
 
     /**
+     * What receiving this message was charged, in USD. Omitted when it cost nothing.
+     */
+    public function withPrice(?float $price): self
+    {
+        $self = clone $this;
+        $self['price'] = $price;
+
+        return $self;
+    }
+
+    /**
      * The ad the contact tapped to start the conversation, present only on whatsapp
      * messages sent from a Click to WhatsApp ad and omitted entirely otherwise.
      *
@@ -289,6 +339,18 @@ final class InboundMessageEventPayload implements BaseModel
     {
         $self = clone $this;
         $self['referral'] = $referral;
+
+        return $self;
+    }
+
+    /**
+     * The segments Price was charged for: always 1 for a received message. Omitted with
+     *             price.
+     */
+    public function withSegments(?int $segments): self
+    {
+        $self = clone $this;
+        $self['segments'] = $segments;
 
         return $self;
     }
