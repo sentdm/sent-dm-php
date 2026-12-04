@@ -37,7 +37,9 @@ interface VoiceContract
      * @param bool|null $defaultForAppCalls Body param: Make this the line app-originated calls are placed from when a voice token names no number.
      * Omit it and your first voice number takes that role; a later one leaves it where it is.
      * @param string|null $number Body param: One of your phone numbers, in E.164 format. Leave the field out entirely to be given a new one
-     * instead; sending it empty is a refused request rather than a request for a new number.
+     * instead; sending it empty is a refused request rather than a request for a new number. A new
+     * number carries calls only, with no SMS campaign: to call and text from one number, get it on one of your campaigns with POST /v3/channels/sms/US/TEN_DLC/numbers
+     * first and send it here once it has a sender_value.
      * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
      * Useful for testing integrations without actual execution
      * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.

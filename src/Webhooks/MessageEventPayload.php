@@ -19,13 +19,17 @@ use SentDm\Core\Contracts\BaseModel;
  *   agentID?: string|null,
  *   body?: string|null,
  *   channel?: string|null,
+ *   chargeID?: string|null,
+ *   currency?: string|null,
  *   messageID?: string|null,
  *   outboundNumber?: string|null,
  *   parentMessageID?: string|null,
+ *   price?: float|null,
  *   reason?: string|null,
  *   reasonCode?: string|null,
  *   scheduleReason?: string|null,
  *   scheduledAt?: string|null,
+ *   segments?: int|null,
  *   sentAgentID?: string|null,
  *   sentInstanceID?: string|null,
  *   templateID?: string|null,
@@ -74,6 +78,20 @@ final class MessageEventPayload implements BaseModel
     public ?string $channel;
 
     /**
+     * message.charged only: the charge this event reports, stable across a redelivery of it. A message can be
+     * charged more than once (a carrier-reported failure, then the delivery of the attempt it was rerouted to), and
+     * each charge is its own event with its own charge_id. Omitted on every other sub-type.
+     */
+    #[Optional('charge_id', nullable: true)]
+    public ?string $chargeID;
+
+    /**
+     * The currency of price: always USD. Sent with price and omitted without it.
+     */
+    #[Optional(nullable: true)]
+    public ?string $currency;
+
+    /**
      * The message this event describes. Stable across every event in the message's lifecycle, so
      * use it to correlate them.
      */
@@ -93,6 +111,13 @@ final class MessageEventPayload implements BaseModel
      */
     #[Optional('parent_message_id', nullable: true)]
     public ?string $parentMessageID;
+
+    /**
+     * message.charged only: what the message was charged, in USD, channel cost plus markup, for every
+     * segment. Omitted on every other sub-type, message.delivered and message.failed included.
+     */
+    #[Optional(nullable: true)]
+    public ?float $price;
 
     /**
      * A human-readable sentence for ReasonCode, for example "The recipient is not registered on
@@ -130,6 +155,13 @@ final class MessageEventPayload implements BaseModel
      */
     #[Optional('scheduled_at', nullable: true)]
     public ?string $scheduledAt;
+
+    /**
+     * The SMS segments Price was charged for; 1 on every other channel. Sent with
+     *             price and omitted with it or when not known.
+     */
+    #[Optional(nullable: true)]
+    public ?int $segments;
 
     /**
      * The Sent agent (Sent Agents) that sent this message, when one did. Not the RCS agent_id above:
@@ -194,13 +226,17 @@ final class MessageEventPayload implements BaseModel
         ?string $agentID = null,
         ?string $body = null,
         ?string $channel = null,
+        ?string $chargeID = null,
+        ?string $currency = null,
         ?string $messageID = null,
         ?string $outboundNumber = null,
         ?string $parentMessageID = null,
+        ?float $price = null,
         ?string $reason = null,
         ?string $reasonCode = null,
         ?string $scheduleReason = null,
         ?string $scheduledAt = null,
+        ?int $segments = null,
         ?string $sentAgentID = null,
         ?string $sentInstanceID = null,
         ?string $templateID = null,
@@ -215,13 +251,17 @@ final class MessageEventPayload implements BaseModel
         null !== $agentID && $self['agentID'] = $agentID;
         null !== $body && $self['body'] = $body;
         null !== $channel && $self['channel'] = $channel;
+        null !== $chargeID && $self['chargeID'] = $chargeID;
+        null !== $currency && $self['currency'] = $currency;
         null !== $messageID && $self['messageID'] = $messageID;
         null !== $outboundNumber && $self['outboundNumber'] = $outboundNumber;
         null !== $parentMessageID && $self['parentMessageID'] = $parentMessageID;
+        null !== $price && $self['price'] = $price;
         null !== $reason && $self['reason'] = $reason;
         null !== $reasonCode && $self['reasonCode'] = $reasonCode;
         null !== $scheduleReason && $self['scheduleReason'] = $scheduleReason;
         null !== $scheduledAt && $self['scheduledAt'] = $scheduledAt;
+        null !== $segments && $self['segments'] = $segments;
         null !== $sentAgentID && $self['sentAgentID'] = $sentAgentID;
         null !== $sentInstanceID && $self['sentInstanceID'] = $sentInstanceID;
         null !== $templateID && $self['templateID'] = $templateID;
@@ -292,6 +332,30 @@ final class MessageEventPayload implements BaseModel
     }
 
     /**
+     * message.charged only: the charge this event reports, stable across a redelivery of it. A message can be
+     * charged more than once (a carrier-reported failure, then the delivery of the attempt it was rerouted to), and
+     * each charge is its own event with its own charge_id. Omitted on every other sub-type.
+     */
+    public function withChargeID(?string $chargeID): self
+    {
+        $self = clone $this;
+        $self['chargeID'] = $chargeID;
+
+        return $self;
+    }
+
+    /**
+     * The currency of price: always USD. Sent with price and omitted without it.
+     */
+    public function withCurrency(?string $currency): self
+    {
+        $self = clone $this;
+        $self['currency'] = $currency;
+
+        return $self;
+    }
+
+    /**
      * The message this event describes. Stable across every event in the message's lifecycle, so
      * use it to correlate them.
      */
@@ -323,6 +387,18 @@ final class MessageEventPayload implements BaseModel
     {
         $self = clone $this;
         $self['parentMessageID'] = $parentMessageID;
+
+        return $self;
+    }
+
+    /**
+     * message.charged only: what the message was charged, in USD, channel cost plus markup, for every
+     * segment. Omitted on every other sub-type, message.delivered and message.failed included.
+     */
+    public function withPrice(?float $price): self
+    {
+        $self = clone $this;
+        $self['price'] = $price;
 
         return $self;
     }
@@ -380,6 +456,18 @@ final class MessageEventPayload implements BaseModel
     {
         $self = clone $this;
         $self['scheduledAt'] = $scheduledAt;
+
+        return $self;
+    }
+
+    /**
+     * The SMS segments Price was charged for; 1 on every other channel. Sent with
+     *             price and omitted with it or when not known.
+     */
+    public function withSegments(?int $segments): self
+    {
+        $self = clone $this;
+        $self['segments'] = $segments;
 
         return $self;
     }
