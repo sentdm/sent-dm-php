@@ -41,7 +41,7 @@ interface MarketsContract
     /**
      * @api
      *
-     * @param string $type Path param: Sender type, e.g. 10dlc (or ten_dlc), local or alphanumeric. Only 10dlc in us declares a brand.
+     * @param string $type Path param: Sender type, e.g. 10dlc (or ten_dlc), local or alphanumeric. Only 10dlc in us declares a brand; every market takes its answers.
      * @param string $channel Path param: The channel: `sms`. Other channels are `501` until they have markets
      * @param string $country Path param: ISO 3166-1 alpha-2 country code, e.g. us
      * @param MarketCompliance|MarketComplianceShape $compliance Body param: The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.

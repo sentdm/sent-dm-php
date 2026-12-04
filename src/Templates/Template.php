@@ -18,6 +18,9 @@ use SentDm\Core\Contracts\BaseModel;
  *   customerID: string,
  *   id?: string|null,
  *   autoReplyAction?: string|null,
+ *   autoReplyChannel?: string|null,
+ *   autoReplyNumberType?: string|null,
+ *   autoReplySender?: string|null,
  *   category?: string|null,
  *   channels?: list<string>|null,
  *   createdAt?: \DateTimeInterface|null,
@@ -64,6 +67,20 @@ final class Template implements BaseModel
      */
     #[Optional('auto_reply_action', nullable: true)]
     public ?string $autoReplyAction;
+
+    /**
+     * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
+     * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one
+     * of the account's own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+     */
+    #[Optional('auto_reply_channel', nullable: true)]
+    public ?string $autoReplyChannel;
+
+    #[Optional('auto_reply_number_type', nullable: true)]
+    public ?string $autoReplyNumberType;
+
+    #[Optional('auto_reply_sender', nullable: true)]
+    public ?string $autoReplySender;
 
     /**
      * Template category: MARKETING, UTILITY, AUTHENTICATION.
@@ -181,6 +198,9 @@ final class Template implements BaseModel
         string $customerID,
         ?string $id = null,
         ?string $autoReplyAction = null,
+        ?string $autoReplyChannel = null,
+        ?string $autoReplyNumberType = null,
+        ?string $autoReplySender = null,
         ?string $category = null,
         ?array $channels = null,
         ?\DateTimeInterface $createdAt = null,
@@ -199,6 +219,9 @@ final class Template implements BaseModel
 
         null !== $id && $self['id'] = $id;
         null !== $autoReplyAction && $self['autoReplyAction'] = $autoReplyAction;
+        null !== $autoReplyChannel && $self['autoReplyChannel'] = $autoReplyChannel;
+        null !== $autoReplyNumberType && $self['autoReplyNumberType'] = $autoReplyNumberType;
+        null !== $autoReplySender && $self['autoReplySender'] = $autoReplySender;
         null !== $category && $self['category'] = $category;
         null !== $channels && $self['channels'] = $channels;
         null !== $createdAt && $self['createdAt'] = $createdAt;
@@ -254,6 +277,35 @@ final class Template implements BaseModel
     {
         $self = clone $this;
         $self['autoReplyAction'] = $autoReplyAction;
+
+        return $self;
+    }
+
+    /**
+     * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
+     * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one
+     * of the account's own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+     */
+    public function withAutoReplyChannel(?string $autoReplyChannel): self
+    {
+        $self = clone $this;
+        $self['autoReplyChannel'] = $autoReplyChannel;
+
+        return $self;
+    }
+
+    public function withAutoReplyNumberType(?string $autoReplyNumberType): self
+    {
+        $self = clone $this;
+        $self['autoReplyNumberType'] = $autoReplyNumberType;
+
+        return $self;
+    }
+
+    public function withAutoReplySender(?string $autoReplySender): self
+    {
+        $self = clone $this;
+        $self['autoReplySender'] = $autoReplySender;
 
         return $self;
     }
