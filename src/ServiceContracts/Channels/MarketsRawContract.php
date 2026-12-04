@@ -42,7 +42,7 @@ interface MarketsRawContract
     /**
      * @api
      *
-     * @param string $type Path param: Sender type, e.g. 10dlc (or ten_dlc), local or alphanumeric. Only 10dlc in us declares a brand.
+     * @param string $type Path param: Sender type, e.g. 10dlc (or ten_dlc), local or alphanumeric. Only 10dlc in us declares a brand; every market takes its answers.
      * @param array<string,mixed>|MarketUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
