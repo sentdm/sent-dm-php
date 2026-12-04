@@ -31,6 +31,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   accountID?: string|null,
  *   agentID?: string|null,
  *   channel?: string|null,
+ *   currency?: string|null,
  *   durationSeconds?: int|null,
  *   mode?: string|null,
  *   number?: string|null,
@@ -68,6 +69,12 @@ final class CallEventPayload implements BaseModel
      */
     #[Optional]
     public ?string $channel;
+
+    /**
+     * The currency of price: always USD. Sent with price and omitted without it.
+     */
+    #[Optional(nullable: true)]
+    public ?string $currency;
 
     /**
      * How long the call lasted. Only on call.completed.
@@ -144,6 +151,7 @@ final class CallEventPayload implements BaseModel
         ?string $accountID = null,
         ?string $agentID = null,
         ?string $channel = null,
+        ?string $currency = null,
         ?int $durationSeconds = null,
         ?string $mode = null,
         ?string $number = null,
@@ -159,6 +167,7 @@ final class CallEventPayload implements BaseModel
         null !== $accountID && $self['accountID'] = $accountID;
         null !== $agentID && $self['agentID'] = $agentID;
         null !== $channel && $self['channel'] = $channel;
+        null !== $currency && $self['currency'] = $currency;
         null !== $durationSeconds && $self['durationSeconds'] = $durationSeconds;
         null !== $mode && $self['mode'] = $mode;
         null !== $number && $self['number'] = $number;
@@ -210,6 +219,17 @@ final class CallEventPayload implements BaseModel
     {
         $self = clone $this;
         $self['channel'] = $channel;
+
+        return $self;
+    }
+
+    /**
+     * The currency of price: always USD. Sent with price and omitted without it.
+     */
+    public function withCurrency(?string $currency): self
+    {
+        $self = clone $this;
+        $self['currency'] = $currency;
 
         return $self;
     }

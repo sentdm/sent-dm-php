@@ -22,6 +22,8 @@ use SentDm\Core\Contracts\BaseModel;
  *   minLength?: int|null,
  *   notes?: string|null,
  *   options?: list<string>|null,
+ *   pattern?: string|null,
+ *   patternMessage?: string|null,
  *   required?: bool|null,
  *   requiredWhen?: string|null,
  *   type?: string|null,
@@ -104,6 +106,19 @@ final class ComplianceRequirement implements BaseModel
     public ?array $options;
 
     /**
+     * Regular expression the value must match, where the market sets one. Matched against the trimmed value; a number
+     * is matched as written.
+     */
+    #[Optional(nullable: true)]
+    public ?string $pattern;
+
+    /**
+     * What a value that does not match pattern is refused with, where the market words it.
+     */
+    #[Optional('pattern_message', nullable: true)]
+    public ?string $patternMessage;
+
+    /**
      * Whether the market always demands this value.
      */
     #[Optional]
@@ -148,6 +163,8 @@ final class ComplianceRequirement implements BaseModel
         ?int $minLength = null,
         ?string $notes = null,
         ?array $options = null,
+        ?string $pattern = null,
+        ?string $patternMessage = null,
         ?bool $required = null,
         ?string $requiredWhen = null,
         ?string $type = null,
@@ -164,6 +181,8 @@ final class ComplianceRequirement implements BaseModel
         null !== $minLength && $self['minLength'] = $minLength;
         null !== $notes && $self['notes'] = $notes;
         null !== $options && $self['options'] = $options;
+        null !== $pattern && $self['pattern'] = $pattern;
+        null !== $patternMessage && $self['patternMessage'] = $patternMessage;
         null !== $required && $self['required'] = $required;
         null !== $requiredWhen && $self['requiredWhen'] = $requiredWhen;
         null !== $type && $self['type'] = $type;
@@ -288,6 +307,29 @@ final class ComplianceRequirement implements BaseModel
     {
         $self = clone $this;
         $self['options'] = $options;
+
+        return $self;
+    }
+
+    /**
+     * Regular expression the value must match, where the market sets one. Matched against the trimmed value; a number
+     * is matched as written.
+     */
+    public function withPattern(?string $pattern): self
+    {
+        $self = clone $this;
+        $self['pattern'] = $pattern;
+
+        return $self;
+    }
+
+    /**
+     * What a value that does not match pattern is refused with, where the market words it.
+     */
+    public function withPatternMessage(?string $patternMessage): self
+    {
+        $self = clone $this;
+        $self['patternMessage'] = $patternMessage;
 
         return $self;
     }
