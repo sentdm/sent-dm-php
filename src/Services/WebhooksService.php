@@ -47,7 +47,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Creates a new webhook endpoint for the authenticated customer. A webhook is version 2 unless the request sets webhook_version to 1: Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule, so retry_count and timeout_seconds apply to version 1 only. sender_profile applies to version 1 only and is ignored on version 2; is_inheritable applies to version 2 only. A version 1 webhook's response returns its sender_profile selection, with an empty event_types when it is not cloned onto sender profiles; a version 2 webhook's response leaves sender_profile out.
+     * Creates a new webhook endpoint for the authenticated customer. Every new webhook is version 2: Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule. webhook_version, sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles through is_inheritable. The response leaves sender_profile out.
      *
      * @param string|null $agentID Body param: One of your Sent agents: the webhook then receives only that agent's events, its agent events and the
      * messages it sent or received, and is never inheritable: is_inheritable set with it is refused. Only the account
@@ -59,15 +59,15 @@ final class WebhooksService implements WebhooksContract
      * @param bool $isInheritable Body param: Also delivers every sender profile's events to this webhook, at the same URL and with the same signing
      * secret, and lets each profile see the webhook and read the events about itself. Off by default: the
      * organization's own events only. Only an organization's version 2 webhook can set it.
-     * @param int $retryCount Body param: Delivery retries. Applies to version 1 only: Svix retries a version 2 webhook on its own schedule.
+     * @param int $retryCount body param: Accepted and ignored: Svix retries a webhook on its own schedule
      * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
      * Useful for testing integrations without actual execution
      * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile Body param: Request-only: the events an organization webhook's sender profile clones receive, one clone per existing
      * and future profile. A version 1 webhook's responses report it as WebhookSenderProfileV3Response.
-     * @param int $timeoutSeconds Body param: Delivery timeout. Applies to version 1 only.
-     * @param int|null $webhookVersion body param: Who delivers the webhook: 2, the default, is delivered by Svix and signed with the
-     * webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older
-     * delivery, signed with the X-Webhook-* headers, which will be retired
+     * @param int $timeoutSeconds body param: Accepted and ignored: the delivery timeout is Svix's
+     * @param int|null $webhookVersion Body param: Accepted and ignored: every new webhook is version 2, delivered by Svix and signed with the
+     * webhook-id, webhook-timestamp and webhook-signature headers. 1 was the older
+     * delivery, signed with the X-Webhook-* headers, which is being retired.
      * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
      * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
      * @param RequestOpts|null $requestOptions
@@ -140,7 +140,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Updates an existing webhook for the authenticated customer. Its version does not change. sender_profile applies to a version 1 webhook and is_inheritable to a version 2 one; retry_count and timeout_seconds apply to version 1 only. A version 1 webhook's response returns its sender_profile selection as saved; a version 2 webhook's response leaves sender_profile out.
+     * Updates an existing webhook for the authenticated customer. Its version does not change. sender_profile is accepted and ignored: a webhook reaches sender profiles through is_inheritable, which applies to a version 2 webhook. retry_count and timeout_seconds apply to version 1 only. A version 1 webhook's response returns the sender_profile selection it already has; a version 2 webhook's response leaves sender_profile out.
      *
      * @param string $id Path param
      * @param string $displayName Body param
