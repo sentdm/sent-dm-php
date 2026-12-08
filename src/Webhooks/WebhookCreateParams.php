@@ -11,7 +11,7 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
- * Creates a new webhook endpoint for the authenticated customer. A webhook is version 2 unless the request sets webhook_version to 1: Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule, so retry_count and timeout_seconds apply to version 1 only. sender_profile applies to version 1 only and is ignored on version 2; is_inheritable applies to version 2 only. A version 1 webhook's response returns its sender_profile selection, with an empty event_types when it is not cloned onto sender profiles; a version 2 webhook's response leaves sender_profile out.
+ * Creates a new webhook endpoint for the authenticated customer. Every new webhook is version 2: Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule. webhook_version, sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles through is_inheritable. The response leaves sender_profile out.
  *
  * @see SentDm\Services\WebhooksService::create()
  *
@@ -70,7 +70,7 @@ final class WebhookCreateParams implements BaseModel
     public ?bool $isInheritable;
 
     /**
-     * Delivery retries. Applies to version 1 only: Svix retries a version 2 webhook on its own schedule.
+     * Accepted and ignored: Svix retries a webhook on its own schedule.
      */
     #[Optional('retry_count')]
     public ?int $retryCount;
@@ -90,15 +90,15 @@ final class WebhookCreateParams implements BaseModel
     public ?WebhookSenderProfileConfig $senderProfile;
 
     /**
-     * Delivery timeout. Applies to version 1 only.
+     * Accepted and ignored: the delivery timeout is Svix's.
      */
     #[Optional('timeout_seconds')]
     public ?int $timeoutSeconds;
 
     /**
-     * Who delivers the webhook: 2, the default, is delivered by Svix and signed with the
-     * webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older
-     * delivery, signed with the X-Webhook-* headers, which will be retired.
+     * Accepted and ignored: every new webhook is version 2, delivered by Svix and signed with the
+     * webhook-id, webhook-timestamp and webhook-signature headers. 1 was the older
+     * delivery, signed with the X-Webhook-* headers, which is being retired.
      */
     #[Optional('webhook_version', nullable: true)]
     public ?int $webhookVersion;
@@ -222,7 +222,7 @@ final class WebhookCreateParams implements BaseModel
     }
 
     /**
-     * Delivery retries. Applies to version 1 only: Svix retries a version 2 webhook on its own schedule.
+     * Accepted and ignored: Svix retries a webhook on its own schedule.
      */
     public function withRetryCount(int $retryCount): self
     {
@@ -260,7 +260,7 @@ final class WebhookCreateParams implements BaseModel
     }
 
     /**
-     * Delivery timeout. Applies to version 1 only.
+     * Accepted and ignored: the delivery timeout is Svix's.
      */
     public function withTimeoutSeconds(int $timeoutSeconds): self
     {
@@ -271,9 +271,9 @@ final class WebhookCreateParams implements BaseModel
     }
 
     /**
-     * Who delivers the webhook: 2, the default, is delivered by Svix and signed with the
-     * webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older
-     * delivery, signed with the X-Webhook-* headers, which will be retired.
+     * Accepted and ignored: every new webhook is version 2, delivered by Svix and signed with the
+     * webhook-id, webhook-timestamp and webhook-signature headers. 1 was the older
+     * delivery, signed with the X-Webhook-* headers, which is being retired.
      */
     public function withWebhookVersion(?int $webhookVersion): self
     {

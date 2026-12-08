@@ -11,7 +11,7 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
- * Updates an existing webhook for the authenticated customer. Its version does not change. sender_profile applies to a version 1 webhook and is_inheritable to a version 2 one; retry_count and timeout_seconds apply to version 1 only. A version 1 webhook's response returns its sender_profile selection as saved; a version 2 webhook's response leaves sender_profile out.
+ * Updates an existing webhook for the authenticated customer. Its version does not change. sender_profile is accepted and ignored: a webhook reaches sender profiles through is_inheritable, which applies to a version 2 webhook. retry_count and timeout_seconds apply to version 1 only. A version 1 webhook's response returns the sender_profile selection it already has; a version 2 webhook's response leaves sender_profile out.
  *
  * @see SentDm\Services\WebhooksService::update()
  *
