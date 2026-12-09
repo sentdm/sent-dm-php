@@ -47,7 +47,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Creates a new webhook endpoint for the authenticated customer. A webhook is version 2 unless the request sets webhook_version to 1: Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule, so retry_count and timeout_seconds apply to version 1 only. sender_profile applies to version 1 only and is ignored on version 2; is_inheritable applies to version 2 only. A version 1 webhook's response returns its sender_profile selection, with an empty event_types when it is not cloned onto sender profiles; a version 2 webhook's response leaves sender_profile out.
+     * Creates a new webhook endpoint for the authenticated customer. Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule. sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles through is_inheritable.
      *
      * @param string|null $agentID Body param: One of your Sent agents: the webhook then receives only that agent's events, its agent events and the
      * messages it sent or received, and is never inheritable: is_inheritable set with it is refused. Only the account
@@ -59,15 +59,11 @@ final class WebhooksService implements WebhooksContract
      * @param bool $isInheritable Body param: Also delivers every sender profile's events to this webhook, at the same URL and with the same signing
      * secret, and lets each profile see the webhook and read the events about itself. Off by default: the
      * organization's own events only. Only an organization's version 2 webhook can set it.
-     * @param int $retryCount Body param: Delivery retries. Applies to version 1 only: Svix retries a version 2 webhook on its own schedule.
+     * @param int $retryCount body param: Accepted and ignored: Svix retries a webhook on its own schedule
      * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
      * Useful for testing integrations without actual execution
-     * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile Body param: Request-only: the events an organization webhook's sender profile clones receive, one clone per existing
-     * and future profile. A version 1 webhook's responses report it as WebhookSenderProfileV3Response.
-     * @param int $timeoutSeconds Body param: Delivery timeout. Applies to version 1 only.
-     * @param int|null $webhookVersion body param: Who delivers the webhook: 2, the default, is delivered by Svix and signed with the
-     * webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older
-     * delivery, signed with the X-Webhook-* headers, which will be retired
+     * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile body param: Request-only, accepted and ignored: the selection sender profile copies of a webhook once received
+     * @param int $timeoutSeconds body param: Accepted and ignored: the delivery timeout is Svix's
      * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
      * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
      * @param RequestOpts|null $requestOptions
@@ -85,7 +81,6 @@ final class WebhooksService implements WebhooksContract
         ?bool $sandbox = null,
         WebhookSenderProfileConfig|array|null $senderProfile = null,
         ?int $timeoutSeconds = null,
-        ?int $webhookVersion = null,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -102,7 +97,6 @@ final class WebhooksService implements WebhooksContract
                 'sandbox' => $sandbox,
                 'senderProfile' => $senderProfile,
                 'timeoutSeconds' => $timeoutSeconds,
-                'webhookVersion' => $webhookVersion,
                 'idempotencyKey' => $idempotencyKey,
                 'xProfileID' => $xProfileID,
             ],
@@ -117,7 +111,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Retrieves a single webhook by ID for the authenticated customer. A version 1 webhook includes its sender_profile selection.
+     * Retrieves a single webhook by ID for the authenticated customer.
      *
      * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
      * @param RequestOpts|null $requestOptions
@@ -140,7 +134,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Updates an existing webhook for the authenticated customer. Its version does not change. sender_profile applies to a version 1 webhook and is_inheritable to a version 2 one; retry_count and timeout_seconds apply to version 1 only. A version 1 webhook's response returns its sender_profile selection as saved; a version 2 webhook's response leaves sender_profile out.
+     * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and timeout_seconds are accepted and ignored: a webhook reaches sender profiles through is_inheritable, and Svix retries it on its own schedule.
      *
      * @param string $id Path param
      * @param string $displayName Body param
@@ -153,8 +147,7 @@ final class WebhooksService implements WebhooksContract
      * @param int $retryCount Body param
      * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
      * Useful for testing integrations without actual execution
-     * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile Body param: Request-only: the events an organization webhook's sender profile clones receive, one clone per existing
-     * and future profile. A version 1 webhook's responses report it as WebhookSenderProfileV3Response.
+     * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile body param: Request-only, accepted and ignored: the selection sender profile copies of a webhook once received
      * @param int $timeoutSeconds Body param
      * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
      * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
@@ -202,7 +195,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Retrieves a paginated list of webhooks for the authenticated customer. Each version 1 webhook includes its sender_profile selection.
+     * Retrieves a paginated list of webhooks for the authenticated customer.
      *
      * @param string|null $agentID query param: Only the webhooks of this Sent agent
      * @param bool|null $isActive Query param
@@ -290,7 +283,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Retrieves a paginated list of delivery events for the specified webhook, newest first. If the webhook is cloned onto your sender profiles (version 1) or inheritable by them (version 2, is_inheritable), the list includes their events; read payload.account_id to tell whose event it is. A sender profile may read its organization's inheritable webhook too, and gets the events about itself.
+     * Retrieves a paginated list of delivery events for the specified webhook, newest first. If the webhook is inheritable by your sender profiles (is_inheritable), the list includes their events; read payload.account_id to tell whose event it is. A sender profile may read its organization's inheritable webhook too, and gets the events about itself.
      *
      * @param string $id Path param
      * @param int $page Query param
@@ -329,7 +322,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Generates a new signing secret for the specified webhook. A version 1 webhook's old secret stops verifying at once. A version 2 webhook's deliveries are signed with the new secret at once, and with the old one as well for the next 24 hours, so a receiver can switch over without rejecting any; after that the old secret no longer verifies.
+     * Generates a new signing secret for the specified webhook. Deliveries are signed with the new secret at once, and with the old one as well for the next 24 hours, so a receiver can switch over without rejecting any; after that the old secret no longer verifies.
      *
      * @param string $id Path param
      * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
