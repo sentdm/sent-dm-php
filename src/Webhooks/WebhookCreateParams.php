@@ -11,7 +11,7 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
- * Creates a new webhook endpoint for the authenticated customer. Every new webhook is version 2: Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule. webhook_version, sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles through is_inheritable. The response leaves sender_profile out.
+ * Creates a new webhook endpoint for the authenticated customer. Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule. sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles through is_inheritable.
  *
  * @see SentDm\Services\WebhooksService::create()
  *
@@ -28,7 +28,6 @@ use SentDm\Core\Conversion\ListOf;
  *   sandbox?: bool|null,
  *   senderProfile?: null|WebhookSenderProfileConfig|WebhookSenderProfileConfigShape,
  *   timeoutSeconds?: int|null,
- *   webhookVersion?: int|null,
  *   idempotencyKey?: string|null,
  *   xProfileID?: string|null,
  * }
@@ -83,8 +82,7 @@ final class WebhookCreateParams implements BaseModel
     public ?bool $sandbox;
 
     /**
-     * Request-only: the events an organization webhook's sender profile clones receive, one clone per existing
-     * and future profile. A version 1 webhook's responses report it as WebhookSenderProfileV3Response.
+     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once received.
      */
     #[Optional('sender_profile', nullable: true)]
     public ?WebhookSenderProfileConfig $senderProfile;
@@ -94,14 +92,6 @@ final class WebhookCreateParams implements BaseModel
      */
     #[Optional('timeout_seconds')]
     public ?int $timeoutSeconds;
-
-    /**
-     * Accepted and ignored: every new webhook is version 2, delivered by Svix and signed with the
-     * webhook-id, webhook-timestamp and webhook-signature headers. 1 was the older
-     * delivery, signed with the X-Webhook-* headers, which is being retired.
-     */
-    #[Optional('webhook_version', nullable: true)]
-    public ?int $webhookVersion;
 
     #[Optional]
     public ?string $idempotencyKey;
@@ -134,7 +124,6 @@ final class WebhookCreateParams implements BaseModel
         ?bool $sandbox = null,
         WebhookSenderProfileConfig|array|null $senderProfile = null,
         ?int $timeoutSeconds = null,
-        ?int $webhookVersion = null,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
     ): self {
@@ -150,7 +139,6 @@ final class WebhookCreateParams implements BaseModel
         null !== $sandbox && $self['sandbox'] = $sandbox;
         null !== $senderProfile && $self['senderProfile'] = $senderProfile;
         null !== $timeoutSeconds && $self['timeoutSeconds'] = $timeoutSeconds;
-        null !== $webhookVersion && $self['webhookVersion'] = $webhookVersion;
         null !== $idempotencyKey && $self['idempotencyKey'] = $idempotencyKey;
         null !== $xProfileID && $self['xProfileID'] = $xProfileID;
 
@@ -245,8 +233,7 @@ final class WebhookCreateParams implements BaseModel
     }
 
     /**
-     * Request-only: the events an organization webhook's sender profile clones receive, one clone per existing
-     * and future profile. A version 1 webhook's responses report it as WebhookSenderProfileV3Response.
+     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once received.
      *
      * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile
      */
@@ -266,19 +253,6 @@ final class WebhookCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['timeoutSeconds'] = $timeoutSeconds;
-
-        return $self;
-    }
-
-    /**
-     * Accepted and ignored: every new webhook is version 2, delivered by Svix and signed with the
-     * webhook-id, webhook-timestamp and webhook-signature headers. 1 was the older
-     * delivery, signed with the X-Webhook-* headers, which is being retired.
-     */
-    public function withWebhookVersion(?int $webhookVersion): self
-    {
-        $self = clone $this;
-        $self['webhookVersion'] = $webhookVersion;
 
         return $self;
     }
