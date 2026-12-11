@@ -64,6 +64,7 @@ final class WebhooksRawService implements WebhooksRawContract
      *   sandbox?: bool,
      *   senderProfile?: WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null,
      *   timeoutSeconds?: int,
+     *   webhookVersion?: int|null,
      *   idempotencyKey?: string,
      *   xProfileID?: string,
      * }|WebhookCreateParams $params

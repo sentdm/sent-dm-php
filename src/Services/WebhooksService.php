@@ -64,6 +64,7 @@ final class WebhooksService implements WebhooksContract
      * Useful for testing integrations without actual execution
      * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile body param: Request-only, accepted and ignored: the selection sender profile copies of a webhook once received
      * @param int $timeoutSeconds body param: Accepted and ignored: the delivery timeout is Svix's
+     * @param int|null $webhookVersion body param: Deprecated and ignored: every webhook is version 2, delivered by Svix
      * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
      * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
      * @param RequestOpts|null $requestOptions
@@ -81,6 +82,7 @@ final class WebhooksService implements WebhooksContract
         ?bool $sandbox = null,
         WebhookSenderProfileConfig|array|null $senderProfile = null,
         ?int $timeoutSeconds = null,
+        ?int $webhookVersion = null,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -97,6 +99,7 @@ final class WebhooksService implements WebhooksContract
                 'sandbox' => $sandbox,
                 'senderProfile' => $senderProfile,
                 'timeoutSeconds' => $timeoutSeconds,
+                'webhookVersion' => $webhookVersion,
                 'idempotencyKey' => $idempotencyKey,
                 'xProfileID' => $xProfileID,
             ],

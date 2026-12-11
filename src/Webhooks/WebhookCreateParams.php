@@ -28,6 +28,7 @@ use SentDm\Core\Conversion\ListOf;
  *   sandbox?: bool|null,
  *   senderProfile?: null|WebhookSenderProfileConfig|WebhookSenderProfileConfigShape,
  *   timeoutSeconds?: int|null,
+ *   webhookVersion?: int|null,
  *   idempotencyKey?: string|null,
  *   xProfileID?: string|null,
  * }
@@ -93,6 +94,14 @@ final class WebhookCreateParams implements BaseModel
     #[Optional('timeout_seconds')]
     public ?int $timeoutSeconds;
 
+    /**
+     * @deprecated
+     *
+     * Deprecated and ignored: every webhook is version 2, delivered by Svix
+     */
+    #[Optional('webhook_version', nullable: true)]
+    public ?int $webhookVersion;
+
     #[Optional]
     public ?string $idempotencyKey;
 
@@ -124,6 +133,7 @@ final class WebhookCreateParams implements BaseModel
         ?bool $sandbox = null,
         WebhookSenderProfileConfig|array|null $senderProfile = null,
         ?int $timeoutSeconds = null,
+        ?int $webhookVersion = null,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
     ): self {
@@ -139,6 +149,7 @@ final class WebhookCreateParams implements BaseModel
         null !== $sandbox && $self['sandbox'] = $sandbox;
         null !== $senderProfile && $self['senderProfile'] = $senderProfile;
         null !== $timeoutSeconds && $self['timeoutSeconds'] = $timeoutSeconds;
+        null !== $webhookVersion && $self['webhookVersion'] = $webhookVersion;
         null !== $idempotencyKey && $self['idempotencyKey'] = $idempotencyKey;
         null !== $xProfileID && $self['xProfileID'] = $xProfileID;
 
@@ -253,6 +264,17 @@ final class WebhookCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['timeoutSeconds'] = $timeoutSeconds;
+
+        return $self;
+    }
+
+    /**
+     * Deprecated and ignored: every webhook is version 2, delivered by Svix.
+     */
+    public function withWebhookVersion(?int $webhookVersion): self
+    {
+        $self = clone $this;
+        $self['webhookVersion'] = $webhookVersion;
 
         return $self;
     }

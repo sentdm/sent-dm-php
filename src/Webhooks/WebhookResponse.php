@@ -10,6 +10,8 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
+ * @phpstan-import-type WebhookSenderProfileShape from \SentDm\Webhooks\WebhookSenderProfile
+ *
  * @phpstan-type WebhookResponseShape = array{
  *   id?: string|null,
  *   agentID?: string|null,
@@ -25,6 +27,7 @@ use SentDm\Core\Conversion\ListOf;
  *   lastDeliveryAttemptAt?: \DateTimeInterface|null,
  *   lastSuccessfulDeliveryAt?: \DateTimeInterface|null,
  *   retryCount?: int|null,
+ *   senderProfile?: null|WebhookSenderProfile|WebhookSenderProfileShape,
  *   signingSecret?: string|null,
  *   timeoutSeconds?: int|null,
  *   updatedAt?: \DateTimeInterface|null,
@@ -100,6 +103,14 @@ final class WebhookResponse implements BaseModel
     #[Optional('retry_count')]
     public ?int $retryCount;
 
+    /**
+     * @deprecated
+     *
+     * Deprecated: no longer returned. The events a version 1 webhook's sender profile copies received.
+     */
+    #[Optional('sender_profile', nullable: true)]
+    public ?WebhookSenderProfile $senderProfile;
+
     #[Optional('signing_secret', nullable: true)]
     public ?string $signingSecret;
 
@@ -127,6 +138,7 @@ final class WebhookResponse implements BaseModel
      *
      * @param array<string,list<string>>|null $eventFilters
      * @param list<string>|null $eventTypes
+     * @param WebhookSenderProfile|WebhookSenderProfileShape|null $senderProfile
      */
     public static function with(
         ?string $id = null,
@@ -143,6 +155,7 @@ final class WebhookResponse implements BaseModel
         ?\DateTimeInterface $lastDeliveryAttemptAt = null,
         ?\DateTimeInterface $lastSuccessfulDeliveryAt = null,
         ?int $retryCount = null,
+        WebhookSenderProfile|array|null $senderProfile = null,
         ?string $signingSecret = null,
         ?int $timeoutSeconds = null,
         ?\DateTimeInterface $updatedAt = null,
@@ -164,6 +177,7 @@ final class WebhookResponse implements BaseModel
         null !== $lastDeliveryAttemptAt && $self['lastDeliveryAttemptAt'] = $lastDeliveryAttemptAt;
         null !== $lastSuccessfulDeliveryAt && $self['lastSuccessfulDeliveryAt'] = $lastSuccessfulDeliveryAt;
         null !== $retryCount && $self['retryCount'] = $retryCount;
+        null !== $senderProfile && $self['senderProfile'] = $senderProfile;
         null !== $signingSecret && $self['signingSecret'] = $signingSecret;
         null !== $timeoutSeconds && $self['timeoutSeconds'] = $timeoutSeconds;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
@@ -308,6 +322,20 @@ final class WebhookResponse implements BaseModel
     {
         $self = clone $this;
         $self['retryCount'] = $retryCount;
+
+        return $self;
+    }
+
+    /**
+     * Deprecated: no longer returned. The events a version 1 webhook's sender profile copies received.
+     *
+     * @param WebhookSenderProfile|WebhookSenderProfileShape|null $senderProfile
+     */
+    public function withSenderProfile(
+        WebhookSenderProfile|array|null $senderProfile
+    ): self {
+        $self = clone $this;
+        $self['senderProfile'] = $senderProfile;
 
         return $self;
     }
