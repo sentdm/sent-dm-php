@@ -97,7 +97,7 @@ final class WebhookCreateParams implements BaseModel
     /**
      * @deprecated
      *
-     * Deprecated and ignored: every webhook is version 2, delivered by Svix
+     * Deprecated and ignored: every webhook is version 2
      */
     #[Optional('webhook_version', nullable: true)]
     public ?int $webhookVersion;
@@ -269,7 +269,7 @@ final class WebhookCreateParams implements BaseModel
     }
 
     /**
-     * Deprecated and ignored: every webhook is version 2, delivered by Svix.
+     * Deprecated and ignored: every webhook is version 2.
      */
     public function withWebhookVersion(?int $webhookVersion): self
     {
