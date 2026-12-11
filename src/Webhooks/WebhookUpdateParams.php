@@ -11,7 +11,7 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
- * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and timeout_seconds are accepted and ignored: a webhook reaches sender profiles through is_inheritable, and Svix retries it on its own schedule.
+ * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and timeout_seconds are accepted and ignored: a webhook reaches sender profiles through is_inheritable, and deliveries are retried on a fixed schedule.
  *
  * @see SentDm\Services\WebhooksService::update()
  *
