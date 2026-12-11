@@ -35,11 +35,11 @@ interface WebhooksContract
      * @param bool $isInheritable Body param: Also delivers every sender profile's events to this webhook, at the same URL and with the same signing
      * secret, and lets each profile see the webhook and read the events about itself. Off by default: the
      * organization's own events only. Only an organization's version 2 webhook can set it.
-     * @param int $retryCount body param: Accepted and ignored: Svix retries a webhook on its own schedule
+     * @param int $retryCount body param: Accepted and ignored: a webhook is retried on a fixed schedule
      * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
      * Useful for testing integrations without actual execution
      * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile body param: Request-only, accepted and ignored: the selection sender profile copies of a webhook once received
-     * @param int $timeoutSeconds body param: Accepted and ignored: the delivery timeout is Svix's
+     * @param int $timeoutSeconds body param: Accepted and ignored: the delivery timeout is fixed
      * @param int|null $webhookVersion body param: Deprecated and ignored: every webhook is version 2
      * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
      * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.

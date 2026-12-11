@@ -47,7 +47,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Creates a new webhook endpoint for the authenticated customer. Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule. sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles through is_inheritable.
+     * Creates a new webhook endpoint for the authenticated customer. Deliveries are signed with the webhook-id, webhook-timestamp and webhook-signature headers and retried on a fixed schedule. sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles through is_inheritable.
      *
      * @param string|null $agentID Body param: One of your Sent agents: the webhook then receives only that agent's events, its agent events and the
      * messages it sent or received, and is never inheritable: is_inheritable set with it is refused. Only the account
@@ -59,11 +59,11 @@ final class WebhooksService implements WebhooksContract
      * @param bool $isInheritable Body param: Also delivers every sender profile's events to this webhook, at the same URL and with the same signing
      * secret, and lets each profile see the webhook and read the events about itself. Off by default: the
      * organization's own events only. Only an organization's version 2 webhook can set it.
-     * @param int $retryCount body param: Accepted and ignored: Svix retries a webhook on its own schedule
+     * @param int $retryCount body param: Accepted and ignored: a webhook is retried on a fixed schedule
      * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
      * Useful for testing integrations without actual execution
      * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile body param: Request-only, accepted and ignored: the selection sender profile copies of a webhook once received
-     * @param int $timeoutSeconds body param: Accepted and ignored: the delivery timeout is Svix's
+     * @param int $timeoutSeconds body param: Accepted and ignored: the delivery timeout is fixed
      * @param int|null $webhookVersion body param: Deprecated and ignored: every webhook is version 2
      * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
      * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
@@ -137,7 +137,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and timeout_seconds are accepted and ignored: a webhook reaches sender profiles through is_inheritable, and Svix retries it on its own schedule.
+     * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and timeout_seconds are accepted and ignored: a webhook reaches sender profiles through is_inheritable, and deliveries are retried on a fixed schedule.
      *
      * @param string $id Path param
      * @param string $displayName Body param
@@ -360,7 +360,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Sends a test event to the specified webhook endpoint to verify connectivity. A version 1 webhook is tested at once and the answer says whether it was delivered; a version 2 webhook's test is queued with Svix, which delivers it right after, and the answer says it was queued.
+     * Sends a test event to the specified webhook endpoint to verify connectivity. A version 1 webhook is tested at once and the answer says whether it was delivered; a version 2 webhook's test is queued and delivered right after, and the answer says it was queued.
      *
      * @param string $id Path param
      * @param string $eventType Body param
