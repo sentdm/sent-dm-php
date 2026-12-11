@@ -10,8 +10,6 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
- * @phpstan-import-type WebhookSenderProfileShape from \SentDm\Webhooks\WebhookSenderProfile
- *
  * @phpstan-type WebhookResponseShape = array{
  *   id?: string|null,
  *   agentID?: string|null,
@@ -27,7 +25,6 @@ use SentDm\Core\Conversion\ListOf;
  *   lastDeliveryAttemptAt?: \DateTimeInterface|null,
  *   lastSuccessfulDeliveryAt?: \DateTimeInterface|null,
  *   retryCount?: int|null,
- *   senderProfile?: null|WebhookSenderProfile|WebhookSenderProfileShape,
  *   signingSecret?: string|null,
  *   timeoutSeconds?: int|null,
  *   updatedAt?: \DateTimeInterface|null,
@@ -49,8 +46,7 @@ final class WebhookResponse implements BaseModel
     public ?string $agentID;
 
     /**
-     * Failed attempts since the last success. Version 1 only: always 0 on a version 2 webhook, whose deliveries
-     * are in its events (GET /v3/webhooks/{id}/events).
+     * Always 0: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events).
      */
     #[Optional('consecutive_failures')]
     public ?int $consecutiveFailures;
@@ -84,34 +80,25 @@ final class WebhookResponse implements BaseModel
 
     /**
      * Whether the webhook also receives its organization's sender profiles' events, and each profile sees it and
-     * reads the events about itself. Always false on a version 1 webhook.
+     * reads the events about itself.
      */
     #[Optional('is_inheritable')]
     public ?bool $isInheritable;
 
     /**
-     * When the webhook was last attempted. Version 1 only: always null on a version 2 webhook.
+     * Always null: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events).
      */
     #[Optional('last_delivery_attempt_at', nullable: true)]
     public ?\DateTimeInterface $lastDeliveryAttemptAt;
 
     /**
-     * When the webhook last received an event. Version 1 only: always null on a version 2 webhook.
+     * Always null: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events).
      */
     #[Optional('last_successful_delivery_at', nullable: true)]
     public ?\DateTimeInterface $lastSuccessfulDeliveryAt;
 
     #[Optional('retry_count')]
     public ?int $retryCount;
-
-    /**
-     * The events a version 1 webhook's sender profile clones receive, as a response reports them.
-     *
-     * Its own type, field for field the same as the request's sender_profile. A response is not
-     * a request, whatever it carries.
-     */
-    #[Optional('sender_profile', nullable: true)]
-    public ?WebhookSenderProfile $senderProfile;
 
     #[Optional('signing_secret', nullable: true)]
     public ?string $signingSecret;
@@ -123,8 +110,7 @@ final class WebhookResponse implements BaseModel
     public ?\DateTimeInterface $updatedAt;
 
     /**
-     * Who delivers the webhook: 1 the older delivery, which will be retired, or 2 Svix. A webhook is
-     * created as version 2 unless the request asks for 1.
+     * Always 2: Svix delivers the webhook.
      */
     #[Optional('webhook_version')]
     public ?int $webhookVersion;
@@ -141,7 +127,6 @@ final class WebhookResponse implements BaseModel
      *
      * @param array<string,list<string>>|null $eventFilters
      * @param list<string>|null $eventTypes
-     * @param WebhookSenderProfile|WebhookSenderProfileShape|null $senderProfile
      */
     public static function with(
         ?string $id = null,
@@ -158,7 +143,6 @@ final class WebhookResponse implements BaseModel
         ?\DateTimeInterface $lastDeliveryAttemptAt = null,
         ?\DateTimeInterface $lastSuccessfulDeliveryAt = null,
         ?int $retryCount = null,
-        WebhookSenderProfile|array|null $senderProfile = null,
         ?string $signingSecret = null,
         ?int $timeoutSeconds = null,
         ?\DateTimeInterface $updatedAt = null,
@@ -180,7 +164,6 @@ final class WebhookResponse implements BaseModel
         null !== $lastDeliveryAttemptAt && $self['lastDeliveryAttemptAt'] = $lastDeliveryAttemptAt;
         null !== $lastSuccessfulDeliveryAt && $self['lastSuccessfulDeliveryAt'] = $lastSuccessfulDeliveryAt;
         null !== $retryCount && $self['retryCount'] = $retryCount;
-        null !== $senderProfile && $self['senderProfile'] = $senderProfile;
         null !== $signingSecret && $self['signingSecret'] = $signingSecret;
         null !== $timeoutSeconds && $self['timeoutSeconds'] = $timeoutSeconds;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
@@ -209,8 +192,7 @@ final class WebhookResponse implements BaseModel
     }
 
     /**
-     * Failed attempts since the last success. Version 1 only: always 0 on a version 2 webhook, whose deliveries
-     * are in its events (GET /v3/webhooks/{id}/events).
+     * Always 0: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events).
      */
     public function withConsecutiveFailures(int $consecutiveFailures): self
     {
@@ -288,7 +270,7 @@ final class WebhookResponse implements BaseModel
 
     /**
      * Whether the webhook also receives its organization's sender profiles' events, and each profile sees it and
-     * reads the events about itself. Always false on a version 1 webhook.
+     * reads the events about itself.
      */
     public function withIsInheritable(bool $isInheritable): self
     {
@@ -299,7 +281,7 @@ final class WebhookResponse implements BaseModel
     }
 
     /**
-     * When the webhook was last attempted. Version 1 only: always null on a version 2 webhook.
+     * Always null: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events).
      */
     public function withLastDeliveryAttemptAt(
         ?\DateTimeInterface $lastDeliveryAttemptAt
@@ -311,7 +293,7 @@ final class WebhookResponse implements BaseModel
     }
 
     /**
-     * When the webhook last received an event. Version 1 only: always null on a version 2 webhook.
+     * Always null: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events).
      */
     public function withLastSuccessfulDeliveryAt(
         ?\DateTimeInterface $lastSuccessfulDeliveryAt
@@ -326,23 +308,6 @@ final class WebhookResponse implements BaseModel
     {
         $self = clone $this;
         $self['retryCount'] = $retryCount;
-
-        return $self;
-    }
-
-    /**
-     * The events a version 1 webhook's sender profile clones receive, as a response reports them.
-     *
-     * Its own type, field for field the same as the request's sender_profile. A response is not
-     * a request, whatever it carries.
-     *
-     * @param WebhookSenderProfile|WebhookSenderProfileShape|null $senderProfile
-     */
-    public function withSenderProfile(
-        WebhookSenderProfile|array|null $senderProfile
-    ): self {
-        $self = clone $this;
-        $self['senderProfile'] = $senderProfile;
 
         return $self;
     }
@@ -372,8 +337,7 @@ final class WebhookResponse implements BaseModel
     }
 
     /**
-     * Who delivers the webhook: 1 the older delivery, which will be retired, or 2 Svix. A webhook is
-     * created as version 2 unless the request asks for 1.
+     * Always 2: Svix delivers the webhook.
      */
     public function withWebhookVersion(int $webhookVersion): self
     {
