@@ -121,7 +121,7 @@ final class WebhookResponse implements BaseModel
     public ?\DateTimeInterface $updatedAt;
 
     /**
-     * Always 2: Svix delivers the webhook.
+     * Always 2.
      */
     #[Optional('webhook_version')]
     public ?int $webhookVersion;
@@ -365,7 +365,7 @@ final class WebhookResponse implements BaseModel
     }
 
     /**
-     * Always 2: Svix delivers the webhook.
+     * Always 2.
      */
     public function withWebhookVersion(int $webhookVersion): self
     {
