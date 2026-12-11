@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.51.0](https://github.com/sentdm/sent-dm-php/compare/v0.50.0...v0.51.0) (2026-12-11)
+
+
+### Features
+
+* **api:** sync OpenAPI spec from production ([921c46f](https://github.com/sentdm/sent-dm-php/commit/921c46fd2bfebe9148dcc87f9deca1b4b3726e96))
+* **api:** sync OpenAPI spec from production ([1558bc3](https://github.com/sentdm/sent-dm-php/commit/1558bc3622c61d653cb820be6b4d998178ee165c))
+* **webhooks:** version 1 webhooks are retired; webhook_version is deprecated and ignored, and sender_profile is no longer returned ([91a57a3](https://github.com/sentdm/sent-dm-php/commit/91a57a39f5cb87f9e0cbfc2b0aa52c41a0033316))
+
 ## [0.50.0](https://github.com/sentdm/sent-dm-php/compare/v0.49.0...v0.50.0) (2026-11-24)
 
 
