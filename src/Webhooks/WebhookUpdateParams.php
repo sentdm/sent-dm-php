@@ -11,7 +11,7 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
- * Updates an existing webhook for the authenticated customer. Its version does not change. sender_profile applies to a version 1 webhook and is_inheritable to a version 2 one; retry_count and timeout_seconds apply to version 1 only. A version 1 webhook's response returns its sender_profile selection as saved; a version 2 webhook's response leaves sender_profile out.
+ * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and timeout_seconds are accepted and ignored: a webhook reaches sender profiles through is_inheritable, and Svix retries it on its own schedule.
  *
  * @see SentDm\Services\WebhooksService::update()
  *
@@ -70,8 +70,7 @@ final class WebhookUpdateParams implements BaseModel
     public ?bool $sandbox;
 
     /**
-     * Request-only: the events an organization webhook's sender profile clones receive, one clone per existing
-     * and future profile. A version 1 webhook's responses report it as WebhookSenderProfileV3Response.
+     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once received.
      */
     #[Optional('sender_profile', nullable: true)]
     public ?WebhookSenderProfileConfig $senderProfile;
@@ -201,8 +200,7 @@ final class WebhookUpdateParams implements BaseModel
     }
 
     /**
-     * Request-only: the events an organization webhook's sender profile clones receive, one clone per existing
-     * and future profile. A version 1 webhook's responses report it as WebhookSenderProfileV3Response.
+     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once received.
      *
      * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile
      */

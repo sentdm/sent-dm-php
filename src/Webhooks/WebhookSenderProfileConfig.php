@@ -10,8 +10,7 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
- * Request-only: the events an organization webhook's sender profile clones receive, one clone per existing
- * and future profile. A version 1 webhook's responses report it as WebhookSenderProfileV3Response.
+ * Request-only, accepted and ignored: the selection sender profile copies of a webhook once received.
  *
  * @phpstan-type WebhookSenderProfileConfigShape = array{
  *   eventFilters?: array<string,list<string>>|null, eventTypes?: list<string>|null
