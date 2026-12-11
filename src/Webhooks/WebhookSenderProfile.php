@@ -10,10 +10,9 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
- * The events a version 1 webhook's sender profile clones receive, as a response reports them.
+ * Deprecated: no longer returned. The events a version 1 webhook's sender profile copies received.
  *
- * Its own type, field for field the same as the request's sender_profile. A response is not
- * a request, whatever it carries.
+ * @deprecated
  *
  * @phpstan-type WebhookSenderProfileShape = array{
  *   eventFilters?: array<string,list<string>>|null, eventTypes?: list<string>|null
