@@ -17,7 +17,7 @@ use SentDm\Webhooks\MessageEvent;
 use SentDm\Webhooks\TemplateEvent;
 
 /**
- * The exact event body that was delivered, or attempted, for this record. One of the six
+ * The exact event body that was delivered, or attempted, for this record. One of the eight
  * webhook envelopes:
  *
  * message — an outbound message changed status.
@@ -27,14 +27,16 @@ use SentDm\Webhooks\TemplateEvent;
  * contact — a consent signal: opt-in, opt-out or help.
  * link — a tracked short link was clicked or a hosted file downloaded, or one
  *   expired or was revoked.
+ * call — a phone call changed state or a recording became available.
+ * agent — a Sent agent changed status, performed an activity, or awaits a
+ *   decision.
  *
  * Read field and event to tell which, the same way your endpoint does.
  * The two message envelopes are the reason that is two fields and not one: they share
  * a field and differ by event.
  *
- * Treat the list as open. It has grown twice — channel and then link —
- * and a handler that rejects an envelope it does not recognise will break on the next
- * addition rather than ignore it.
+ * Treat the list as open. New families are added over time, and a handler that rejects an
+ * envelope it does not recognise will break on the next addition rather than ignore it.
  *
  * @phpstan-import-type MessageEventShape from \SentDm\Webhooks\MessageEvent
  * @phpstan-import-type InboundMessageEventShape from \SentDm\Webhooks\InboundMessageEvent
