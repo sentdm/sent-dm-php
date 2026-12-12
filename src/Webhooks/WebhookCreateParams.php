@@ -11,7 +11,7 @@ use SentDm\Core\Contracts\BaseModel;
 use SentDm\Core\Conversion\ListOf;
 
 /**
- * Creates a new webhook endpoint for the authenticated customer. Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule. sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles through is_inheritable.
+ * Creates a new webhook endpoint for the authenticated customer. Deliveries are signed with the webhook-id, webhook-timestamp and webhook-signature headers and retried on a fixed schedule. sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles through is_inheritable.
  *
  * @see SentDm\Services\WebhooksService::create()
  *
@@ -70,7 +70,7 @@ final class WebhookCreateParams implements BaseModel
     public ?bool $isInheritable;
 
     /**
-     * Accepted and ignored: Svix retries a webhook on its own schedule.
+     * Accepted and ignored: a webhook is retried on a fixed schedule.
      */
     #[Optional('retry_count')]
     public ?int $retryCount;
@@ -89,7 +89,7 @@ final class WebhookCreateParams implements BaseModel
     public ?WebhookSenderProfileConfig $senderProfile;
 
     /**
-     * Accepted and ignored: the delivery timeout is Svix's.
+     * Accepted and ignored: the delivery timeout is fixed.
      */
     #[Optional('timeout_seconds')]
     public ?int $timeoutSeconds;
@@ -97,7 +97,7 @@ final class WebhookCreateParams implements BaseModel
     /**
      * @deprecated
      *
-     * Deprecated and ignored: every webhook is version 2, delivered by Svix
+     * Deprecated and ignored: every webhook is version 2
      */
     #[Optional('webhook_version', nullable: true)]
     public ?int $webhookVersion;
@@ -221,7 +221,7 @@ final class WebhookCreateParams implements BaseModel
     }
 
     /**
-     * Accepted and ignored: Svix retries a webhook on its own schedule.
+     * Accepted and ignored: a webhook is retried on a fixed schedule.
      */
     public function withRetryCount(int $retryCount): self
     {
@@ -258,7 +258,7 @@ final class WebhookCreateParams implements BaseModel
     }
 
     /**
-     * Accepted and ignored: the delivery timeout is Svix's.
+     * Accepted and ignored: the delivery timeout is fixed.
      */
     public function withTimeoutSeconds(int $timeoutSeconds): self
     {
@@ -269,7 +269,7 @@ final class WebhookCreateParams implements BaseModel
     }
 
     /**
-     * Deprecated and ignored: every webhook is version 2, delivered by Svix.
+     * Deprecated and ignored: every webhook is version 2.
      */
     public function withWebhookVersion(?int $webhookVersion): self
     {
