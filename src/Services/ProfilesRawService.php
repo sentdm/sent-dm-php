@@ -52,7 +52,7 @@ final class ProfilesRawService implements ProfilesRawContract
      *
      * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
-     * Creates a new sender profile within an organization. Profiles represent different brands, departments, or use cases, each with their own messaging configuration and settings. Requires admin role in the organization.
+     * Creates a new sender profile within an organization. Profiles represent different brands, departments, or use cases, each with their own messaging configuration and settings. Requires admin role in the organization: a signed-in admin, or an API key issued with the admin role.
      *
      * ## WhatsApp Business Account
      *
@@ -170,7 +170,7 @@ final class ProfilesRawService implements ProfilesRawContract
      *
      * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
-     * Updates a profile's configuration and settings. Requires admin role in the organization. Only provided fields will be updated (partial update).
+     * Updates a profile's configuration and settings. Requires admin role in the organization: a signed-in admin, or an API key issued with the admin role. Only provided fields will be updated (partial update).
      *
      * ## Brand Management
      *
@@ -294,7 +294,7 @@ final class ProfilesRawService implements ProfilesRawContract
      *
      * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
-     * Soft deletes a sender profile. The profile will be marked as deleted but data is retained. Anything it still held is released first: phone numbers return to our inventory and can go to whoever asks next, its own WhatsApp account is deregistered, and its routing rules stop being used. Requires admin role in the organization.
+     * Soft deletes a sender profile. The profile will be marked as deleted but data is retained. Anything it still held is released first: phone numbers return to our inventory and can go to whoever asks next, its own WhatsApp account is deregistered, and its routing rules stop being used. Requires admin role in the organization: a signed-in admin, or an API key issued with the admin role.
      *
      * A number it holds that your WhatsApp Business Account still carries refuses the delete with a `409 CONFLICT_012`, and nothing is deleted: the number would return to our shared inventory while Meta still routes WhatsApp to it, and only you can take it off the account — deregister **and** delete it in WhatsApp Manager, then try again. A `409 CONFLICT_013` means the account could not be read, so we cannot tell.
      *
@@ -343,7 +343,7 @@ final class ProfilesRawService implements ProfilesRawContract
      *
      * Final step in the profile compliance workflow. Validates all prerequisites (KYC, brand, campaigns, required documents), connects the profile to the SMS and WhatsApp channels, and marks it onboarded. Prerequisites are always validated first: if any fail the call returns 400 naming every unmet one, and nothing is started. If they pass and the profile is already onboarded, the call returns 200 and does nothing. Otherwise it returns 202 and calls the provided webhook URL when background processing finishes.
      *
-     * Callable with the organization's API key or the profile's own key. The key's user must be an admin or owner of the profile, or of the organization it belongs to.
+     * Requires admin role: a signed-in admin, or an API key issued with the admin role. The key can be the organization's or the profile's own, and its account must be an admin or owner of the profile, or of the organization it belongs to. The key a new profile is issued is a developer key and is refused.
      *
      * Prerequisites (all but the last are checked before the already-onboarded short-circuit,
      * matching the previous contract; the last is checked after it, so a profile that is already

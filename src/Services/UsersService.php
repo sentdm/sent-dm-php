@@ -83,7 +83,7 @@ final class UsersService implements UsersContract
     /**
      * @api
      *
-     * Sends an invitation to a user to join the organization or profile with a specific role. Requires admin role. The user will receive an invitation email with a token to accept. Invitation tokens expire after 7 days.
+     * Sends an invitation to a user to join the organization or profile with a specific role. Requires admin role: a signed-in admin, or an API key issued with the admin role. The user will receive an invitation email with a token to accept. Invitation tokens expire after 7 days. Inviting someone whose invitation is still pending sends it again with the role given; an email that is already an active member is refused with 409, and their role is changed with PATCH /v3/users/{userId}.
      *
      * @param string $email Body param: User email address (required)
      * @param string $name Body param: User full name (required)
@@ -125,7 +125,7 @@ final class UsersService implements UsersContract
     /**
      * @api
      *
-     * Removes a user's access to an organization or profile. Requires admin role. You cannot remove yourself or remove the last admin.
+     * Removes a user's access to an organization or profile. Requires admin role: a signed-in admin, or an API key issued with the admin role. You cannot remove yourself or remove the last admin.
      *
      * @param string $userID Path param: User ID from route parameter
      * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
@@ -154,7 +154,7 @@ final class UsersService implements UsersContract
     /**
      * @api
      *
-     * Updates a user's role in the organization or profile. Requires admin role. You cannot change your own role or demote the last admin.
+     * Updates a user's role in the organization or profile. Requires admin role: a signed-in admin, or an API key issued with the admin role. You cannot change your own role or demote the last admin.
      *
      * @param string $userID Path param: User ID from route parameter
      * @param string $role Body param: User role: admin, billing, or developer (required)
