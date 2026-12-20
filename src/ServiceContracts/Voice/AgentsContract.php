@@ -48,8 +48,9 @@ interface AgentsContract
      * one of your app users (kind: user, the identity) or another of your agents (kind: agent,
      * its id). The agent can only transfer to a party listed here.
      * @param string|null $websocketURL Body param: Where the gateway connects to the agent for each call: an absolute wss:// URL on a public host,
-     * at most 2,048 characters. The handshake is signed with the agent's signing_secret. Leave it out
-     * and the agent dials in instead, connecting to the gateway with your API key.
+     * at most 2,048 characters. The host is looked up when the agent is saved and must resolve to a public
+     * address. The handshake is signed with the agent's signing_secret. Leave it out and the agent
+     * dials in instead, connecting to the gateway with your API key.
      * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
      * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
      * @param RequestOpts|null $requestOptions
