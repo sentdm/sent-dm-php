@@ -10,8 +10,8 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Billing contact information for a profile.
- * Required when billing_model is "profile" or "profile_and_organization".
+ * Legacy contact validated on explicit profile billing selections at creation and on
+ * switches to profile billing. Supplying a contact does not update invoice delivery.
  *
  * @phpstan-type BillingContactInfoShape = array{
  *   email: string, name: string, address?: string|null, phone?: string|null
@@ -23,7 +23,7 @@ final class BillingContactInfo implements BaseModel
     use SdkModel;
 
     /**
-     * Email address where invoices will be sent (required).
+     * Required for validation. This legacy field does not change the invoice recipient.
      */
     #[Required]
     public string $email;
@@ -88,7 +88,7 @@ final class BillingContactInfo implements BaseModel
     }
 
     /**
-     * Email address where invoices will be sent (required).
+     * Required for validation. This legacy field does not change the invoice recipient.
      */
     public function withEmail(string $email): self
     {

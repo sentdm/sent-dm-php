@@ -92,7 +92,7 @@ final class ChannelMarket implements BaseModel
 
     /**
      * Where this market's sender stands, in terms of who is holding it up — PROVISIONING,
-     * ACTION_NEEDED, PENDING_REVIEW or ACTIVE. Read-only.
+     * ACTION_NEEDED, PENDING_REVIEW, ACTIVE or INACTIVE. Read-only.
      *
      * Resolved rather than reported raw: a live sender reads ACTIVE whatever it still owes, a
      * market with outstanding requirements or an open resubmission request reads ACTION_NEEDED, and a
@@ -232,7 +232,7 @@ final class ChannelMarket implements BaseModel
 
     /**
      * Where this market's sender stands, in terms of who is holding it up — PROVISIONING,
-     * ACTION_NEEDED, PENDING_REVIEW or ACTIVE. Read-only.
+     * ACTION_NEEDED, PENDING_REVIEW, ACTIVE or INACTIVE. Read-only.
      *
      * Resolved rather than reported raw: a live sender reads ACTIVE whatever it still owes, a
      * market with outstanding requirements or an open resubmission request reads ACTION_NEEDED, and a
