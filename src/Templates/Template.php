@@ -8,11 +8,13 @@ use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
+use SentDm\Templates\Template\Pending;
 
 /**
  * Template response for v3 API.
  *
  * @phpstan-import-type TemplateDefinitionShape from \SentDm\Templates\TemplateDefinition
+ * @phpstan-import-type PendingShape from \SentDm\Templates\Template\Pending
  *
  * @phpstan-type TemplateShape = array{
  *   customerID: string,
@@ -23,11 +25,13 @@ use SentDm\Core\Contracts\BaseModel;
  *   autoReplySender?: string|null,
  *   category?: string|null,
  *   channels?: list<string>|null,
+ *   contentFormat?: string|null,
  *   createdAt?: \DateTimeInterface|null,
  *   definition?: null|TemplateDefinition|TemplateDefinitionShape,
  *   isPublished?: bool|null,
  *   language?: string|null,
  *   name?: string|null,
+ *   pending?: null|Pending|PendingShape,
  *   slug?: string|null,
  *   status?: string|null,
  *   updatedAt?: \DateTimeInterface|null,
@@ -109,6 +113,12 @@ final class Template implements BaseModel
     public ?array $channels;
 
     /**
+     * legacy for a template with a definition, or content for one written as content (STL).
+     */
+    #[Optional('content_format')]
+    public ?string $contentFormat;
+
+    /**
      * When the template was created.
      */
     #[Optional('created_at')]
@@ -139,6 +149,12 @@ final class Template implements BaseModel
     public ?string $name;
 
     /**
+     * An edit of a template that is not what the template sends yet.
+     */
+    #[Optional(nullable: true)]
+    public ?Pending $pending;
+
+    /**
      * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug on
      * POST /v3/messages). Given at creation from the name and never changed.
      */
@@ -146,8 +162,12 @@ final class Template implements BaseModel
     public ?string $slug;
 
     /**
-     * Template status: DRAFT, PENDING, APPROVED, REJECTED. A template created with
+     * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
      * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+     *
+     * Describes what the template sends, as do channels and variables: while an edit of an approved
+     * template is in review, or after it was rejected, the template stays APPROVED and keeps sending its approved
+     * content, and the edit is described by pending.
      */
     #[Optional]
     public ?string $status;
@@ -192,6 +212,7 @@ final class Template implements BaseModel
      *
      * @param list<string>|null $channels
      * @param TemplateDefinition|TemplateDefinitionShape|null $definition
+     * @param Pending|PendingShape|null $pending
      * @param list<string>|null $variables
      */
     public static function with(
@@ -203,11 +224,13 @@ final class Template implements BaseModel
         ?string $autoReplySender = null,
         ?string $category = null,
         ?array $channels = null,
+        ?string $contentFormat = null,
         ?\DateTimeInterface $createdAt = null,
         TemplateDefinition|array|null $definition = null,
         ?bool $isPublished = null,
         ?string $language = null,
         ?string $name = null,
+        Pending|array|null $pending = null,
         ?string $slug = null,
         ?string $status = null,
         ?\DateTimeInterface $updatedAt = null,
@@ -224,11 +247,13 @@ final class Template implements BaseModel
         null !== $autoReplySender && $self['autoReplySender'] = $autoReplySender;
         null !== $category && $self['category'] = $category;
         null !== $channels && $self['channels'] = $channels;
+        null !== $contentFormat && $self['contentFormat'] = $contentFormat;
         null !== $createdAt && $self['createdAt'] = $createdAt;
         null !== $definition && $self['definition'] = $definition;
         null !== $isPublished && $self['isPublished'] = $isPublished;
         null !== $language && $self['language'] = $language;
         null !== $name && $self['name'] = $name;
+        null !== $pending && $self['pending'] = $pending;
         null !== $slug && $self['slug'] = $slug;
         null !== $status && $self['status'] = $status;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
@@ -347,6 +372,17 @@ final class Template implements BaseModel
     }
 
     /**
+     * legacy for a template with a definition, or content for one written as content (STL).
+     */
+    public function withContentFormat(string $contentFormat): self
+    {
+        $self = clone $this;
+        $self['contentFormat'] = $contentFormat;
+
+        return $self;
+    }
+
+    /**
      * When the template was created.
      */
     public function withCreatedAt(\DateTimeInterface $createdAt): self
@@ -405,6 +441,19 @@ final class Template implements BaseModel
     }
 
     /**
+     * An edit of a template that is not what the template sends yet.
+     *
+     * @param Pending|PendingShape|null $pending
+     */
+    public function withPending(Pending|array|null $pending): self
+    {
+        $self = clone $this;
+        $self['pending'] = $pending;
+
+        return $self;
+    }
+
+    /**
      * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug on
      * POST /v3/messages). Given at creation from the name and never changed.
      */
@@ -417,8 +466,12 @@ final class Template implements BaseModel
     }
 
     /**
-     * Template status: DRAFT, PENDING, APPROVED, REJECTED. A template created with
+     * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
      * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+     *
+     * Describes what the template sends, as do channels and variables: while an edit of an approved
+     * template is in review, or after it was rejected, the template stays APPROVED and keeps sending its approved
+     * content, and the edit is described by pending.
      */
     public function withStatus(string $status): self
     {

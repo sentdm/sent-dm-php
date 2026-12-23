@@ -10,7 +10,7 @@ use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Activates or deactivates a webhook for the authenticated customer.
+ * Activates or deactivates a webhook you own. Inherited webhooks return 409 CONFLICT_016. Use the owning organization's credentials.
  *
  * @see SentDm\Services\WebhooksService::toggleStatus()
  *
@@ -31,8 +31,7 @@ final class WebhookToggleStatusParams implements BaseModel
     public ?bool $isActive;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -78,8 +77,7 @@ final class WebhookToggleStatusParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

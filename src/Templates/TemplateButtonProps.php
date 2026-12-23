@@ -64,6 +64,9 @@ final class TemplateButtonProps implements BaseModel
     #[Required]
     public string $text;
 
+    /**
+     * Static URLs have no variables. A dynamic URL ends in its single variable placeholder.
+     */
     #[Required]
     public string $url;
 
@@ -233,6 +236,9 @@ final class TemplateButtonProps implements BaseModel
         return $self;
     }
 
+    /**
+     * Static URLs have no variables. A dynamic URL ends in its single variable placeholder.
+     */
     public function withURL(string $url): self
     {
         $self = clone $this;

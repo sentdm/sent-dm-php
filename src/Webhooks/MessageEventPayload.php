@@ -10,8 +10,8 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Body of an outbound message lifecycle event. Delivered once per status change, so a single
- * message produces several of these as it moves toward a terminal status.
+ * Outbound lifecycle event or message charge. A positive inbound charge also generates
+ * message.charged with status RECEIVED.
  *
  * @phpstan-type MessageEventPayloadShape = array{
  *   messageStatus: string,
@@ -157,8 +157,9 @@ final class MessageEventPayload implements BaseModel
     public ?string $scheduledAt;
 
     /**
-     * The SMS segments Price was charged for; 1 on every other channel. Sent with
-     *             price and omitted with it or when not known.
+     * The units Price was charged for: SMS segments, the units of every content type of an
+     *             outbound RCS message, 1 on every other channel. Sent with price and omitted with it or when not
+     *             known.
      */
     #[Optional(nullable: true)]
     public ?int $segments;
@@ -461,8 +462,9 @@ final class MessageEventPayload implements BaseModel
     }
 
     /**
-     * The SMS segments Price was charged for; 1 on every other channel. Sent with
-     *             price and omitted with it or when not known.
+     * The units Price was charged for: SMS segments, the units of every content type of an
+     *             outbound RCS message, 1 on every other channel. Sent with price and omitted with it or when not
+     *             known.
      */
     public function withSegments(?int $segments): self
     {

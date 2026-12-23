@@ -41,14 +41,14 @@ final class SenderProfileSMS implements BaseModel
     use SdkModel;
 
     /**
-     * ISO 3166-1 alpha-2 country the sender operates in, e.g. US.
+     * Two-letter country code after trimming.
      */
     #[Required]
     public string $country;
 
     /**
      * The area codes to put this sender in, in your own order of preference, e.g. ["415", "628"]
-     * for the US or ["20"] for London. Omit it and a number is claimed anywhere in the country.
+     * for the US or ["20"] for London. An empty list is treated as absent. Blank entries are dropped.
      *
      * Ordered, and the order is the request. The claim tries each code in turn and stops at the
      * first that yields a number. Nothing sorts the list and a code listed twice is refused.
@@ -74,9 +74,8 @@ final class SenderProfileSMS implements BaseModel
     public ?array $areaCodes;
 
     /**
-     * Sender type: LOCAL, MOBILE, TEN_DLC, TOLL_FREE, SHORT_CODE or
-     * ALPHANUMERIC. 10DLC is accepted as a synonym of TEN_DLC. Availability varies
-     * by country.
+     * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country availability.
+     * MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
      */
     #[Optional('number_type', nullable: true)]
     public ?string $numberType;
@@ -91,7 +90,7 @@ final class SenderProfileSMS implements BaseModel
      * validated against country the same way area_codes is and may appear once, and at most one
      * entry may leave area_code out. US TEN_DLC numbers are assigned when the campaign is
      * approved, not at request time. Not available when the profile inherits the organization's
-     * campaign.
+     * campaign. The sum of all quantities must not exceed 49.
      *
      * @var list<SMSNumberRequest>|null $numbers
      */
@@ -153,7 +152,7 @@ final class SenderProfileSMS implements BaseModel
     }
 
     /**
-     * ISO 3166-1 alpha-2 country the sender operates in, e.g. US.
+     * Two-letter country code after trimming.
      */
     public function withCountry(string $country): self
     {
@@ -165,7 +164,7 @@ final class SenderProfileSMS implements BaseModel
 
     /**
      * The area codes to put this sender in, in your own order of preference, e.g. ["415", "628"]
-     * for the US or ["20"] for London. Omit it and a number is claimed anywhere in the country.
+     * for the US or ["20"] for London. An empty list is treated as absent. Blank entries are dropped.
      *
      * Ordered, and the order is the request. The claim tries each code in turn and stops at the
      * first that yields a number. Nothing sorts the list and a code listed twice is refused.
@@ -196,9 +195,8 @@ final class SenderProfileSMS implements BaseModel
     }
 
     /**
-     * Sender type: LOCAL, MOBILE, TEN_DLC, TOLL_FREE, SHORT_CODE or
-     * ALPHANUMERIC. 10DLC is accepted as a synonym of TEN_DLC. Availability varies
-     * by country.
+     * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country availability.
+     * MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
      */
     public function withNumberType(?string $numberType): self
     {
@@ -218,7 +216,7 @@ final class SenderProfileSMS implements BaseModel
      * validated against country the same way area_codes is and may appear once, and at most one
      * entry may leave area_code out. US TEN_DLC numbers are assigned when the campaign is
      * approved, not at request time. Not available when the profile inherits the organization's
-     * campaign.
+     * campaign. The sum of all quantities must not exceed 49.
      *
      * @param list<SMSNumberRequest|SMSNumberRequestShape>|null $numbers
      */

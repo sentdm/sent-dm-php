@@ -25,6 +25,9 @@ final class TemplateVariableProps implements BaseModel
     /** @use SdkModel<TemplateVariablePropsShape> */
     use SdkModel;
 
+    /**
+     * Media format. A header media slot can supply a sample without a static URL.
+     */
     #[Required]
     public string $mediaType;
 
@@ -105,6 +108,9 @@ final class TemplateVariableProps implements BaseModel
         return $self;
     }
 
+    /**
+     * Media format. A header media slot can supply a sample without a static URL.
+     */
     public function withMediaType(string $mediaType): self
     {
         $self = clone $this;

@@ -42,12 +42,13 @@ interface ProfilesContract
      * caller that checks its own write can see it did not take. Requests carrying one are logged, so we can
      * tell when nobody sends them any more and the fields can go for real.
      * @param bool|null $allowTemplateSharing Body param
-     * @param BillingContactInfo|BillingContactInfoShape|null $billingContact Body param: Billing contact information for a profile.
-     * Required when billing_model is "profile" or "profile_and_organization".
+     * @param BillingContactInfo|BillingContactInfoShape|null $billingContact Body param: Legacy contact validated on explicit profile billing selections at creation and on
+     * switches to profile billing. Supplying a contact does not update invoice delivery.
      * @param string|null $billingModel Body param: Billing model: profile, organization, or profile_and_organization (default: profile).
+     * Explicitly selecting either profile billing model requires billing_contact. Omitting the model does not.
      * - "organization": the organization's billing details are used; no profile-level billing info needed.
-     * - "profile": the profile is billed independently; billing_contact is required.
-     * - "profile_and_organization": the profile is billed first with the organization as fallback; billing_contact is required.
+     * - "profile": the profile is billed independently.
+     * - "profile_and_organization": the profile is billed first with the organization as fallback.
      * @param BrandsBrandData|BrandsBrandDataShape|null $brand Body param: Brand and KYC data grouped into contact, business, and compliance sections
      * @param string|null $description Body param: Profile description (optional)
      * @param string|null $icon Body param: Profile icon URL (optional)
@@ -56,19 +57,16 @@ interface ProfilesContract
      * @param bool|null $inheritTcrCampaign Body param: Whether this profile inherits TCR campaign from organization (default: false)
      * @param bool|null $inheritTemplates Body param
      * @param string $name Body param: Profile name (required)
-     * @param PaymentDetails|PaymentDetailsShape|null $paymentDetails Body param: Payment card details for this profile (optional).
-     * Accepted when billing_model is "profile" or "profile_and_organization".
-     * Not persisted on our servers — forwarded to the payment processor.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
+     * @param PaymentDetails|PaymentDetailsShape|null $paymentDetails Body param: Deprecated. Omit this field. No card is registered or forwarded to a payment processor.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param string|null $shortName Body param: Profile short name/abbreviation (optional). Must be 3–11 characters, contain only letters, numbers,
      * and spaces, and include at least one letter. Example: "SALES", "Mkt 2", "Support1".
      * @param WhatsappBusinessAccount|WhatsappBusinessAccountShape|null $whatsappBusinessAccount Body param: Direct WhatsApp Business Account credentials for a profile.
-     * Use this when the profile should have its own WhatsApp Business Account instead of inheriting from the organization.
+     * An omitted account leaves WhatsApp unconfigured; it is never inherited.
      * Credentials must be obtained from Meta Business Manager by creating a System User with
      * whatsapp_business_messaging and whatsapp_business_management scopes.
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -101,7 +99,7 @@ interface ProfilesContract
      * @api
      *
      * @param string $profileID Profile ID from route parameter
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -129,12 +127,13 @@ interface ProfilesContract
      * false, so a caller that checks its own write can see it did not take.
      * @param bool|null $allowNumberChangeDuringOnboarding Body param: Whether number changes are allowed during onboarding (optional)
      * @param bool|null $allowTemplateSharing Body param
-     * @param BillingContactInfo|BillingContactInfoShape|null $billingContact Body param: Billing contact information for a profile.
-     * Required when billing_model is "profile" or "profile_and_organization".
+     * @param BillingContactInfo|BillingContactInfoShape|null $billingContact Body param: Legacy contact validated on explicit profile billing selections at creation and on
+     * switches to profile billing. Supplying a contact does not update invoice delivery.
      * @param string|null $billingModel Body param: Billing model: profile, organization, or profile_and_organization (optional).
+     * Switching to either profile billing model requires billing_contact.
      * - "organization": the organization's billing details are used; no profile-level billing info needed.
-     * - "profile": the profile is billed independently; billing_contact is required.
-     * - "profile_and_organization": the profile is billed first with the organization as fallback; billing_contact is required.
+     * - "profile": the profile is billed independently.
+     * - "profile_and_organization": the profile is billed first with the organization as fallback.
      * @param BrandsBrandData|BrandsBrandDataShape|null $brand Body param: Brand and KYC data grouped into contact, business, and compliance sections
      * @param string|null $description Body param: Profile description (optional)
      * @param string|null $icon Body param: Profile icon URL (optional)
@@ -143,34 +142,21 @@ interface ProfilesContract
      * @param bool|null $inheritTcrCampaign Body param: Whether this profile inherits TCR campaign from organization (optional)
      * @param bool|null $inheritTemplates Body param
      * @param string|null $name Body param: Profile name (optional)
-     * @param PaymentDetails|PaymentDetailsShape|null $paymentDetails Body param: Payment card details for this profile (optional).
-     * Accepted when billing_model is "profile" or "profile_and_organization".
-     * Not persisted on our servers — forwarded to the payment processor.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string|null $sendingPhoneNumber Body param: Direct phone number for SMS sending (optional)
+     * @param PaymentDetails|PaymentDetailsShape|null $paymentDetails Body param: Deprecated. Omit this field. No card is registered or forwarded to a payment processor.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string|null $sendingPhoneNumber Body param: Direct phone number for SMS sending (optional). Replace a US sender with another US number.
+     * Blank input leaves the current number in place and does not count as a change.
      * @param string|null $sendingPhoneNumberProfileID Body param: Deprecated. Accepted and ignored. Sender borrowing is gone: a profile cannot send from another
-     * profile's SMS number. Supplying this changes nothing and the request still succeeds.
-     *
-     * Bound rather than dropped so the property survives on the wire and in a generated client — an SDK
-     * that assigns it keeps compiling, which is the compatibility this exists for. It is deliberately not
-     * refused: a 400 here would break an integration that is otherwise working, and the capability it
-     * asks for is gone either way.
-     *
-     * The trade-off, stated plainly. A caller asking for borrowing is told it succeeded when
-     * nothing happened. What makes that survivable is the read: sending_phone_number_profile_id comes
-     * back null on every profile, so a caller that checks its own write can see it did not take. Every
-     * request that carries one is logged, so we can tell when nobody is sending it any more and the field can
-     * go for real.
+     * profile's SMS number. This field reads back as null. A request with only retired fields returns 400.
      *
      * Give the profile a sender of its own instead: POST /v3/channels/sms with the
      * x-profile-id header naming it.
      * @param string|null $sendingWhatsappNumberProfileID Body param
-     * @param string|null $shortName Body param: Profile short name/abbreviation (optional). Must be 3–11 characters, contain only letters, numbers,
-     * and spaces, and include at least one letter. Example: "SALES", "Mkt 2", "Support1".
+     * @param string|null $shortName Body param: Set to an empty string to clear. Omit or send null to leave unchanged. A new name must be
+     * 3–11 ASCII letters, digits and spaces, including at least one letter. Whitespace alone is ignored.
      * @param string|null $whatsappPhoneNumber Body param: Direct phone number for WhatsApp sending (optional)
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -207,7 +193,7 @@ interface ProfilesContract
      *
      * @api
      *
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -223,9 +209,8 @@ interface ProfilesContract
      * @api
      *
      * @param string $profileID Path param: Profile ID from route parameter
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -243,11 +228,10 @@ interface ProfilesContract
      * @api
      *
      * @param string $profileID Path param: Profile ID from route
-     * @param string $webHookURL Body param: Webhook URL to call when profile completion finishes (success or failure)
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $webHookURL Body param: Public HTTPS callback. Local and private destinations, numeric host shortcuts and restricted ports are rejected.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
