@@ -11,13 +11,7 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Asks for an RCS agent of the profile's own, optionally with the full order form inline.
- *
- * Two modes, distinguished by whether any field is populated:
- * "rcs": {} — intent only. Records that the profile wants its own agent; the order form is
- * submitted separately through POST /v3/channels/rcs once the fields are ready.
- * "rcs": { ...fields... } — full form. All required fields must be present; the agent is
- * created alongside the profile in one call. Omitting opt_in_screenshot_url is allowed.
+ * An empty object or an object with only null values defers setup. For a full application supply every field except hosting_region, billing_category and opt_in_screenshot_url. Supply nonblank text, a complete official address, HTTP or HTTPS URLs and at least one sample message.
  *
  * @phpstan-import-type RcsAddressShape from \SentDm\Channels\Rcs\RcsAddress
  *
@@ -59,12 +53,18 @@ final class SenderProfileRcs implements BaseModel
     #[Required]
     public string $description;
 
+    /**
+     * Use case after trimming, case-insensitive: VERIFICATION, NOTIFICATIONS, MARKETING, MULTI_USE.
+     */
     #[Optional('agent_use_case', nullable: true)]
     public ?string $agentUseCase;
 
     #[Optional('banner_url', nullable: true)]
     public ?string $bannerURL;
 
+    /**
+     * Billing category after trimming, case-insensitive: CONVERSATIONAL, SINGLE_MESSAGE, BASIC_MESSAGE.
+     */
     #[Optional('billing_category', nullable: true)]
     public ?string $billingCategory;
 
@@ -104,6 +104,9 @@ final class SenderProfileRcs implements BaseModel
     #[Optional('help_message', nullable: true)]
     public ?string $helpMessage;
 
+    /**
+     * Region after trimming, case-insensitive: us, eu.
+     */
     #[Optional('hosting_region', nullable: true)]
     public ?string $hostingRegion;
 
@@ -111,7 +114,7 @@ final class SenderProfileRcs implements BaseModel
     public ?string $logoURL;
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may omit address fields.
      */
     #[Optional('official_address', nullable: true)]
     public ?RcsAddress $officialAddress;
@@ -242,6 +245,9 @@ final class SenderProfileRcs implements BaseModel
         return $self;
     }
 
+    /**
+     * Use case after trimming, case-insensitive: VERIFICATION, NOTIFICATIONS, MARKETING, MULTI_USE.
+     */
     public function withAgentUseCase(?string $agentUseCase): self
     {
         $self = clone $this;
@@ -258,6 +264,9 @@ final class SenderProfileRcs implements BaseModel
         return $self;
     }
 
+    /**
+     * Billing category after trimming, case-insensitive: CONVERSATIONAL, SINGLE_MESSAGE, BASIC_MESSAGE.
+     */
     public function withBillingCategory(?string $billingCategory): self
     {
         $self = clone $this;
@@ -365,6 +374,9 @@ final class SenderProfileRcs implements BaseModel
         return $self;
     }
 
+    /**
+     * Region after trimming, case-insensitive: us, eu.
+     */
     public function withHostingRegion(?string $hostingRegion): self
     {
         $self = clone $this;
@@ -382,7 +394,7 @@ final class SenderProfileRcs implements BaseModel
     }
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may omit address fields.
      *
      * @param RcsAddress|RcsAddressShape|null $officialAddress
      */

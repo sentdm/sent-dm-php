@@ -78,7 +78,7 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Send `x-profile-id` with an organization key to read one of your profiles' markets.
      *
-     * @param string $type Path param: Sender type: local, mobile, 10dlc (or ten_dlc), toll_free, short_code, alphanumeric. Matched ignoring case.
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string, country: string, xProfileID?: string
      * }|MarketRetrieveParams $params
@@ -140,7 +140,8 @@ final class MarketsRawService implements MarketsRawContract
      * | Body | Effect |
      * | --- | --- |
      * | `"brand": { … }` | supplies or corrects the identity, and takes one of your own |
-     * | `"brand": { "inherit": true }` | runs on your organization's, giving up your own |
+     * | `"brand": { "field": null }` | clears that field of your own; a field the brand must have is `400` |
+     * | `"brand": { "inherit": true }` | runs on your organization's, giving up your own: `409` once it is in review or has campaigns, `400` for an organization |
      * | `"brand": null` | the same thing, said the short way |
      * | key omitted | left exactly as it is |
      *
@@ -170,7 +171,7 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Nothing is submitted to a regime here. Send `x-profile-id` with an organization key to write one of your profiles' markets.
      *
-     * @param string $type Path param: Sender type, e.g. 10dlc (or ten_dlc), local or alphanumeric. Only 10dlc in us declares a brand; every market takes its answers.
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string,
      *   country: string,
@@ -228,7 +229,7 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Send `x-profile-id` with an organization key to list one of your profiles' markets.
      *
-     * @param string $channel The channel: `sms`. Other channels are `501` until they have markets
+     * @param string $channel Use sms. Other recognized channels return 501.
      * @param array{xProfileID?: string}|MarketListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -276,11 +277,11 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns, with `202`.
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`) or `local`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string,
      *   country: string,
-     *   numbers: list<SMSNumberRequest|SMSNumberRequestShape|null>,
+     *   numbers: list<SMSNumberRequest|SMSNumberRequestShape>,
      *   idempotencyKey: string,
      *   campaignID?: string|null,
      *   sandbox?: bool,
@@ -333,7 +334,7 @@ final class MarketsRawService implements MarketsRawContract
      *
      * A market you do not hold is `404`. Add numbers with `POST` on the same path.
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`), `local`, `mobile`, `toll_free`, `short_code`, `alphanumeric`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string,
      *   country: string,
@@ -400,11 +401,11 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns.
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`) or `local`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string,
      *   country: string,
-     *   numbers: list<SMSNumberRequest|SMSNumberRequestShape|null>,
+     *   numbers: list<SMSNumberRequest|SMSNumberRequestShape>,
      *   campaignID?: string|null,
      *   sandbox?: bool,
      *   idempotencyKey?: string,
