@@ -98,11 +98,7 @@ final class ProfileCreateParams implements BaseModel
     public ?BillingContactInfo $billingContact;
 
     /**
-     * Billing model: profile, organization, or profile_and_organization (default: profile).
-     * Explicitly selecting either profile billing model requires billing_contact. Omitting the model does not.
-     * - "organization": the organization's billing details are used; no profile-level billing info needed.
-     * - "profile": the profile is billed independently.
-     * - "profile_and_organization": the profile is billed first with the organization as fallback.
+     * Omission defaults to profile without requiring billing_contact. Explicit profile or profile_and_organization requires billing_contact. Use organization for organization billing.
      */
     #[Optional('billing_model', nullable: true)]
     public ?string $billingModel;
@@ -120,7 +116,7 @@ final class ProfileCreateParams implements BaseModel
     public ?string $description;
 
     /**
-     * Profile icon URL (optional).
+     * HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
      */
     #[Optional(nullable: true)]
     public ?string $icon;
@@ -297,11 +293,7 @@ final class ProfileCreateParams implements BaseModel
     }
 
     /**
-     * Billing model: profile, organization, or profile_and_organization (default: profile).
-     * Explicitly selecting either profile billing model requires billing_contact. Omitting the model does not.
-     * - "organization": the organization's billing details are used; no profile-level billing info needed.
-     * - "profile": the profile is billed independently.
-     * - "profile_and_organization": the profile is billed first with the organization as fallback.
+     * Omission defaults to profile without requiring billing_contact. Explicit profile or profile_and_organization requires billing_contact. Use organization for organization billing.
      */
     public function withBillingModel(?string $billingModel): self
     {
@@ -336,7 +328,7 @@ final class ProfileCreateParams implements BaseModel
     }
 
     /**
-     * Profile icon URL (optional).
+     * HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
      */
     public function withIcon(?string $icon): self
     {

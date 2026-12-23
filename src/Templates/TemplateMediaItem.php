@@ -27,7 +27,7 @@ final class TemplateMediaItem implements BaseModel
     public ?string $mediaType;
 
     /**
-     * Public HTTPS URL with a DNS hostname. IP literals are refused.
+     * When supplied, use a public HTTPS URL with a DNS hostname. IP literals are refused.
      */
     #[Optional]
     public ?string $url;
@@ -66,7 +66,7 @@ final class TemplateMediaItem implements BaseModel
     }
 
     /**
-     * Public HTTPS URL with a DNS hostname. IP literals are refused.
+     * When supplied, use a public HTTPS URL with a DNS hostname. IP literals are refused.
      */
     public function withURL(string $url): self
     {

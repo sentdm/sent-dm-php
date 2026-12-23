@@ -44,7 +44,7 @@ final class TemplateCreateParams implements BaseModel
     public ?bool $autoCreateForSp;
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided).
+     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     #[Optional(nullable: true)]
     public ?string $category;
@@ -69,7 +69,7 @@ final class TemplateCreateParams implements BaseModel
 
     /**
      * Template display name (optional). When omitted or blank, a name is generated from the template's
-     * content. It can be changed afterwards with PUT /v3/templates/{id}.
+     * content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after trimming.
      */
     #[Optional(nullable: true)]
     public ?string $name;
@@ -146,7 +146,7 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided).
+     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     public function withCategory(?string $category): self
     {
@@ -193,7 +193,7 @@ final class TemplateCreateParams implements BaseModel
 
     /**
      * Template display name (optional). When omitted or blank, a name is generated from the template's
-     * content. It can be changed afterwards with PUT /v3/templates/{id}.
+     * content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after trimming.
      */
     public function withName(?string $name): self
     {

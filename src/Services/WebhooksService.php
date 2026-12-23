@@ -53,7 +53,7 @@ final class WebhooksService implements WebhooksContract
      * messages it sent or received, and is never inheritable: is_inheritable set with it is refused. Only the account
      * the agent runs on can set it, and only on a version 2 webhook.
      * @param string $displayName Body param
-     * @param string $endpointURL Body param
+     * @param string $endpointURL body param:  Supply an absolute HTTP or HTTPS URL
      * @param array<string,list<string>>|null $eventFilters Body param: Keys must be recognized customer event parents. Values are subtype lists.
      * @param list<string> $eventTypes Body param
      * @param bool $isInheritable Body param: Also delivers every sender profile's events to this webhook, at the same URL and with the same signing
@@ -140,7 +140,7 @@ final class WebhooksService implements WebhooksContract
      *
      * @param string $id Path param
      * @param string $displayName Body param
-     * @param string $endpointURL Body param
+     * @param string $endpointURL body param:  Supply an absolute HTTP or HTTPS URL
      * @param array<string,list<string>>|null $eventFilters Body param: Keys must be recognized customer event parents. Values are subtype lists.
      * @param list<string> $eventTypes Body param
      * @param bool|null $isInheritable Body param: Makes this webhook inheritable by the organization's sender profiles (see create), or stops it being
@@ -239,7 +239,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Deletes a webhook you own. A sandbox request returns 204 without deleting anything. Inherited webhooks return 409 CONFLICT_016. Use the owning organization's credentials.
+     * Deletes a webhook you own. Omit the body for a live deletion. Set `sandbox: true` in an application/json body or use `?sandbox=true` to simulate. True in either place prevents deletion and returns 204 with `X-Sandbox: true`. Malformed JSON, unsupported body types and invalid or repeated sandbox query values are refused. Inherited webhooks return 409 CONFLICT_016. Use the owning organization's credentials.
      *
      * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions

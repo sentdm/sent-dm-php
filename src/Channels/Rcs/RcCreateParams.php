@@ -160,7 +160,7 @@ final class RcCreateParams implements BaseModel
     public ?string $logoURL;
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may omit address fields.
      */
     #[Optional('official_address')]
     public ?RcsAddress $officialAddress;
@@ -456,7 +456,7 @@ final class RcCreateParams implements BaseModel
     }
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may omit address fields.
      *
      * @param RcsAddress|RcsAddressShape $officialAddress
      */

@@ -50,6 +50,9 @@ final class WebhookCreateParams implements BaseModel
     #[Optional('display_name')]
     public ?string $displayName;
 
+    /**
+     *  Supply an absolute HTTP or HTTPS URL.
+     */
     #[Optional('endpoint_url')]
     public ?string $endpointURL;
 
@@ -180,6 +183,9 @@ final class WebhookCreateParams implements BaseModel
         return $self;
     }
 
+    /**
+     *  Supply an absolute HTTP or HTTPS URL.
+     */
     public function withEndpointURL(string $endpointURL): self
     {
         $self = clone $this;

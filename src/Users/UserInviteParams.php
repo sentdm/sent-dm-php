@@ -30,7 +30,7 @@ final class UserInviteParams implements BaseModel
     use SdkParams;
 
     /**
-     * User email address (required).
+     * One email address, up to 254 characters after trimming. No display name, internal whitespace, controls, commas or semicolons.
      */
     #[Optional]
     public ?string $email;
@@ -42,7 +42,7 @@ final class UserInviteParams implements BaseModel
     public ?string $name;
 
     /**
-     * User role: admin, billing, or developer (required).
+     * Required: admin, billing or developer. Matched ignoring case.
      */
     #[Optional]
     public ?string $role;
@@ -90,7 +90,7 @@ final class UserInviteParams implements BaseModel
     }
 
     /**
-     * User email address (required).
+     * One email address, up to 254 characters after trimming. No display name, internal whitespace, controls, commas or semicolons.
      */
     public function withEmail(string $email): self
     {
@@ -112,7 +112,7 @@ final class UserInviteParams implements BaseModel
     }
 
     /**
-     * User role: admin, billing, or developer (required).
+     * Required: admin, billing or developer. Matched ignoring case.
      */
     public function withRole(string $role): self
     {

@@ -74,8 +74,7 @@ final class SenderProfileSMS implements BaseModel
     public ?array $areaCodes;
 
     /**
-     * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country availability.
-     * MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
+     * Sender type, case-insensitive: TEN_DLC, 10DLC, LOCAL or ALPHANUMERIC. Availability depends on the market.
      */
     #[Optional('number_type', nullable: true)]
     public ?string $numberType;
@@ -195,8 +194,7 @@ final class SenderProfileSMS implements BaseModel
     }
 
     /**
-     * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country availability.
-     * MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
+     * Sender type, case-insensitive: TEN_DLC, 10DLC, LOCAL or ALPHANUMERIC. Availability depends on the market.
      */
     public function withNumberType(?string $numberType): self
     {

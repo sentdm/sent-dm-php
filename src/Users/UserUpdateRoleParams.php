@@ -28,7 +28,7 @@ final class UserUpdateRoleParams implements BaseModel
     use SdkParams;
 
     /**
-     * User role: admin, billing, or developer (required).
+     * Required: admin, billing or developer. Matched ignoring case.
      */
     #[Optional]
     public ?string $role;
@@ -72,7 +72,7 @@ final class UserUpdateRoleParams implements BaseModel
     }
 
     /**
-     * User role: admin, billing, or developer (required).
+     * Required: admin, billing or developer. Matched ignoring case.
      */
     public function withRole(string $role): self
     {

@@ -44,7 +44,7 @@ final class TemplateRef implements BaseModel
     public ?array $parameters;
 
     /**
-     * Up to 100 characters after normalization. A UUID must be supplied as id.
+     * Trimmed and lowercased. If nonblank, use up to 100 letters, digits and underscores, starting with a letter or digit. A UUID must be supplied as id.
      */
     #[Optional(nullable: true)]
     public ?string $slug;
@@ -113,7 +113,7 @@ final class TemplateRef implements BaseModel
     }
 
     /**
-     * Up to 100 characters after normalization. A UUID must be supplied as id.
+     * Trimmed and lowercased. If nonblank, use up to 100 letters, digits and underscores, starting with a letter or digit. A UUID must be supplied as id.
      */
     public function withSlug(?string $slug): self
     {

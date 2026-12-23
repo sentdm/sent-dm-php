@@ -54,6 +54,9 @@ final class SenderProfileUpdateParams implements BaseModel
     #[Optional]
     public ?bool $sandbox;
 
+    /**
+     * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one letter.
+     */
     #[Optional('short_name', nullable: true)]
     public ?string $shortName;
 
@@ -129,6 +132,9 @@ final class SenderProfileUpdateParams implements BaseModel
         return $self;
     }
 
+    /**
+     * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one letter.
+     */
     public function withShortName(?string $shortName): self
     {
         $self = clone $this;

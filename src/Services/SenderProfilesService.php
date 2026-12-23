@@ -183,8 +183,7 @@ final class SenderProfilesService implements SenderProfilesContract
      * @param string|null $notifications Body param: Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
      * ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the Organization default.
      * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
-     * @param string $shortName Body param: Short name, which is also the SMS sender id — required. 3–11 characters of letters, numbers and
-     * spaces, with at least one letter.
+     * @param string $shortName Body param: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one letter.
      * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param RequestOpts|null $requestOptions
      *
@@ -275,7 +274,7 @@ final class SenderProfilesService implements SenderProfilesContract
      * @param string|null $notifications Body param: Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
      * ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be one of those.
      * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
-     * @param string|null $shortName Body param
+     * @param string|null $shortName Body param: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one letter.
      * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param RequestOpts|null $requestOptions
      *

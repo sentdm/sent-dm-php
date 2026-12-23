@@ -13,7 +13,7 @@ use SentDm\Channels\Markets\MarketListParams;
 use SentDm\Channels\Markets\MarketReplaceNumbersParams;
 use SentDm\Channels\Markets\MarketRetrieveParams;
 use SentDm\Channels\Markets\MarketUpdateParams;
-use SentDm\Channels\SMS\MarketCompliance;
+use SentDm\Channels\Markets\MarketUpdateParams\Body;
 use SentDm\Channels\SMS\SMSNumberRequest;
 use SentDm\Client;
 use SentDm\Core\Contracts\BaseResponse;
@@ -35,7 +35,7 @@ use SentDm\ServiceContracts\Channels\MarketsRawContract;
  *
  * Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
  *
- * @phpstan-import-type MarketComplianceShape from \SentDm\Channels\SMS\MarketCompliance
+ * @phpstan-import-type BodyShape from \SentDm\Channels\Markets\MarketUpdateParams\Body
  * @phpstan-import-type RequestOpts from \SentDm\RequestOptions
  * @phpstan-import-type SMSNumberRequestShape from \SentDm\Channels\SMS\SMSNumberRequest
  */
@@ -78,7 +78,7 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Send `x-profile-id` with an organization key to read one of your profiles' markets.
      *
-     * @param string $type Path param: Sender type: local, mobile, 10dlc (or ten_dlc), toll_free, short_code, alphanumeric. Matched ignoring case.
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string, country: string, xProfileID?: string
      * }|MarketRetrieveParams $params
@@ -171,12 +171,11 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Nothing is submitted to a regime here. Send `x-profile-id` with an organization key to write one of your profiles' markets.
      *
-     * @param string $type Path param: Sender type, e.g. 10dlc (or ten_dlc), local or alphanumeric. Only 10dlc in us declares a brand; every market takes its answers.
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string,
      *   country: string,
-     *   compliance?: MarketCompliance|MarketComplianceShape,
-     *   sandbox?: bool,
+     *   body: Body|BodyShape,
      *   idempotencyKey?: string,
      *   xProfileID?: string,
      * }|MarketUpdateParams $params
@@ -199,22 +198,19 @@ final class MarketsRawService implements MarketsRawContract
         unset($parsed['channel']);
         $country = $parsed['country'];
         unset($parsed['country']);
-        $header_params = [
-            'idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id',
-        ];
+
+        /** @var array<string,mixed> */
+        $body = $parsed['body'];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'patch',
             path: ['v3/channels/%1$s/%2$s/%3$s', $channel, $country, $type],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
-                $header_params,
+                array_diff_key($parsed, array_flip(['body'])),
+                ['idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id'],
             ),
-            body: (object) array_diff_key(
-                array_diff_key($parsed, array_flip(array_keys($header_params))),
-                array_flip(['channel', 'country']),
-            ),
+            body: (object) array_diff_key($body, array_flip(['channel', 'country'])),
             options: $options,
             convert: APIResponseOfChannelMarket::class,
         );
@@ -229,7 +225,7 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Send `x-profile-id` with an organization key to list one of your profiles' markets.
      *
-     * @param string $channel The channel: `sms`. Other channels are `501` until they have markets
+     * @param string $channel Use sms. Other recognized channels return 501.
      * @param array{xProfileID?: string}|MarketListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -277,7 +273,7 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns, with `202`.
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`) or `local`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string,
      *   country: string,
@@ -334,7 +330,7 @@ final class MarketsRawService implements MarketsRawContract
      *
      * A market you do not hold is `404`. Add numbers with `POST` on the same path.
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`), `local`, `mobile`, `toll_free`, `short_code`, `alphanumeric`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string,
      *   country: string,
@@ -401,7 +397,7 @@ final class MarketsRawService implements MarketsRawContract
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns.
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`) or `local`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array{
      *   channel: string,
      *   country: string,

@@ -38,7 +38,7 @@ final class TemplateFooter implements BaseModel
     public ?string $type;
 
     /**
-     * Omit or pass an empty list. Footers do not support variables.
+     * Footer text cannot contain variables. Omit this list or leave it empty.
      *
      * @var list<TemplateVariable>|null $variables
      */
@@ -109,7 +109,7 @@ final class TemplateFooter implements BaseModel
     }
 
     /**
-     * Omit or pass an empty list. Footers do not support variables.
+     * Footer text cannot contain variables. Omit this list or leave it empty.
      *
      * @param list<TemplateVariable|TemplateVariableShape>|null $variables
      */

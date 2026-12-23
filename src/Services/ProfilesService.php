@@ -91,14 +91,10 @@ final class ProfilesService implements ProfilesContract
      * @param bool|null $allowTemplateSharing Body param
      * @param BillingContactInfo|BillingContactInfoShape|null $billingContact Body param: Legacy contact validated on explicit profile billing selections at creation and on
      * switches to profile billing. Supplying a contact does not update invoice delivery.
-     * @param string|null $billingModel Body param: Billing model: profile, organization, or profile_and_organization (default: profile).
-     * Explicitly selecting either profile billing model requires billing_contact. Omitting the model does not.
-     * - "organization": the organization's billing details are used; no profile-level billing info needed.
-     * - "profile": the profile is billed independently.
-     * - "profile_and_organization": the profile is billed first with the organization as fallback.
+     * @param string|null $billingModel Body param: Omission defaults to profile without requiring billing_contact. Explicit profile or profile_and_organization requires billing_contact. Use organization for organization billing.
      * @param BrandsBrandData|BrandsBrandDataShape|null $brand Body param: Brand and KYC data grouped into contact, business, and compliance sections
      * @param string|null $description Body param: Profile description (optional)
-     * @param string|null $icon Body param: Profile icon URL (optional)
+     * @param string|null $icon Body param: HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
      * @param bool|null $inheritContacts Body param
      * @param bool|null $inheritTcrBrand Body param: Whether this profile inherits TCR brand from organization (default: false)
      * @param bool|null $inheritTcrCampaign Body param: Whether this profile inherits TCR campaign from organization (default: false)
@@ -203,7 +199,7 @@ final class ProfilesService implements ProfilesContract
      *
      * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
-     * Updates a profile's configuration and settings. Requires admin role in the organization: a signed-in admin, or an API key issued with the admin role. Supply at least one supported change. An SMS number can be changed on its own. Number transfers involve separate operations. If release or association fails, other profile edits may already be saved and the old number may have been released. Check assignments before retrying. Replace an existing US SMS sender with a US number. Blank SMS input is ignored. Set `short_name` to `""` to clear it. Omission, null and whitespace-only input leave it unchanged.
+     * Updates a profile's configuration and settings. Requires admin role in the organization: a signed-in admin, or an API key issued with the admin role. Supply at least one supported change. An SMS number can be changed on its own. Number transfers involve separate operations. If release or association fails, other profile edits may already be saved and the old number may have been released. Check assignments before retrying. Replace an existing US SMS sender with a US number. Without a US sender, a first non-US assignment adds a sender in that market and `sending_phone_number` stays null. Check `GET /v3/channels/sms` for market senders. A number being released cannot be the final sender on the other channel. A WhatsApp-only change cannot release a number used by SMS in any market, MMS or voice. Configure WhatsApp on the profile before assigning a WhatsApp number. Changing the number clears its old Meta phone number ID. The new number needs registration before it can send. An empty `sending_phone_number` releases the current US sender when paired with another supported edit. Empty input alone returns 400. Whitespace alone is ignored. Set `short_name` to `""` to clear it. Omission, null and whitespace-only input leave it unchanged.
      *
      * ## Brand Management
      *
@@ -211,7 +207,7 @@ final class ProfilesService implements ProfilesContract
      *
      * ## Payment Details
      *
-     * Only `billing_model` changes billing. Switching to `profile` or `profile_and_organization` requires `billing_contact`. It is validated for compatibility but does not change the invoice recipient. A request with only `billing_contact` returns `400`. Do not send `payment_details`: this route does not register a card. Manage payment methods in the dashboard.
+     * Only `billing_model` changes billing. Switching to `profile` or `profile_and_organization` requires `billing_contact`. It is validated for compatibility but does not change the invoice recipient. Sandbox checks billing transitions only for an existing profile you administer in this organization. A request with only `billing_contact` returns `400`. Do not send `payment_details`: this route does not register a card. Manage payment methods in the dashboard.
      *
      * ## Deprecated fields
      *
@@ -242,7 +238,7 @@ final class ProfilesService implements ProfilesContract
      * - "profile_and_organization": the profile is billed first with the organization as fallback.
      * @param BrandsBrandData|BrandsBrandDataShape|null $brand Body param: Brand and KYC data grouped into contact, business, and compliance sections
      * @param string|null $description Body param: Profile description (optional)
-     * @param string|null $icon Body param: Profile icon URL (optional)
+     * @param string|null $icon Body param: HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
      * @param bool|null $inheritContacts Body param
      * @param bool|null $inheritTcrBrand Body param: Whether this profile inherits TCR brand from organization (optional)
      * @param bool|null $inheritTcrCampaign Body param: Whether this profile inherits TCR campaign from organization (optional)
@@ -251,7 +247,10 @@ final class ProfilesService implements ProfilesContract
      * @param PaymentDetails|PaymentDetailsShape|null $paymentDetails Body param: Deprecated. Omit this field. No card is registered or forwarded to a payment processor.
      * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param string|null $sendingPhoneNumber Body param: Direct phone number for SMS sending (optional). Replace a US sender with another US number.
-     * Blank input leaves the current number in place and does not count as a change.
+     * With no US sender, a first non-US assignment appears in GET /v3/channels/sms
+     * and leaves the profile's US sending_phone_number null.
+     * An empty string alongside another supported edit releases the current US sender.
+     * Empty input alone returns 400. Omission, null and whitespace leave the number unchanged.
      * @param string|null $sendingPhoneNumberProfileID Body param: Deprecated. Accepted and ignored. Sender borrowing is gone: a profile cannot send from another
      * profile's SMS number. This field reads back as null. A request with only retired fields returns 400.
      *
@@ -260,7 +259,9 @@ final class ProfilesService implements ProfilesContract
      * @param string|null $sendingWhatsappNumberProfileID Body param
      * @param string|null $shortName Body param: Set to an empty string to clear. Omit or send null to leave unchanged. A new name must be
      * 3–11 ASCII letters, digits and spaces, including at least one letter. Whitespace alone is ignored.
-     * @param string|null $whatsappPhoneNumber Body param: Direct phone number for WhatsApp sending (optional)
+     * @param string|null $whatsappPhoneNumber Body param: Direct phone number for WhatsApp sending (optional). An empty string clears it.
+     * The profile changes after the inventory transfer succeeds. A replacement needs
+     * its own Meta registration before it can send.
      * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions

@@ -35,13 +35,13 @@ interface CallsContract
      * @api
      *
      * @param string|null $agentID Query param: Optional filter on the voice agent that answered the call, such as agent_9f2ab000-0000-4000-8000-000000000001
-     * @param string|null $direction Query param: Optional direction filter: outbound for calls placed from your app, inbound for calls to one of your numbers
+     * @param string|null $direction Query param: Filter by direction: outbound, inbound. Trimmed and matched ignoring case.
      * @param \DateTimeInterface|null $from Query param: Only calls started at or after this time (ISO 8601)
-     * @param string|null $mode Query param: Optional mode filter: inapp for calls routed by your number's callback URL, agent for calls one of your voice agents answered
+     * @param string|null $mode Query param: Filter by mode: inapp, agent. Trimmed and matched ignoring case.
      * @param string|null $number Query param: Optional filter on the number that owns the call, one of your voice-enabled numbers in E.164 format
      * @param int $page Query param: Page number (1-indexed)
      * @param int $pageSize Query param: Number of items per page
-     * @param string|null $status Query param: Optional status filter: initiated, ringing, answered, completed, failed, no_answer or rejected
+     * @param string|null $status Query param: Filter by status: INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER, REJECTED. Trimmed and matched ignoring case.
      * @param \DateTimeInterface|null $to Query param: Only calls started at or before this time (ISO 8601)
      * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions

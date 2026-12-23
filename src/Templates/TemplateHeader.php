@@ -89,7 +89,7 @@ final class TemplateHeader implements BaseModel
     public ?string $type;
 
     /**
-     * List of variables used in the header template.
+     * A text header accepts one variable. A location header can contain four.
      *
      * @var list<TemplateVariable>|null $variables
      */
@@ -232,7 +232,7 @@ final class TemplateHeader implements BaseModel
     }
 
     /**
-     * List of variables used in the header template.
+     * A text header accepts one variable. A location header can contain four.
      *
      * @param list<TemplateVariable|TemplateVariableShape>|null $variables
      */

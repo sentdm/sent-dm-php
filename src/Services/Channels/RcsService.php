@@ -99,7 +99,7 @@ final class RcsService implements RcsContract
      * @param string $helpMessage Body param
      * @param string $logoURL Body param: Publicly reachable logo. It has to be fetchable without authentication at review time, so a URL behind
      * a login passes this call and fails the review.
-     * @param RcsAddress|RcsAddressShape $officialAddress body param: The registered address of the company behind the agent
+     * @param RcsAddress|RcsAddressShape $officialAddress Body param: For a new application supply street, city, state, postal_code and country. Older records may omit address fields.
      * @param string $optInProcessDescription Body param: How recipients opt in, in prose. The carriers read this one.
      * @param string|null $optInScreenshotURL body param: A screenshot of the opt-in, as a publicly fetchable URL
      * @param string $privacyPolicyURL Body param: Required by US carriers. Must be an absolute http(s) URL they can fetch.

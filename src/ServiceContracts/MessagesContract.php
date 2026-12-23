@@ -151,7 +151,7 @@ interface MessagesContract
      * Most handsets render it above the body, some ignore it entirely.
      * @param TemplateRef|TemplateRefShape|null $template body param: SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters
      * @param string|null $text Body param: Plain-text (free-form) message body. Provide either Template or this.
-     * @param list<string> $to Body param: Recipient numbers that can be normalized to E.164. Responses can echo the input without a leading plus.
+     * @param list<string> $to Body param: Recipient numbers that can be normalized to E.164. Responses can echo the input without a leading plus. The deployment's recipient limit applies (default 1,000 per request).
      * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions

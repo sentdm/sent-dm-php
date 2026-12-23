@@ -6,7 +6,7 @@ namespace SentDm\Services\Channels\SMS;
 
 use SentDm\Channels\Markets\APIResponseOfChannelMarket;
 use SentDm\Channels\SMS\TenDlc\TenDlcAddCampaignParams;
-use SentDm\Channels\SMS\TenDlc\TenDlcCampaignUseCase;
+use SentDm\Channels\SMS\TenDlc\TenDlcAddCampaignParams\Body;
 use SentDm\Channels\SMS\TenDlc\TenDlcListCampaignsParams;
 use SentDm\Channels\SMS\TenDlc\TenDlcListCampaignsResponse;
 use SentDm\Channels\SMS\TenDlc\TenDlcUpdateCampaignParams;
@@ -30,7 +30,8 @@ use SentDm\ServiceContracts\Channels\SMS\TenDlcRawContract;
  *
  * Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
  *
- * @phpstan-import-type TenDlcCampaignUseCaseShape from \SentDm\Channels\SMS\TenDlc\TenDlcCampaignUseCase
+ * @phpstan-import-type BodyShape from \SentDm\Channels\SMS\TenDlc\TenDlcAddCampaignParams\Body
+ * @phpstan-import-type BodyShape from \SentDm\Channels\SMS\TenDlc\TenDlcUpdateCampaignParams\Body as BodyShape1
  * @phpstan-import-type RequestOpts from \SentDm\RequestOptions
  */
 final class TenDlcRawService implements TenDlcRawContract
@@ -63,21 +64,7 @@ final class TenDlcRawService implements TenDlcRawContract
      * Returns **the market**, in the shape `GET /v3/channels/sms/US/TEN_DLC` returns, with `202`.
      *
      * @param array{
-     *   description: string,
-     *   helpKeywords: string,
-     *   helpMessage: string,
-     *   messageFlow: string,
-     *   optInKeywords: string,
-     *   optInMessage: string,
-     *   optOutKeywords: string,
-     *   optOutMessage: string,
-     *   privacyPolicyLink: string,
-     *   termsAndConditionsLink: string,
-     *   useCases: list<TenDlcCampaignUseCase|TenDlcCampaignUseCaseShape>,
-     *   volume: string,
-     *   idempotencyKey: string,
-     *   sandbox?: bool,
-     *   xProfileID?: string,
+     *   body: Body|BodyShape, idempotencyKey: string, xProfileID?: string
      * }|TenDlcAddCampaignParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -93,22 +80,16 @@ final class TenDlcRawService implements TenDlcRawContract
             $params,
             $requestOptions,
         );
-        $header_params = [
-            'idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id',
-        ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: 'v3/channels/sms/US/TEN_DLC/campaigns',
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
-                $header_params,
+                array_diff_key($parsed, array_flip(['body'])),
+                ['idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id'],
             ),
-            body: (object) array_diff_key(
-                $parsed,
-                array_flip(array_keys($header_params))
-            ),
+            body: (object) $parsed['body'],
             options: $options,
             convert: APIResponseOfChannelMarket::class,
         );
@@ -169,19 +150,7 @@ final class TenDlcRawService implements TenDlcRawContract
      *
      * @param string $campaignID Path param: The campaign: its id in the market's compliance.campaigns.
      * @param array{
-     *   description?: string,
-     *   helpKeywords?: string,
-     *   helpMessage?: string,
-     *   messageFlow?: string,
-     *   optInKeywords?: string,
-     *   optInMessage?: string,
-     *   optOutKeywords?: string,
-     *   optOutMessage?: string,
-     *   privacyPolicyLink?: string,
-     *   sandbox?: bool,
-     *   termsAndConditionsLink?: string,
-     *   useCases?: list<TenDlcCampaignUseCase|TenDlcCampaignUseCaseShape>,
-     *   volume?: string,
+     *   body: TenDlcUpdateCampaignParams\Body|BodyShape1,
      *   idempotencyKey?: string,
      *   xProfileID?: string,
      * }|TenDlcUpdateCampaignParams $params
@@ -200,22 +169,16 @@ final class TenDlcRawService implements TenDlcRawContract
             $params,
             $requestOptions,
         );
-        $header_params = [
-            'idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id',
-        ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'patch',
             path: ['v3/channels/sms/US/TEN_DLC/campaigns/%1$s', $campaignID],
             headers: Util::array_transform_keys(
-                array_intersect_key($parsed, array_flip(array_keys($header_params))),
-                $header_params,
+                array_diff_key($parsed, array_flip(['body'])),
+                ['idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id'],
             ),
-            body: (object) array_diff_key(
-                $parsed,
-                array_flip(array_keys($header_params))
-            ),
+            body: (object) $parsed['body'],
             options: $options,
             convert: APIResponseOfChannelMarket::class,
         );

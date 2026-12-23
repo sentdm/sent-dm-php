@@ -45,12 +45,12 @@ final class TemplatesService implements TemplatesContract
      * @param bool $autoCreateForSp Body param: Create this template automatically on every sender profile of the organization, now and in future
      * (default: false). Accepted only from an organization that has been enabled for it, and only at
      * creation — it cannot be changed afterwards.
-     * @param string|null $category Body param: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided)
+     * @param string|null $category body param: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION
      * @param string|null $creationSource body param: Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp
      * @param TemplateDefinition|TemplateDefinitionShape $definition Body param: Complete definition of a message template including header, body, footer, and buttons
      * @param string|null $language Body param: Template language code (e.g., en_US) (optional, auto-detected if not provided)
      * @param string|null $name Body param: Template display name (optional). When omitted or blank, a name is generated from the template's
-     * content. It can be changed afterwards with PUT /v3/templates/{id}.
+     * content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after trimming.
      * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param bool $submitForReview Body param: Whether to submit the template for review after creation (default: false)
      * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
@@ -129,7 +129,7 @@ final class TemplatesService implements TemplatesContract
      * On content-format templates, `definition` or `submit_for_review` can return 409 CONFLICT_026. Protected onboarding templates can return 400 BUSINESS_030. Legacy display names reserve the `sent_` prefix.
      *
      * @param string $id Path param: Template ID from route parameter
-     * @param string|null $category Body param: Template category: MARKETING, UTILITY, AUTHENTICATION
+     * @param string|null $category body param: Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING, UTILITY or AUTHENTICATION
      * @param TemplateDefinition|TemplateDefinitionShape|null $definition Body param: Complete definition of a message template including header, body, footer, and buttons
      * @param string|null $language Body param: Template language code (e.g., en_US)
      * @param string|null $name Body param: Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace and case.

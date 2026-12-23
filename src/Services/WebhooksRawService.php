@@ -252,7 +252,7 @@ final class WebhooksRawService implements WebhooksRawContract
     /**
      * @api
      *
-     * Deletes a webhook you own. A sandbox request returns 204 without deleting anything. Inherited webhooks return 409 CONFLICT_016. Use the owning organization's credentials.
+     * Deletes a webhook you own. Omit the body for a live deletion. Set `sandbox: true` in an application/json body or use `?sandbox=true` to simulate. True in either place prevents deletion and returns 204 with `X-Sandbox: true`. Malformed JSON, unsupported body types and invalid or repeated sandbox query values are refused. Inherited webhooks return 409 CONFLICT_016. Use the owning organization's credentials.
      *
      * @param array{xProfileID?: string}|WebhookDeleteParams $params
      * @param RequestOpts|null $requestOptions

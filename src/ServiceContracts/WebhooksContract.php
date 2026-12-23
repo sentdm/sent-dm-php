@@ -29,7 +29,7 @@ interface WebhooksContract
      * messages it sent or received, and is never inheritable: is_inheritable set with it is refused. Only the account
      * the agent runs on can set it, and only on a version 2 webhook.
      * @param string $displayName Body param
-     * @param string $endpointURL Body param
+     * @param string $endpointURL body param:  Supply an absolute HTTP or HTTPS URL
      * @param array<string,list<string>>|null $eventFilters Body param: Keys must be recognized customer event parents. Values are subtype lists.
      * @param list<string> $eventTypes Body param
      * @param bool $isInheritable Body param: Also delivers every sender profile's events to this webhook, at the same URL and with the same signing
@@ -82,7 +82,7 @@ interface WebhooksContract
      *
      * @param string $id Path param
      * @param string $displayName Body param
-     * @param string $endpointURL Body param
+     * @param string $endpointURL body param:  Supply an absolute HTTP or HTTPS URL
      * @param array<string,list<string>>|null $eventFilters Body param: Keys must be recognized customer event parents. Values are subtype lists.
      * @param list<string> $eventTypes Body param
      * @param bool|null $isInheritable Body param: Makes this webhook inheritable by the organization's sender profiles (see create), or stops it being

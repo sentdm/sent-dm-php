@@ -40,7 +40,7 @@ final class TemplateUpdateParams implements BaseModel
     use SdkParams;
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION.
+     * Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     #[Optional(nullable: true)]
     public ?string $category;
@@ -118,7 +118,7 @@ final class TemplateUpdateParams implements BaseModel
     }
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION.
+     * Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     public function withCategory(?string $category): self
     {
