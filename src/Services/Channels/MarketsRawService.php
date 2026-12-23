@@ -13,7 +13,7 @@ use SentDm\Channels\Markets\MarketListParams;
 use SentDm\Channels\Markets\MarketReplaceNumbersParams;
 use SentDm\Channels\Markets\MarketRetrieveParams;
 use SentDm\Channels\Markets\MarketUpdateParams;
-use SentDm\Channels\Markets\MarketUpdateParams\Body;
+use SentDm\Channels\SMS\MarketCompliance;
 use SentDm\Channels\SMS\SMSNumberRequest;
 use SentDm\Client;
 use SentDm\Core\Contracts\BaseResponse;
@@ -35,7 +35,7 @@ use SentDm\ServiceContracts\Channels\MarketsRawContract;
  *
  * Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
  *
- * @phpstan-import-type BodyShape from \SentDm\Channels\Markets\MarketUpdateParams\Body
+ * @phpstan-import-type MarketComplianceShape from \SentDm\Channels\SMS\MarketCompliance
  * @phpstan-import-type RequestOpts from \SentDm\RequestOptions
  * @phpstan-import-type SMSNumberRequestShape from \SentDm\Channels\SMS\SMSNumberRequest
  */
@@ -175,7 +175,8 @@ final class MarketsRawService implements MarketsRawContract
      * @param array{
      *   channel: string,
      *   country: string,
-     *   body: Body|BodyShape,
+     *   compliance?: MarketCompliance|MarketComplianceShape,
+     *   sandbox?: bool,
      *   idempotencyKey?: string,
      *   xProfileID?: string,
      * }|MarketUpdateParams $params
@@ -198,19 +199,22 @@ final class MarketsRawService implements MarketsRawContract
         unset($parsed['channel']);
         $country = $parsed['country'];
         unset($parsed['country']);
-
-        /** @var array<string,mixed> */
-        $body = $parsed['body'];
+        $header_params = [
+            'idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id',
+        ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'patch',
             path: ['v3/channels/%1$s/%2$s/%3$s', $channel, $country, $type],
             headers: Util::array_transform_keys(
-                array_diff_key($parsed, array_flip(['body'])),
-                ['idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id'],
+                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                $header_params,
             ),
-            body: (object) array_diff_key($body, array_flip(['channel', 'country'])),
+            body: (object) array_diff_key(
+                array_diff_key($parsed, array_flip(array_keys($header_params))),
+                array_flip(['channel', 'country']),
+            ),
             options: $options,
             convert: APIResponseOfChannelMarket::class,
         );

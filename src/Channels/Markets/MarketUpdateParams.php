@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SentDm\Channels\Markets;
 
-use SentDm\Channels\Markets\MarketUpdateParams\Body;
+use SentDm\Channels\SMS\MarketCompliance;
 use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
@@ -67,12 +67,13 @@ use SentDm\Core\Contracts\BaseModel;
  *
  * @see SentDm\Services\Channels\MarketsService::update()
  *
- * @phpstan-import-type BodyShape from \SentDm\Channels\Markets\MarketUpdateParams\Body
+ * @phpstan-import-type MarketComplianceShape from \SentDm\Channels\SMS\MarketCompliance
  *
  * @phpstan-type MarketUpdateParamsShape = array{
  *   channel: string,
  *   country: string,
- *   body: Body|BodyShape,
+ *   compliance?: null|MarketCompliance|MarketComplianceShape,
+ *   sandbox?: bool|null,
  *   idempotencyKey?: string|null,
  *   xProfileID?: string|null,
  * }
@@ -90,12 +91,13 @@ final class MarketUpdateParams implements BaseModel
     public string $country;
 
     /**
-     * Base for v3 request DTOs. The API key is not bound here: CustomerV3AuthenticationHandler reads it from
-     * the headers and endpoints read the customer from the CustomerId claim. An endpoint that takes no input
-     * uses FastEndpoints' EmptyRequest, because a request DTO with nothing to bind fails on its first request.
+     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
      */
-    #[Required]
-    public Body $body;
+    #[Optional]
+    public ?MarketCompliance $compliance;
+
+    #[Optional]
+    public ?bool $sandbox;
 
     #[Optional]
     public ?string $idempotencyKey;
@@ -108,13 +110,13 @@ final class MarketUpdateParams implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * MarketUpdateParams::with(channel: ..., country: ..., body: ...)
+     * MarketUpdateParams::with(channel: ..., country: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new MarketUpdateParams)->withChannel(...)->withCountry(...)->withBody(...)
+     * (new MarketUpdateParams)->withChannel(...)->withCountry(...)
      * ```
      */
     public function __construct()
@@ -127,12 +129,13 @@ final class MarketUpdateParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param Body|BodyShape $body
+     * @param MarketCompliance|MarketComplianceShape|null $compliance
      */
     public static function with(
         string $channel,
         string $country,
-        Body|array $body,
+        MarketCompliance|array|null $compliance = null,
+        ?bool $sandbox = null,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
     ): self {
@@ -140,8 +143,9 @@ final class MarketUpdateParams implements BaseModel
 
         $self['channel'] = $channel;
         $self['country'] = $country;
-        $self['body'] = $body;
 
+        null !== $compliance && $self['compliance'] = $compliance;
+        null !== $sandbox && $self['sandbox'] = $sandbox;
         null !== $idempotencyKey && $self['idempotencyKey'] = $idempotencyKey;
         null !== $xProfileID && $self['xProfileID'] = $xProfileID;
 
@@ -165,16 +169,22 @@ final class MarketUpdateParams implements BaseModel
     }
 
     /**
-     * Base for v3 request DTOs. The API key is not bound here: CustomerV3AuthenticationHandler reads it from
-     * the headers and endpoints read the customer from the CustomerId claim. An endpoint that takes no input
-     * uses FastEndpoints' EmptyRequest, because a request DTO with nothing to bind fails on its first request.
+     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
      *
-     * @param Body|BodyShape $body
+     * @param MarketCompliance|MarketComplianceShape $compliance
      */
-    public function withBody(Body|array $body): self
+    public function withCompliance(MarketCompliance|array $compliance): self
     {
         $self = clone $this;
-        $self['body'] = $body;
+        $self['compliance'] = $compliance;
+
+        return $self;
+    }
+
+    public function withSandbox(bool $sandbox): self
+    {
+        $self = clone $this;
+        $self['sandbox'] = $sandbox;
 
         return $self;
     }

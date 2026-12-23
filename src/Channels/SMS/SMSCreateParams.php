@@ -123,7 +123,7 @@ final class SMSCreateParams implements BaseModel
     public ?MarketCompliance $compliance;
 
     /**
-     * ISO 3166-1 alpha-2 country.
+     * ISO 3166-1 alpha-2 country the sender operates in. Required on `POST /v3/channels/sms`. On `POST /v3/channels/{channel}/{country}/{type}` the market is the path, and the path's country is used over this one.
      */
     #[Optional]
     public ?string $country;
@@ -285,7 +285,7 @@ final class SMSCreateParams implements BaseModel
     }
 
     /**
-     * ISO 3166-1 alpha-2 country.
+     * ISO 3166-1 alpha-2 country the sender operates in. Required on `POST /v3/channels/sms`. On `POST /v3/channels/{channel}/{country}/{type}` the market is the path, and the path's country is used over this one.
      */
     public function withCountry(string $country): self
     {

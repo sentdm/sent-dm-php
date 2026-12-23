@@ -9,8 +9,6 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Base request for mutations that support sandbox mode, including DELETE.
- *
  * @phpstan-type MutationRequestShape = array{sandbox?: bool|null}
  */
 final class MutationRequest implements BaseModel

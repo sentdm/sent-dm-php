@@ -124,7 +124,7 @@ final class SMSService implements SMSContract
      * Many countries outside North America require address or business documents before a local number can
      * be bought, which can delay or prevent the fill.
      * @param MarketCompliance|MarketComplianceShape $compliance Body param: The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
-     * @param string $country body param: ISO 3166-1 alpha-2 country
+     * @param string $country Body param: ISO 3166-1 alpha-2 country the sender operates in. Required on `POST /v3/channels/sms`. On `POST /v3/channels/{channel}/{country}/{type}` the market is the path, and the path's country is used over this one.
      * @param list<SMSNumberRequest|SMSNumberRequestShape>|null $numbers Body param: The numbers to assign, one entry per area code, e.g.
      * [{"area_code": "212", "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212,
      * one in 415 and one in any area code. quantity defaults to 1, and an entry without
