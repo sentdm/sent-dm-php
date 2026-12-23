@@ -16,7 +16,7 @@ use SentDm\Core\Contracts\BaseModel;
  * @phpstan-import-type RcsAddressShape from \SentDm\Channels\Rcs\RcsAddress
  *
  * @phpstan-type SenderProfileRcsShape = array{
- *   description: string|null,
+ *   description: string,
  *   agentUseCase?: string|null,
  *   bannerURL?: string|null,
  *   billingCategory?: string|null,
@@ -51,7 +51,7 @@ final class SenderProfileRcs implements BaseModel
     use SdkModel;
 
     #[Required]
-    public ?string $description;
+    public string $description;
 
     /**
      * Use case after trimming, case-insensitive: VERIFICATION, NOTIFICATIONS, MARKETING, MULTI_USE.
@@ -175,7 +175,7 @@ final class SenderProfileRcs implements BaseModel
      * @param list<string>|null $sampleMessages
      */
     public static function with(
-        ?string $description,
+        string $description,
         ?string $agentUseCase = null,
         ?string $bannerURL = null,
         ?string $billingCategory = null,
@@ -237,7 +237,7 @@ final class SenderProfileRcs implements BaseModel
         return $self;
     }
 
-    public function withDescription(?string $description): self
+    public function withDescription(string $description): self
     {
         $self = clone $this;
         $self['description'] = $description;
