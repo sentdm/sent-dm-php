@@ -82,13 +82,13 @@ final class CallsRawService implements CallsRawContract
      *
      * @param array{
      *   agentID?: string|null,
-     *   direction?: string|null,
+     *   direction?: string,
      *   from?: \DateTimeInterface|null,
-     *   mode?: string|null,
+     *   mode?: string,
      *   number?: string|null,
      *   page?: int,
      *   pageSize?: int,
-     *   status?: string|null,
+     *   status?: string,
      *   to?: \DateTimeInterface|null,
      *   xProfileID?: string,
      * }|CallListParams $params

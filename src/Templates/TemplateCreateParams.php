@@ -50,7 +50,7 @@ final class TemplateCreateParams implements BaseModel
     public ?string $category;
 
     /**
-     * Source of template creation (default: from-api).
+     * Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp.
      */
     #[Optional('creation_source', nullable: true)]
     public ?string $creationSource;
@@ -75,8 +75,7 @@ final class TemplateCreateParams implements BaseModel
     public ?string $name;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -158,7 +157,7 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Source of template creation (default: from-api).
+     * Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp.
      */
     public function withCreationSource(?string $creationSource): self
     {
@@ -205,8 +204,7 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

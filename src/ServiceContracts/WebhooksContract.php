@@ -30,19 +30,18 @@ interface WebhooksContract
      * the agent runs on can set it, and only on a version 2 webhook.
      * @param string $displayName Body param
      * @param string $endpointURL Body param
-     * @param array<string,list<string>>|null $eventFilters Body param
+     * @param array<string,list<string>>|null $eventFilters Body param: Keys must be recognized customer event parents. Values are subtype lists.
      * @param list<string> $eventTypes Body param
      * @param bool $isInheritable Body param: Also delivers every sender profile's events to this webhook, at the same URL and with the same signing
      * secret, and lets each profile see the webhook and read the events about itself. Off by default: the
      * organization's own events only. Only an organization's version 2 webhook can set it.
      * @param int $retryCount body param: Accepted and ignored: a webhook is retried on a fixed schedule
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile body param: Request-only, accepted and ignored: the selection sender profile copies of a webhook once received
      * @param int $timeoutSeconds body param: Accepted and ignored: the delivery timeout is fixed
      * @param int|null $webhookVersion body param: Deprecated and ignored: every webhook is version 2
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -54,10 +53,10 @@ interface WebhooksContract
         ?array $eventFilters = null,
         ?array $eventTypes = null,
         ?bool $isInheritable = null,
-        ?int $retryCount = null,
+        int $retryCount = 3,
         ?bool $sandbox = null,
         WebhookSenderProfileConfig|array|null $senderProfile = null,
-        ?int $timeoutSeconds = null,
+        int $timeoutSeconds = 30,
         ?int $webhookVersion = null,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
@@ -67,7 +66,7 @@ interface WebhooksContract
     /**
      * @api
      *
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -84,18 +83,17 @@ interface WebhooksContract
      * @param string $id Path param
      * @param string $displayName Body param
      * @param string $endpointURL Body param
-     * @param array<string,list<string>>|null $eventFilters Body param
+     * @param array<string,list<string>>|null $eventFilters Body param: Keys must be recognized customer event parents. Values are subtype lists.
      * @param list<string> $eventTypes Body param
      * @param bool|null $isInheritable Body param: Makes this webhook inheritable by the organization's sender profiles (see create), or stops it being
      * inheritable. Omit or pass null to keep it as it is. Only a version 2 webhook can be inheritable, and never an
      * agent's.
      * @param int $retryCount Body param
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param WebhookSenderProfileConfig|WebhookSenderProfileConfigShape|null $senderProfile body param: Request-only, accepted and ignored: the selection sender profile copies of a webhook once received
      * @param int $timeoutSeconds Body param
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -107,10 +105,10 @@ interface WebhooksContract
         ?array $eventFilters = null,
         ?array $eventTypes = null,
         ?bool $isInheritable = null,
-        ?int $retryCount = null,
+        int $retryCount = 3,
         ?bool $sandbox = null,
         WebhookSenderProfileConfig|array|null $senderProfile = null,
-        ?int $timeoutSeconds = null,
+        int $timeoutSeconds = 30,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -124,7 +122,7 @@ interface WebhooksContract
      * @param int $page Query param
      * @param int $pageSize Query param
      * @param string|null $search Query param
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @return WebhooksPage<WebhookResponse>
@@ -134,8 +132,8 @@ interface WebhooksContract
     public function list(
         ?string $agentID = null,
         ?bool $isActive = null,
-        ?int $page = null,
-        ?int $pageSize = null,
+        int $page = 1,
+        int $pageSize = 20,
         ?string $search = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -144,7 +142,7 @@ interface WebhooksContract
     /**
      * @api
      *
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -158,7 +156,7 @@ interface WebhooksContract
     /**
      * @api
      *
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -175,7 +173,7 @@ interface WebhooksContract
      * @param int $page Query param
      * @param int $pageSize Query param
      * @param string|null $search Query param
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @return WebhookEventsPage<WebhookDelivery>
@@ -184,8 +182,8 @@ interface WebhooksContract
      */
     public function listEvents(
         string $id,
-        ?int $page = null,
-        ?int $pageSize = null,
+        int $page = 1,
+        int $pageSize = 20,
         ?string $search = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -195,10 +193,9 @@ interface WebhooksContract
      * @api
      *
      * @param string $id Path param
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -216,10 +213,9 @@ interface WebhooksContract
      *
      * @param string $id Path param
      * @param string $eventType Body param
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -238,10 +234,9 @@ interface WebhooksContract
      *
      * @param string $id Path param
      * @param bool $isActive Body param
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

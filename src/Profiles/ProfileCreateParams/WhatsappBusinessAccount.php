@@ -11,7 +11,7 @@ use SentDm\Core\Contracts\BaseModel;
 
 /**
  * Direct WhatsApp Business Account credentials for a profile.
- * Use this when the profile should have its own WhatsApp Business Account instead of inheriting from the organization.
+ * An omitted account leaves WhatsApp unconfigured; it is never inherited.
  * Credentials must be obtained from Meta Business Manager by creating a System User with
  * whatsapp_business_messaging and whatsapp_business_management scopes.
  *

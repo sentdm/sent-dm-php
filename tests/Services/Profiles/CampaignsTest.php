@@ -90,7 +90,7 @@ final class CampaignsTest extends TestCase
                 'optoutMessage' => 'You have been unsubscribed. Reply START to opt back in.',
                 'privacyPolicyLink' => 'https://acmecorp.com/privacy',
                 'termsAndConditionsLink' => 'https://acmecorp.com/terms',
-                'volume' => 'volume',
+                'volume' => "\n\t\r\r \t",
             ],
             sandbox: false,
             idempotencyKey: 'req_abc123_retry1',
@@ -163,7 +163,7 @@ final class CampaignsTest extends TestCase
                 'optoutMessage' => 'optoutMessage',
                 'privacyPolicyLink' => 'https://example.com',
                 'termsAndConditionsLink' => 'https://example.com',
-                'volume' => 'volume',
+                'volume' => "\n\t\r\r \t",
             ],
             sandbox: false,
             idempotencyKey: 'req_abc123_retry1',

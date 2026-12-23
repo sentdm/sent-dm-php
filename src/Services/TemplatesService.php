@@ -46,29 +46,28 @@ final class TemplatesService implements TemplatesContract
      * (default: false). Accepted only from an organization that has been enabled for it, and only at
      * creation — it cannot be changed afterwards.
      * @param string|null $category Body param: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided)
-     * @param string|null $creationSource Body param: Source of template creation (default: from-api)
+     * @param string|null $creationSource body param: Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp
      * @param TemplateDefinition|TemplateDefinitionShape $definition Body param: Complete definition of a message template including header, body, footer, and buttons
      * @param string|null $language Body param: Template language code (e.g., en_US) (optional, auto-detected if not provided)
      * @param string|null $name Body param: Template display name (optional). When omitted or blank, a name is generated from the template's
      * content. It can be changed afterwards with PUT /v3/templates/{id}.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param bool $submitForReview Body param: Whether to submit the template for review after creation (default: false)
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function create(
-        ?bool $autoCreateForSp = null,
+        bool $autoCreateForSp = false,
         ?string $category = null,
         ?string $creationSource = null,
         TemplateDefinition|array|null $definition = null,
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
-        ?bool $submitForReview = null,
+        bool $submitForReview = false,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -100,7 +99,7 @@ final class TemplatesService implements TemplatesContract
      * Retrieves a specific template by its ID. Returns template details including name, category, language, status, and definition.
      *
      * @param string $id Template ID from route parameter
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -125,20 +124,19 @@ final class TemplatesService implements TemplatesContract
      *
      * `definition`, `category` and `language` are editable only from status DRAFT, REJECTED or APPROVED. An edit to any of them on a template in another state (PAUSED, DISABLED or REVOKED) is refused with 400 VALIDATION_001 and the detail "Template (except display name) cannot be updated unless it is in draft or rejected status"; `name` stays editable in every state. `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no review and does not move the status — only the reviewer can reinstate it.
      *
-     * Editing an APPROVED template is a live edit: the new content is stored immediately, and sending `submit_for_review: true` re-opens review, which returns the affected channels to PENDING so they stop sending until they are approved again. The previously approved content is never sent during re-review. Watch the per-channel `templates` webhook events rather than assuming the template-level status.
+     * For legacy templates, save edits first and request review separately. `submit_for_review: true` submits the stored version and can return 200 without applying other edits. Changes to approved content take effect immediately. Channels in re-review stop sending until approved again. A requested AUTHENTICATION category becomes UTILITY when the new or retained definition has a header.
      *
-     * Templates provisioned by Sent (light-onboarding templates, whose names carry the reserved `sent_` prefix) are read-only: every field is refused with 400 VALIDATION_001 and the detail "This template is read-only. Only 'submit for review' is allowed.", and only `submit_for_review` is accepted. A `name` starting with `sent_` is refused for the same reason — the prefix is reserved.
+     * On content-format templates, `definition` or `submit_for_review` can return 409 CONFLICT_026. Protected onboarding templates can return 400 BUSINESS_030. Legacy display names reserve the `sent_` prefix.
      *
      * @param string $id Path param: Template ID from route parameter
      * @param string|null $category Body param: Template category: MARKETING, UTILITY, AUTHENTICATION
      * @param TemplateDefinition|TemplateDefinitionShape|null $definition Body param: Complete definition of a message template including header, body, footer, and buttons
      * @param string|null $language Body param: Template language code (e.g., en_US)
-     * @param string|null $name Body param: Template display name
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
+     * @param string|null $name Body param: Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace and case.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param bool $submitForReview Body param: Whether to submit the template for review after updating (default: false)
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -150,7 +148,7 @@ final class TemplatesService implements TemplatesContract
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
-        ?bool $submitForReview = null,
+        bool $submitForReview = false,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -188,7 +186,7 @@ final class TemplatesService implements TemplatesContract
      * @param int $pageSize Query param: Number of items per page
      * @param string|null $search Query param: Optional search term for filtering templates
      * @param string|null $status Query param: Optional status filter: APPROVED, PENDING, REJECTED
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @return TemplatesPage<Template>
@@ -198,8 +196,8 @@ final class TemplatesService implements TemplatesContract
     public function list(
         ?string $category = null,
         ?bool $isWelcomePlayground = null,
-        ?int $page = null,
-        ?int $pageSize = null,
+        int $page = 1,
+        int $pageSize = 20,
         ?string $search = null,
         ?string $status = null,
         ?string $xProfileID = null,
@@ -226,13 +224,12 @@ final class TemplatesService implements TemplatesContract
     /**
      * @api
      *
-     * Deletes a template by ID. Optionally, you can also delete the template from WhatsApp/Meta by setting delete_from_meta=true.
+     * Soft-deletes a template and can remove its automatic profile copies. Protected onboarding and required auto-reply templates return 400 BUSINESS_030. `delete_from_meta: true` requests best-effort Meta cleanup, skipped for non-imported drafts and previously deleted templates. A 204 confirms local deletion only.
      *
      * @param string $id Path param: Template ID from route parameter
      * @param bool|null $deleteFromMeta Body param: Whether to also delete the template from WhatsApp/Meta (optional, defaults to false)
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

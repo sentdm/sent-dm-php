@@ -44,10 +44,9 @@ final class ContactsService implements ContactsContract
      * Creates a new contact by phone number and associates it with the authenticated customer.
      *
      * @param string $phoneNumber Body param: Phone number of the contact to create
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -80,7 +79,7 @@ final class ContactsService implements ContactsContract
      * Retrieves a specific contact by their unique identifier. Returns detailed contact information including phone formats, available channels, and opt-out status.
      *
      * @param string $id Contact ID from route parameter
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -104,13 +103,12 @@ final class ContactsService implements ContactsContract
      * Updates a contact's default channel and/or opt-out status.
      *
      * @param string $id Path param: Contact ID from route parameter
-     * @param string|null $defaultChannel Body param: Default messaging channel: "sms" or "whatsapp"
+     * @param string|null $defaultChannel Body param: Default messaging channel, such as sms, whatsapp or rcs. The channel must be available for this contact.
      * @param bool|null $optOut Body param: Whether the contact has opted out of messaging. Single source of truth — opt-out is
      * per-contact, not per-channel.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -143,14 +141,14 @@ final class ContactsService implements ContactsContract
     /**
      * @api
      *
-     * Retrieves a paginated list of contacts for the authenticated customer. Supports filtering by search term, channel, or phone number.
+     * Lists contacts by search term and channel. A nonblank `phone` selects a single contact instead, bypassing those filters and paging. An unmatched phone returns 404.
      *
      * @param string|null $channel Query param: Optional channel filter (sms, whatsapp)
      * @param int $page Query param: Page number (1-indexed)
      * @param int $pageSize Query param: Number of items per page
      * @param string|null $phone Query param: Optional phone number filter (alternative to list view)
      * @param string|null $search Query param: Optional search term for filtering contacts
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @return ContactsPage<ContactResponse>
@@ -159,8 +157,8 @@ final class ContactsService implements ContactsContract
      */
     public function list(
         ?string $channel = null,
-        ?int $page = null,
-        ?int $pageSize = null,
+        int $page = 1,
+        int $pageSize = 20,
         ?string $phone = null,
         ?string $search = null,
         ?string $xProfileID = null,
@@ -190,14 +188,13 @@ final class ContactsService implements ContactsContract
      *
      * **Deprecated.** Use `PATCH /v3/contacts/{id}` with `{"opt_out": true}` instead, and expect this to be removed in a future release. It still behaves exactly as before, so nothing needs to change today.
      *
-     * Opting a contact out stops every send to them, which is what deleting one was mostly used for — and it keeps the record of who they were and that they asked. A delete discards the consent history along with the contact, which is the part you need if anyone ever asks why you stopped, or why you started again.
+     * Opting out stops sends while keeping the contact visible. Deletion removes the association. Sent retains opt-out history and restores the opt-out when the contact is added again.
      *
      * Dissociates a contact from the authenticated customer.
      *
      * @param string $id Path param: Contact ID from route parameter
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -221,9 +218,9 @@ final class ContactsService implements ContactsContract
     /**
      * @api
      *
-     * Returns aggregate message counts, time bounds, channels used, and per-channel success/fail scores (each as a percentage 0-100 of messages on that channel) for one of your contacts. Successful terminal states: SENT/DELIVERED/READ for outbound, RECEIVED for inbound. Fail: FAILED.
+     * Returns counts, time bounds and channels. Per-channel percentages exclude FILTERED, BLOCKED, SCHEDULED and CANCELLED from the denominator; counts and channels include them. Success: SENT, DELIVERED or READ outbound, RECEIVED inbound. Failure: FAILED.
      *
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

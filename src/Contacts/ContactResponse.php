@@ -114,7 +114,8 @@ final class ContactResponse implements BaseModel
     public ?bool $optOut;
 
     /**
-     * Phone number in original format.
+     * Stored numbers contain digits without the leading plus. Use format_e164 for the plus-prefixed number.
+     * Sandbox creation echoes the supplied number and sandbox updates use a sample number.
      */
     #[Optional('phone_number')]
     public ?string $phoneNumber;
@@ -316,7 +317,8 @@ final class ContactResponse implements BaseModel
     }
 
     /**
-     * Phone number in original format.
+     * Stored numbers contain digits without the leading plus. Use format_e164 for the plus-prefixed number.
+     * Sandbox creation echoes the supplied number and sandbox updates use a sample number.
      */
     public function withPhoneNumber(string $phoneNumber): self
     {

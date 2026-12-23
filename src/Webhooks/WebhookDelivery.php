@@ -47,7 +47,7 @@ final class WebhookDelivery implements BaseModel
     public ?string $errorMessage;
 
     /**
-     * The exact event body that was delivered, or attempted, for this record. One of the six
+     * The original event body, or null when the delivery provider no longer has it. One of the eight
      * webhook envelopes:
      *
      * message — an outbound message changed status.
@@ -57,18 +57,20 @@ final class WebhookDelivery implements BaseModel
      * contact — a consent signal: opt-in, opt-out or help.
      * link — a tracked short link was clicked or a hosted file downloaded, or one
      *   expired or was revoked.
+     * call — a phone call changed state or a recording became available.
+     * agent — a Sent agent changed status, performed an activity, or awaits a
+     *   decision.
      *
      * Read field and event to tell which, the same way your endpoint does.
      * The two message envelopes are the reason that is two fields and not one: they share
      * a field and differ by event.
      *
-     * Treat the list as open. It has grown twice — channel and then link —
-     * and a handler that rejects an envelope it does not recognise will break on the next
-     * addition rather than ignore it.
+     * Treat the list as open. New families are added over time, and a handler that rejects an
+     * envelope it does not recognise will break on the next addition rather than ignore it.
      *
      * @var EventDataVariants|null $eventData
      */
-    #[Optional('event_data')]
+    #[Optional('event_data', nullable: true)]
     public MessageEvent|InboundMessageEvent|TemplateEvent|ChannelEvent|ContactEvent|LinkEvent|CallEvent|AgentEvent|null $eventData;
 
     #[Optional('event_type')]
@@ -169,7 +171,7 @@ final class WebhookDelivery implements BaseModel
     }
 
     /**
-     * The exact event body that was delivered, or attempted, for this record. One of the six
+     * The original event body, or null when the delivery provider no longer has it. One of the eight
      * webhook envelopes:
      *
      * message — an outbound message changed status.
@@ -179,19 +181,21 @@ final class WebhookDelivery implements BaseModel
      * contact — a consent signal: opt-in, opt-out or help.
      * link — a tracked short link was clicked or a hosted file downloaded, or one
      *   expired or was revoked.
+     * call — a phone call changed state or a recording became available.
+     * agent — a Sent agent changed status, performed an activity, or awaits a
+     *   decision.
      *
      * Read field and event to tell which, the same way your endpoint does.
      * The two message envelopes are the reason that is two fields and not one: they share
      * a field and differ by event.
      *
-     * Treat the list as open. It has grown twice — channel and then link —
-     * and a handler that rejects an envelope it does not recognise will break on the next
-     * addition rather than ignore it.
+     * Treat the list as open. New families are added over time, and a handler that rejects an
+     * envelope it does not recognise will break on the next addition rather than ignore it.
      *
-     * @param EventDataShape $eventData
+     * @param EventDataShape|null $eventData
      */
     public function withEventData(
-        MessageEvent|array|InboundMessageEvent|TemplateEvent|ChannelEvent|ContactEvent|LinkEvent|CallEvent|AgentEvent $eventData,
+        MessageEvent|array|InboundMessageEvent|TemplateEvent|ChannelEvent|ContactEvent|LinkEvent|CallEvent|AgentEvent|null $eventData,
     ): self {
         $self = clone $this;
         $self['eventData'] = $eventData;

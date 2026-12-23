@@ -37,7 +37,7 @@ use SentDm\Core\Contracts\BaseModel;
  *
  * Returns **the agent** — the form as stored, plus `id` and `status`. Not your other channels, which this call cannot have changed.
  *
- * `status` is `PROVISIONING` until the agent is handed to the carriers and approved. **`GET /v3/channels` reports `rcs: null` until then** — a channel row is what routing reads to decide you are sendable, and writing one for an unapproved agent would claim a channel that cannot carry traffic.
+ * The agent starts in `PROVISIONING`. It can appear in `GET /v3/channels` at carrier handoff, with `PENDING_REVIEW` during verification or launch. Wait for `ACTIVE` before sending.
  *
  * Send `x-profile-id` with an organization key to ask for one of your profiles' agents.
  *
@@ -113,8 +113,8 @@ final class RcCreateParams implements BaseModel
     public ?string $brandName;
 
     /**
-     * The brand's own number. Also becomes the agent's canonical sending number for routing, which is why it
-     * is normalised to E.164 rather than stored as sent.
+     * Brand number with surrounding whitespace trimmed. The routing phone_number also gets a leading
+     * plus when missing. Embedded spaces and punctuation are preserved.
      */
     #[Optional('brand_phone_number')]
     public ?string $brandPhoneNumber;
@@ -192,8 +192,7 @@ final class RcCreateParams implements BaseModel
     public ?array $sampleMessages;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -353,8 +352,8 @@ final class RcCreateParams implements BaseModel
     }
 
     /**
-     * The brand's own number. Also becomes the agent's canonical sending number for routing, which is why it
-     * is normalised to E.164 rather than stored as sent.
+     * Brand number with surrounding whitespace trimmed. The routing phone_number also gets a leading
+     * plus when missing. Embedded spaces and punctuation are preserved.
      */
     public function withBrandPhoneNumber(string $brandPhoneNumber): self
     {
@@ -517,8 +516,7 @@ final class RcCreateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

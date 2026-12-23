@@ -39,11 +39,11 @@ final class ConversationsService implements ConversationsContract
     /**
      * @api
      *
-     * Retrieves a paginated list of the authenticated customer's messages across all conversations, ordered by created date (most recent first).
+     * Lists messages across conversations, newest first. Recent messages can take a moment to appear. Excludes WhatsApp Business app echoes and imported history.
      *
      * @param int $page Query param
      * @param int $pageSize Query param
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @return ConversationsPage<Message>
@@ -51,8 +51,8 @@ final class ConversationsService implements ConversationsContract
      * @throws APIException
      */
     public function list(
-        ?int $page = null,
-        ?int $pageSize = null,
+        int $page = 1,
+        int $pageSize = 20,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
     ): ConversationsPage {
@@ -69,12 +69,12 @@ final class ConversationsService implements ConversationsContract
     /**
      * @api
      *
-     * Retrieves a paginated list of the messages in a single conversation (scoped to the authenticated customer), ordered by created date (most recent first).
+     * Lists the authenticated customer's messages in one conversation, newest first. Excludes WhatsApp Business app echoes and imported history.
      *
      * @param string $id path param: Conversation id from the route
      * @param int $page Query param
      * @param int $pageSize Query param
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @return ConversationsPage<Message>
@@ -83,8 +83,8 @@ final class ConversationsService implements ConversationsContract
      */
     public function listMessages(
         string $id,
-        ?int $page = null,
-        ?int $pageSize = null,
+        int $page = 1,
+        int $pageSize = 20,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
     ): ConversationsPage {
