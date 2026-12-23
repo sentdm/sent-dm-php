@@ -93,6 +93,13 @@ interface MessagesContract
     /**
      * @api
      *
+     * @param string|null $agentID Body param: Optional Sent Agent ID to hand this conversation off to. The agent must belong to your account
+     * and must not be stopped or archived. Each recipient is enrolled with the agent asynchronously
+     * once their message is accepted by the provider (SENT), including when a scheduled message
+     * is released, and the agent's configured mode governs routing and wakes. Cancelled, blocked, or
+     * failed sends (including carrier failures received before enrollment runs) are not enrolled, and
+     * a carrier failure arriving after enrollment ends the newly created instance if no turn has started yet.
+     * Transactional sends with agent_id do not count against the agent's spend cap or billing.
      * @param list<string>|null $channel Body param: Channels to broadcast on, e.g. ["whatsapp", "sms"].
      * Each channel produces a separate message per recipient.
      * "sent" = auto-detect.
@@ -155,6 +162,7 @@ interface MessagesContract
      * @throws APIException
      */
     public function send(
+        ?string $agentID = null,
         ?array $channel = null,
         ?array $channels = null,
         ?array $mediaURLs = null,
