@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace SentDm\Templates;
 
 use SentDm\Core\Attributes\Optional;
+use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
  * @phpstan-type TemplateVariablePropsShape = array{
+ *   mediaType: string,
+ *   sample: string,
+ *   url: string,
+ *   variableType: string,
  *   alt?: string|null,
- *   mediaType?: string|null,
  *   regex?: string|null,
- *   sample?: string|null,
  *   shortURL?: string|null,
- *   url?: string|null,
- *   variableType?: string|null,
  * }
  */
 final class TemplateVariableProps implements BaseModel
@@ -24,17 +25,11 @@ final class TemplateVariableProps implements BaseModel
     /** @use SdkModel<TemplateVariablePropsShape> */
     use SdkModel;
 
-    #[Optional(nullable: true)]
-    public ?string $alt;
-
     /**
      * Media format. A header media slot can supply a sample without a static URL.
      */
-    #[Optional]
-    public ?string $mediaType;
-
-    #[Optional(nullable: true)]
-    public ?string $regex;
+    #[Required]
+    public string $mediaType;
 
     /**
      * Example value substituted into the template when previewing it and when submitting it to
@@ -42,18 +37,44 @@ final class TemplateVariableProps implements BaseModel
      * and normalizes it — see JsonScalarToStringConverter for why — and guarantees it
      * is always serialized back out as a JSON string.
      */
-    #[Optional]
-    public ?string $sample;
+    #[Required]
+    public string $sample;
+
+    #[Required]
+    public string $url;
+
+    #[Required]
+    public string $variableType;
+
+    #[Optional(nullable: true)]
+    public ?string $alt;
+
+    #[Optional(nullable: true)]
+    public ?string $regex;
 
     #[Optional('shortUrl', nullable: true)]
     public ?string $shortURL;
 
-    #[Optional]
-    public ?string $url;
-
-    #[Optional]
-    public ?string $variableType;
-
+    /**
+     * `new TemplateVariableProps()` is missing required properties by the API.
+     *
+     * To enforce required parameters use
+     * ```
+     * TemplateVariableProps::with(
+     *   mediaType: ..., sample: ..., url: ..., variableType: ...
+     * )
+     * ```
+     *
+     * Otherwise ensure the following setters are called
+     *
+     * ```
+     * (new TemplateVariableProps)
+     *   ->withMediaType(...)
+     *   ->withSample(...)
+     *   ->withURL(...)
+     *   ->withVariableType(...)
+     * ```
+     */
     public function __construct()
     {
         $this->initialize();
@@ -65,31 +86,24 @@ final class TemplateVariableProps implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      */
     public static function with(
+        string $mediaType,
+        string $sample,
+        string $url,
+        string $variableType,
         ?string $alt = null,
-        ?string $mediaType = null,
         ?string $regex = null,
-        ?string $sample = null,
         ?string $shortURL = null,
-        ?string $url = null,
-        ?string $variableType = null,
     ): self {
         $self = new self;
 
+        $self['mediaType'] = $mediaType;
+        $self['sample'] = $sample;
+        $self['url'] = $url;
+        $self['variableType'] = $variableType;
+
         null !== $alt && $self['alt'] = $alt;
-        null !== $mediaType && $self['mediaType'] = $mediaType;
         null !== $regex && $self['regex'] = $regex;
-        null !== $sample && $self['sample'] = $sample;
         null !== $shortURL && $self['shortURL'] = $shortURL;
-        null !== $url && $self['url'] = $url;
-        null !== $variableType && $self['variableType'] = $variableType;
-
-        return $self;
-    }
-
-    public function withAlt(?string $alt): self
-    {
-        $self = clone $this;
-        $self['alt'] = $alt;
 
         return $self;
     }
@@ -101,14 +115,6 @@ final class TemplateVariableProps implements BaseModel
     {
         $self = clone $this;
         $self['mediaType'] = $mediaType;
-
-        return $self;
-    }
-
-    public function withRegex(?string $regex): self
-    {
-        $self = clone $this;
-        $self['regex'] = $regex;
 
         return $self;
     }
@@ -127,14 +133,6 @@ final class TemplateVariableProps implements BaseModel
         return $self;
     }
 
-    public function withShortURL(?string $shortURL): self
-    {
-        $self = clone $this;
-        $self['shortURL'] = $shortURL;
-
-        return $self;
-    }
-
     public function withURL(string $url): self
     {
         $self = clone $this;
@@ -147,6 +145,30 @@ final class TemplateVariableProps implements BaseModel
     {
         $self = clone $this;
         $self['variableType'] = $variableType;
+
+        return $self;
+    }
+
+    public function withAlt(?string $alt): self
+    {
+        $self = clone $this;
+        $self['alt'] = $alt;
+
+        return $self;
+    }
+
+    public function withRegex(?string $regex): self
+    {
+        $self = clone $this;
+        $self['regex'] = $regex;
+
+        return $self;
+    }
+
+    public function withShortURL(?string $shortURL): self
+    {
+        $self = clone $this;
+        $self['shortURL'] = $shortURL;
 
         return $self;
     }

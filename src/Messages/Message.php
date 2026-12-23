@@ -127,7 +127,7 @@ final class Message implements BaseModel
     /**
      * UTC release time when the message was scheduled. Omitted for immediate sends.
      */
-    #[Optional('scheduled_at')]
+    #[Optional('scheduled_at', nullable: true)]
     public ?\DateTimeInterface $scheduledAt;
 
     #[Optional]
@@ -368,7 +368,7 @@ final class Message implements BaseModel
     /**
      * UTC release time when the message was scheduled. Omitted for immediate sends.
      */
-    public function withScheduledAt(\DateTimeInterface $scheduledAt): self
+    public function withScheduledAt(?\DateTimeInterface $scheduledAt): self
     {
         $self = clone $this;
         $self['scheduledAt'] = $scheduledAt;

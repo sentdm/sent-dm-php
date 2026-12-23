@@ -45,10 +45,10 @@ var_dump($messageSendResponse->data);
 
 ### Value Objects
 
-It is recommended to use the static `with` constructor `TemplateButton::with(props: (object)[], ...)`
+It is recommended to use the static `with` constructor `TemplateBodyContent::with(template: 'template', ...)`
 and named parameters to initialize value objects.
 
-However, builders are also provided `(new TemplateButton)->withProps((object)[])`.
+However, builders are also provided `(new TemplateBodyContent)->withTemplate('template')`.
 
 ### Pagination
 

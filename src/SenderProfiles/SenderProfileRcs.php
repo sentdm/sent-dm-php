@@ -6,6 +6,7 @@ namespace SentDm\SenderProfiles;
 
 use SentDm\Channels\Rcs\RcsAddress;
 use SentDm\Core\Attributes\Optional;
+use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
@@ -21,6 +22,7 @@ use SentDm\Core\Contracts\BaseModel;
  * @phpstan-import-type RcsAddressShape from \SentDm\Channels\Rcs\RcsAddress
  *
  * @phpstan-type SenderProfileRcsShape = array{
+ *   description: string,
  *   agentUseCase?: string|null,
  *   bannerURL?: string|null,
  *   billingCategory?: string|null,
@@ -33,7 +35,6 @@ use SentDm\Core\Contracts\BaseModel;
  *   contactNameAndTitle?: string|null,
  *   customerSupportEmail?: string|null,
  *   customerSupportPhoneNumber?: string|null,
- *   description?: string|null,
  *   displayName?: string|null,
  *   entityType?: string|null,
  *   helpMessage?: string|null,
@@ -54,6 +55,9 @@ final class SenderProfileRcs implements BaseModel
 {
     /** @use SdkModel<SenderProfileRcsShape> */
     use SdkModel;
+
+    #[Required]
+    public string $description;
 
     #[Optional('agent_use_case', nullable: true)]
     public ?string $agentUseCase;
@@ -90,9 +94,6 @@ final class SenderProfileRcs implements BaseModel
 
     #[Optional('customer_support_phone_number', nullable: true)]
     public ?string $customerSupportPhoneNumber;
-
-    #[Optional]
-    public ?string $description;
 
     #[Optional('display_name', nullable: true)]
     public ?string $displayName;
@@ -143,6 +144,20 @@ final class SenderProfileRcs implements BaseModel
     #[Optional('website_url', nullable: true)]
     public ?string $websiteURL;
 
+    /**
+     * `new SenderProfileRcs()` is missing required properties by the API.
+     *
+     * To enforce required parameters use
+     * ```
+     * SenderProfileRcs::with(description: ...)
+     * ```
+     *
+     * Otherwise ensure the following setters are called
+     *
+     * ```
+     * (new SenderProfileRcs)->withDescription(...)
+     * ```
+     */
     public function __construct()
     {
         $this->initialize();
@@ -157,6 +172,7 @@ final class SenderProfileRcs implements BaseModel
      * @param list<string>|null $sampleMessages
      */
     public static function with(
+        string $description,
         ?string $agentUseCase = null,
         ?string $bannerURL = null,
         ?string $billingCategory = null,
@@ -169,7 +185,6 @@ final class SenderProfileRcs implements BaseModel
         ?string $contactNameAndTitle = null,
         ?string $customerSupportEmail = null,
         ?string $customerSupportPhoneNumber = null,
-        ?string $description = null,
         ?string $displayName = null,
         ?string $entityType = null,
         ?string $helpMessage = null,
@@ -187,6 +202,8 @@ final class SenderProfileRcs implements BaseModel
     ): self {
         $self = new self;
 
+        $self['description'] = $description;
+
         null !== $agentUseCase && $self['agentUseCase'] = $agentUseCase;
         null !== $bannerURL && $self['bannerURL'] = $bannerURL;
         null !== $billingCategory && $self['billingCategory'] = $billingCategory;
@@ -199,7 +216,6 @@ final class SenderProfileRcs implements BaseModel
         null !== $contactNameAndTitle && $self['contactNameAndTitle'] = $contactNameAndTitle;
         null !== $customerSupportEmail && $self['customerSupportEmail'] = $customerSupportEmail;
         null !== $customerSupportPhoneNumber && $self['customerSupportPhoneNumber'] = $customerSupportPhoneNumber;
-        null !== $description && $self['description'] = $description;
         null !== $displayName && $self['displayName'] = $displayName;
         null !== $entityType && $self['entityType'] = $entityType;
         null !== $helpMessage && $self['helpMessage'] = $helpMessage;
@@ -214,6 +230,14 @@ final class SenderProfileRcs implements BaseModel
         null !== $stopMessage && $self['stopMessage'] = $stopMessage;
         null !== $termsAndConditionsURL && $self['termsAndConditionsURL'] = $termsAndConditionsURL;
         null !== $websiteURL && $self['websiteURL'] = $websiteURL;
+
+        return $self;
+    }
+
+    public function withDescription(string $description): self
+    {
+        $self = clone $this;
+        $self['description'] = $description;
 
         return $self;
     }
@@ -313,14 +337,6 @@ final class SenderProfileRcs implements BaseModel
     ): self {
         $self = clone $this;
         $self['customerSupportPhoneNumber'] = $customerSupportPhoneNumber;
-
-        return $self;
-    }
-
-    public function withDescription(string $description): self
-    {
-        $self = clone $this;
-        $self['description'] = $description;
 
         return $self;
     }

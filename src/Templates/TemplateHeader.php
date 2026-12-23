@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SentDm\Templates;
 
 use SentDm\Core\Attributes\Optional;
+use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
@@ -15,10 +16,10 @@ use SentDm\Core\Contracts\BaseModel;
  * @phpstan-import-type TemplateVariableShape from \SentDm\Templates\TemplateVariable
  *
  * @phpstan-type TemplateHeaderShape = array{
+ *   template: string,
  *   exampleURL?: string|null,
  *   location?: null|TemplateHeaderLocation|TemplateHeaderLocationShape,
  *   staticResource?: bool|null,
- *   template?: string|null,
  *   type?: string|null,
  *   variables?: list<TemplateVariable|TemplateVariableShape>|null,
  * }
@@ -27,6 +28,12 @@ final class TemplateHeader implements BaseModel
 {
     /** @use SdkModel<TemplateHeaderShape> */
     use SdkModel;
+
+    /**
+     * The header template text with optional variable placeholders (e.g., "Welcome to {{0:variable}}").
+     */
+    #[Required]
+    public string $template;
 
     /**
      * Request-only. The s.dm URL of the asset Meta's reviewers see — https://s.dm/s/{ID}, eight
@@ -63,12 +70,6 @@ final class TemplateHeader implements BaseModel
     public ?bool $staticResource;
 
     /**
-     * The header template text with optional variable placeholders (e.g., "Welcome to {{0:variable}}").
-     */
-    #[Optional]
-    public ?string $template;
-
-    /**
      * Header kinds supported for Meta submission. Saving a draft can apply text rules to an
      * unknown kind; submission rejects unsupported kinds. On creation, media headers require
      * an s.dm sample in example_url or the media variable's sample. On update it is optional.
@@ -95,6 +96,20 @@ final class TemplateHeader implements BaseModel
     #[Optional(list: TemplateVariable::class, nullable: true)]
     public ?array $variables;
 
+    /**
+     * `new TemplateHeader()` is missing required properties by the API.
+     *
+     * To enforce required parameters use
+     * ```
+     * TemplateHeader::with(template: ...)
+     * ```
+     *
+     * Otherwise ensure the following setters are called
+     *
+     * ```
+     * (new TemplateHeader)->withTemplate(...)
+     * ```
+     */
     public function __construct()
     {
         $this->initialize();
@@ -109,21 +124,33 @@ final class TemplateHeader implements BaseModel
      * @param list<TemplateVariable|TemplateVariableShape>|null $variables
      */
     public static function with(
+        string $template,
         ?string $exampleURL = null,
         TemplateHeaderLocation|array|null $location = null,
         ?bool $staticResource = null,
-        ?string $template = null,
         ?string $type = null,
         ?array $variables = null,
     ): self {
         $self = new self;
 
+        $self['template'] = $template;
+
         null !== $exampleURL && $self['exampleURL'] = $exampleURL;
         null !== $location && $self['location'] = $location;
         null !== $staticResource && $self['staticResource'] = $staticResource;
-        null !== $template && $self['template'] = $template;
         null !== $type && $self['type'] = $type;
         null !== $variables && $self['variables'] = $variables;
+
+        return $self;
+    }
+
+    /**
+     * The header template text with optional variable placeholders (e.g., "Welcome to {{0:variable}}").
+     */
+    public function withTemplate(string $template): self
+    {
+        $self = clone $this;
+        $self['template'] = $template;
 
         return $self;
     }
@@ -176,17 +203,6 @@ final class TemplateHeader implements BaseModel
     {
         $self = clone $this;
         $self['staticResource'] = $staticResource;
-
-        return $self;
-    }
-
-    /**
-     * The header template text with optional variable placeholders (e.g., "Welcome to {{0:variable}}").
-     */
-    public function withTemplate(string $template): self
-    {
-        $self = clone $this;
-        $self['template'] = $template;
 
         return $self;
     }
