@@ -160,7 +160,7 @@ interface MessagesContract
      */
     public function send(
         ?string $agentID = null,
-        ?array $channel = ['sent'],
+        ?array $channel = null,
         ?array $channels = null,
         ?array $mediaURLs = null,
         ?bool $sandbox = null,

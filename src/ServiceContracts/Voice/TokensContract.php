@@ -30,7 +30,7 @@ interface TokensContract
         ?string $identity = null,
         ?string $number = null,
         ?bool $sandbox = null,
-        ?int $ttl = 600,
+        ?int $ttl = null,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,

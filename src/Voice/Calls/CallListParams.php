@@ -42,7 +42,7 @@ final class CallListParams implements BaseModel
     /**
      * Optional direction filter: outbound for calls placed from your app, inbound for calls to one of your numbers.
      */
-    #[Optional]
+    #[Optional(nullable: true)]
     public ?string $direction;
 
     /**
@@ -54,7 +54,7 @@ final class CallListParams implements BaseModel
     /**
      * Optional mode filter: inapp for calls routed by your number's callback URL, agent for calls one of your voice agents answered.
      */
-    #[Optional]
+    #[Optional(nullable: true)]
     public ?string $mode;
 
     /**
@@ -78,7 +78,7 @@ final class CallListParams implements BaseModel
     /**
      * Optional status filter: initiated, ringing, answered, completed, failed, no_answer or rejected.
      */
-    #[Optional]
+    #[Optional(nullable: true)]
     public ?string $status;
 
     /**
@@ -142,7 +142,7 @@ final class CallListParams implements BaseModel
     /**
      * Optional direction filter: outbound for calls placed from your app, inbound for calls to one of your numbers.
      */
-    public function withDirection(string $direction): self
+    public function withDirection(?string $direction): self
     {
         $self = clone $this;
         $self['direction'] = $direction;
@@ -164,7 +164,7 @@ final class CallListParams implements BaseModel
     /**
      * Optional mode filter: inapp for calls routed by your number's callback URL, agent for calls one of your voice agents answered.
      */
-    public function withMode(string $mode): self
+    public function withMode(?string $mode): self
     {
         $self = clone $this;
         $self['mode'] = $mode;
@@ -208,7 +208,7 @@ final class CallListParams implements BaseModel
     /**
      * Optional status filter: initiated, ringing, answered, completed, failed, no_answer or rejected.
      */
-    public function withStatus(string $status): self
+    public function withStatus(?string $status): self
     {
         $self = clone $this;
         $self['status'] = $status;

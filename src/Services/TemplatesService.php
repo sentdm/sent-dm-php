@@ -60,14 +60,14 @@ final class TemplatesService implements TemplatesContract
      * @throws APIException
      */
     public function create(
-        bool $autoCreateForSp = false,
+        ?bool $autoCreateForSp = null,
         ?string $category = null,
         ?string $creationSource = null,
         TemplateDefinition|array|null $definition = null,
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
-        bool $submitForReview = false,
+        ?bool $submitForReview = null,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -148,7 +148,7 @@ final class TemplatesService implements TemplatesContract
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
-        bool $submitForReview = false,
+        ?bool $submitForReview = null,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
@@ -196,8 +196,8 @@ final class TemplatesService implements TemplatesContract
     public function list(
         ?string $category = null,
         ?bool $isWelcomePlayground = null,
-        int $page = 1,
-        int $pageSize = 20,
+        ?int $page = null,
+        ?int $pageSize = null,
         ?string $search = null,
         ?string $status = null,
         ?string $xProfileID = null,

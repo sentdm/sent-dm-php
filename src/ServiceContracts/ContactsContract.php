@@ -91,8 +91,8 @@ interface ContactsContract
      */
     public function list(
         ?string $channel = null,
-        int $page = 1,
-        int $pageSize = 20,
+        ?int $page = null,
+        ?int $pageSize = null,
         ?string $phone = null,
         ?string $search = null,
         ?string $xProfileID = null,

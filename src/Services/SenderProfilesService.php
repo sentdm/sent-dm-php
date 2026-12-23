@@ -328,8 +328,8 @@ final class SenderProfilesService implements SenderProfilesContract
      * @throws APIException
      */
     public function list(
-        int $page = 1,
-        int $pageSize = 20,
+        ?int $page = null,
+        ?int $pageSize = null,
         RequestOptions|array|null $requestOptions = null,
     ): SenderProfilesPage {
         $params = Util::removeNulls(['page' => $page, 'pageSize' => $pageSize]);

@@ -122,7 +122,7 @@ final class ProfilesService implements ProfilesContract
         ?bool $allowContactSharing = null,
         ?bool $allowTemplateSharing = null,
         BillingContactInfo|array|null $billingContact = null,
-        ?string $billingModel = 'profile',
+        ?string $billingModel = null,
         BrandsBrandData|array|null $brand = null,
         ?string $description = null,
         ?string $icon = null,

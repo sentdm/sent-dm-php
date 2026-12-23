@@ -143,8 +143,8 @@ interface AgentsContract
      * @throws APIException
      */
     public function list(
-        int $page = 1,
-        int $pageSize = 20,
+        ?int $page = null,
+        ?int $pageSize = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
     ): VoiceAgentsPage;
