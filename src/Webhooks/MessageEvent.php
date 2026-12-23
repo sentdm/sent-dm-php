@@ -43,14 +43,16 @@ final class MessageEvent implements BaseModel
     public ?string $field;
 
     /**
-     * Body of an outbound message lifecycle event. Delivered once per status change, so a single
-     * message produces several of these as it moves toward a terminal status.
+     * Outbound lifecycle event or message charge. A positive inbound charge also generates
+     * message.charged with status RECEIVED.
      */
     #[Optional(nullable: true)]
     public ?MessageEventPayload $payload;
 
     /**
-     * The event-specific body.
+     * Groups every delivery that came from one action, so a subscriber can batch without the feed
+     * having to send an aggregate event that averages several states. Omitted on families that do
+     * not set it.
      */
     #[Optional('request_id', nullable: true)]
     public ?string $requestID;
@@ -119,8 +121,8 @@ final class MessageEvent implements BaseModel
     }
 
     /**
-     * Body of an outbound message lifecycle event. Delivered once per status change, so a single
-     * message produces several of these as it moves toward a terminal status.
+     * Outbound lifecycle event or message charge. A positive inbound charge also generates
+     * message.charged with status RECEIVED.
      *
      * @param MessageEventPayload|MessageEventPayloadShape|null $payload
      */
@@ -133,7 +135,9 @@ final class MessageEvent implements BaseModel
     }
 
     /**
-     * The event-specific body.
+     * Groups every delivery that came from one action, so a subscriber can batch without the feed
+     * having to send an aggregate event that averages several states. Omitted on families that do
+     * not set it.
      */
     public function withRequestID(?string $requestID): self
     {

@@ -36,11 +36,11 @@ use SentDm\Core\Contracts\BaseModel;
  *   reason?: string|null,
  *   reasonCode?: string|null,
  *   regionCode?: string|null,
+ *   scheduledAt?: \DateTimeInterface|null,
  *   status?: string|null,
  *   templateCategory?: string|null,
  *   templateID?: string|null,
  *   templateName?: string|null,
- *   scheduledAt?: \DateTimeInterface|null,
  * }
  */
 final class CancelledMessage implements BaseModel
@@ -124,6 +124,12 @@ final class CancelledMessage implements BaseModel
     #[Optional('region_code')]
     public ?string $regionCode;
 
+    /**
+     * UTC release time when the message was scheduled. Omitted for immediate sends.
+     */
+    #[Optional('scheduled_at')]
+    public ?\DateTimeInterface $scheduledAt;
+
     #[Optional]
     public ?string $status;
 
@@ -135,14 +141,6 @@ final class CancelledMessage implements BaseModel
 
     #[Optional('template_name', nullable: true)]
     public ?string $templateName;
-
-    /**
-     * The send time that was called off, in UTC — the scheduled_at the message was being
-     *             held for, whether you set it or the recipient's quiet hours moved it there. Omitted only for a held
-     *             message that carried no recorded instant.
-     */
-    #[Optional('scheduled_at', nullable: true)]
-    public ?\DateTimeInterface $scheduledAt;
 
     public function __construct()
     {
@@ -174,11 +172,11 @@ final class CancelledMessage implements BaseModel
         ?string $reason = null,
         ?string $reasonCode = null,
         ?string $regionCode = null,
+        ?\DateTimeInterface $scheduledAt = null,
         ?string $status = null,
         ?string $templateCategory = null,
         ?string $templateID = null,
         ?string $templateName = null,
-        ?\DateTimeInterface $scheduledAt = null,
     ): self {
         $self = new self;
 
@@ -198,11 +196,11 @@ final class CancelledMessage implements BaseModel
         null !== $reason && $self['reason'] = $reason;
         null !== $reasonCode && $self['reasonCode'] = $reasonCode;
         null !== $regionCode && $self['regionCode'] = $regionCode;
+        null !== $scheduledAt && $self['scheduledAt'] = $scheduledAt;
         null !== $status && $self['status'] = $status;
         null !== $templateCategory && $self['templateCategory'] = $templateCategory;
         null !== $templateID && $self['templateID'] = $templateID;
         null !== $templateName && $self['templateName'] = $templateName;
-        null !== $scheduledAt && $self['scheduledAt'] = $scheduledAt;
 
         return $self;
     }
@@ -367,6 +365,17 @@ final class CancelledMessage implements BaseModel
         return $self;
     }
 
+    /**
+     * UTC release time when the message was scheduled. Omitted for immediate sends.
+     */
+    public function withScheduledAt(\DateTimeInterface $scheduledAt): self
+    {
+        $self = clone $this;
+        $self['scheduledAt'] = $scheduledAt;
+
+        return $self;
+    }
+
     public function withStatus(string $status): self
     {
         $self = clone $this;
@@ -395,19 +404,6 @@ final class CancelledMessage implements BaseModel
     {
         $self = clone $this;
         $self['templateName'] = $templateName;
-
-        return $self;
-    }
-
-    /**
-     * The send time that was called off, in UTC — the scheduled_at the message was being
-     *             held for, whether you set it or the recipient's quiet hours moved it there. Omitted only for a held
-     *             message that carried no recorded instant.
-     */
-    public function withScheduledAt(?\DateTimeInterface $scheduledAt): self
-    {
-        $self = clone $this;
-        $self['scheduledAt'] = $scheduledAt;
 
         return $self;
     }

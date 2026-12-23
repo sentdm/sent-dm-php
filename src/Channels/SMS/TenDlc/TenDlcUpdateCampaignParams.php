@@ -51,74 +51,73 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     use SdkParams;
 
     /**
-     * What this programme sends. TCR description: what recipients will get and why, in a sentence. The only one of these TCR takes verbatim as a description of the programme, which is why it is asked for rather than derived from the customer's name. Required when `compliance.campaign.inherit != true`.
+     * What this programme sends. TCR description: what recipients will get and why, in a sentence. The only one of these TCR takes verbatim as a description of the programme, which is why it is asked for rather than derived from the customer's name.
      */
     #[Optional]
     public ?string $description;
 
     /**
-     * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when `compliance.campaign.inherit != true`.
+     * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO.
      */
     #[Optional('help_keywords')]
     public ?string $helpKeywords;
 
     /**
-     * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required when `compliance.campaign.inherit != true`.
+     * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp.
      */
     #[Optional('help_message')]
     public ?string $helpMessage;
 
     /**
-     * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is refused, and carriers reject vague descriptions — say where opt-in happens, that the box is unchecked by default, and that consent is not a condition of purchase. Required when `compliance.campaign.inherit != true`.
+     * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is refused, and carriers reject vague descriptions — say where opt-in happens, that the box is unchecked by default, and that consent is not a condition of purchase.
      */
     #[Optional('message_flow')]
     public ?string $messageFlow;
 
     /**
-     * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required when `compliance.campaign.inherit != true`.
+     * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES.
      */
     #[Optional('opt_in_keywords')]
     public ?string $optInKeywords;
 
     /**
-     * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may apply. Its presence is what sets subscriberOptin. Required when `compliance.campaign.inherit != true`.
+     * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may apply. Its presence is what sets subscriberOptin.
      */
     #[Optional('opt_in_message')]
     public ?string $optInMessage;
 
     /**
-     * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and QUIT are honoured regardless of what is declared. Required when `compliance.campaign.inherit != true`.
+     * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and QUIT are honoured regardless of what is declared.
      */
     #[Optional('opt_out_keywords')]
     public ?string $optOutKeywords;
 
     /**
-     * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout. Required when `compliance.campaign.inherit != true`.
+     * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout.
      */
     #[Optional('opt_out_message')]
     public ?string $optOutMessage;
 
     /**
-     * Privacy policy URL. TCR privacyPolicyLink. Required when `compliance.campaign.inherit != true`.
+     * Privacy policy URL. TCR privacyPolicyLink.
      */
     #[Optional('privacy_policy_link')]
     public ?string $privacyPolicyLink;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
 
     /**
-     * Terms and conditions URL. TCR termsAndConditionsLink. Required when `compliance.campaign.inherit != true`.
+     * Terms and conditions URL. TCR termsAndConditionsLink.
      */
     #[Optional('terms_and_conditions_link')]
     public ?string $termsAndConditionsLink;
 
     /**
-     * Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared. Required when `compliance.campaign.inherit != true`.
+     * Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared.
      *
      * @var list<TenDlcCampaignUseCase>|null $useCases
      */
@@ -126,7 +125,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     public ?array $useCases;
 
     /**
-     * Expected monthly volume. Required whenever the campaign's fields are written. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED. Omitting it registers the campaign at the higher-fee standard tier. Required when `compliance.campaign.inherit != true`, whenever its block is written.
+     * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
      */
     #[Optional]
     public ?string $volume;
@@ -188,7 +187,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * What this programme sends. TCR description: what recipients will get and why, in a sentence. The only one of these TCR takes verbatim as a description of the programme, which is why it is asked for rather than derived from the customer's name. Required when `compliance.campaign.inherit != true`.
+     * What this programme sends. TCR description: what recipients will get and why, in a sentence. The only one of these TCR takes verbatim as a description of the programme, which is why it is asked for rather than derived from the customer's name.
      */
     public function withDescription(string $description): self
     {
@@ -199,7 +198,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when `compliance.campaign.inherit != true`.
+     * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO.
      */
     public function withHelpKeywords(string $helpKeywords): self
     {
@@ -210,7 +209,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required when `compliance.campaign.inherit != true`.
+     * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp.
      */
     public function withHelpMessage(string $helpMessage): self
     {
@@ -221,7 +220,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is refused, and carriers reject vague descriptions — say where opt-in happens, that the box is unchecked by default, and that consent is not a condition of purchase. Required when `compliance.campaign.inherit != true`.
+     * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is refused, and carriers reject vague descriptions — say where opt-in happens, that the box is unchecked by default, and that consent is not a condition of purchase.
      */
     public function withMessageFlow(string $messageFlow): self
     {
@@ -232,7 +231,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required when `compliance.campaign.inherit != true`.
+     * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES.
      */
     public function withOptInKeywords(string $optInKeywords): self
     {
@@ -243,7 +242,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may apply. Its presence is what sets subscriberOptin. Required when `compliance.campaign.inherit != true`.
+     * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may apply. Its presence is what sets subscriberOptin.
      */
     public function withOptInMessage(string $optInMessage): self
     {
@@ -254,7 +253,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and QUIT are honoured regardless of what is declared. Required when `compliance.campaign.inherit != true`.
+     * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and QUIT are honoured regardless of what is declared.
      */
     public function withOptOutKeywords(string $optOutKeywords): self
     {
@@ -265,7 +264,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout. Required when `compliance.campaign.inherit != true`.
+     * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout.
      */
     public function withOptOutMessage(string $optOutMessage): self
     {
@@ -276,7 +275,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Privacy policy URL. TCR privacyPolicyLink. Required when `compliance.campaign.inherit != true`.
+     * Privacy policy URL. TCR privacyPolicyLink.
      */
     public function withPrivacyPolicyLink(string $privacyPolicyLink): self
     {
@@ -287,8 +286,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {
@@ -299,7 +297,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Terms and conditions URL. TCR termsAndConditionsLink. Required when `compliance.campaign.inherit != true`.
+     * Terms and conditions URL. TCR termsAndConditionsLink.
      */
     public function withTermsAndConditionsLink(
         string $termsAndConditionsLink
@@ -311,7 +309,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared. Required when `compliance.campaign.inherit != true`.
+     * Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared.
      *
      * @param list<TenDlcCampaignUseCase|TenDlcCampaignUseCaseShape> $useCases
      */
@@ -324,7 +322,7 @@ final class TenDlcUpdateCampaignParams implements BaseModel
     }
 
     /**
-     * Expected monthly volume. Required whenever the campaign's fields are written. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED. Omitting it registers the campaign at the higher-fee standard tier. Required when `compliance.campaign.inherit != true`, whenever its block is written.
+     * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
      */
     public function withVolume(string $volume): self
     {

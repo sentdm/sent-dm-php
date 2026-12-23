@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace SentDm\Templates;
 
 use SentDm\Core\Attributes\Optional;
-use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
@@ -27,7 +26,7 @@ use SentDm\Core\Contracts\BaseModel;
  * @phpstan-import-type TemplateMediaItemShape from \SentDm\Templates\TemplateMediaItem
  *
  * @phpstan-type TemplateMmsBodyContentShape = array{
- *   template: string,
+ *   template?: string|null,
  *   type?: string|null,
  *   variables?: list<TemplateVariable|TemplateVariableShape>|null,
  *   media?: list<TemplateMediaItem|TemplateMediaItemShape>|null,
@@ -42,12 +41,8 @@ final class TemplateMmsBodyContent implements BaseModel
     /**
      * The body copy, with variables written as {{index:variable}}.
      *
-     * Length cap depends on which channel this body belongs to:
-     * TemplateContentLimits.MaxBodyLength (1024) for multiChannel, sms and
-     * whatsapp — Meta's BODY limit, which a multiChannel body may be delivered under —
-     * and TemplateContentLimits.MaxRcsBodyLength (3072) for an rcs body, which never
-     * reaches Meta. The maxLength advertised on this schema is the 1024 one, because all four
-     * channel bodies share this single schema — an rcs body between the two is accepted.
+     * Up to 1,024 characters for multiChannel, sms and whatsapp, 1,600 for mms and
+     * 3,072 for rcs. MMS may omit text when it supplies an attachment.
      *
      * Meta requires every variable to carry surrounding context, so a body is refused unless it also
      * satisfies all of the following (enforced by TemplateDefinitionValidator):
@@ -62,8 +57,8 @@ final class TemplateMmsBodyContent implements BaseModel
      * board." — two variables, so at least five words are required, and the copy after the final
      * variable contains letters.
      */
-    #[Required]
-    public string $template;
+    #[Optional]
+    public ?string $template;
 
     /**
      * The type of body content. Defaults to "text" when omitted, which also fills it in when reading
@@ -99,20 +94,6 @@ final class TemplateMmsBodyContent implements BaseModel
     #[Optional(nullable: true)]
     public ?string $subject;
 
-    /**
-     * `new TemplateMmsBodyContent()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * TemplateMmsBodyContent::with(template: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new TemplateMmsBodyContent)->withTemplate(...)
-     * ```
-     */
     public function __construct()
     {
         $this->initialize();
@@ -127,7 +108,7 @@ final class TemplateMmsBodyContent implements BaseModel
      * @param list<TemplateMediaItem|TemplateMediaItemShape>|null $media
      */
     public static function with(
-        string $template,
+        ?string $template = null,
         ?string $type = null,
         ?array $variables = null,
         ?array $media = null,
@@ -135,8 +116,7 @@ final class TemplateMmsBodyContent implements BaseModel
     ): self {
         $self = new self;
 
-        $self['template'] = $template;
-
+        null !== $template && $self['template'] = $template;
         null !== $type && $self['type'] = $type;
         null !== $variables && $self['variables'] = $variables;
         null !== $media && $self['media'] = $media;
@@ -148,12 +128,8 @@ final class TemplateMmsBodyContent implements BaseModel
     /**
      * The body copy, with variables written as {{index:variable}}.
      *
-     * Length cap depends on which channel this body belongs to:
-     * TemplateContentLimits.MaxBodyLength (1024) for multiChannel, sms and
-     * whatsapp — Meta's BODY limit, which a multiChannel body may be delivered under —
-     * and TemplateContentLimits.MaxRcsBodyLength (3072) for an rcs body, which never
-     * reaches Meta. The maxLength advertised on this schema is the 1024 one, because all four
-     * channel bodies share this single schema — an rcs body between the two is accepted.
+     * Up to 1,024 characters for multiChannel, sms and whatsapp, 1,600 for mms and
+     * 3,072 for rcs. MMS may omit text when it supplies an attachment.
      *
      * Meta requires every variable to carry surrounding context, so a body is refused unless it also
      * satisfies all of the following (enforced by TemplateDefinitionValidator):

@@ -14,9 +14,7 @@ use SentDm\Core\Contracts\BaseModel;
  *
  * **Only those.** A profile's identity, its markets and its compliance each have a sub-resource of their own, because each has its own validation and its own external consequences — a brand change may need re-registering, a market change provisions a sender. Folding them in here would give those fields two writers and no way to say which one wins.
  *
- * Omitting a field leaves it alone; sending `null` clears it. Those are different requests, so `{}` changes nothing and is refused rather than silently accepted — a caller who misspelt every field would otherwise get a `200` and an unchanged profile.
- *
- * `name` and `short_name` cannot be cleared: `short_name` is the SMS sender id, so a supplied value must be 3–11 characters of letters, numbers and spaces with at least one letter.
+ * Supply at least one change. Omitted fields keep their values. Only `description` can be cleared with `null`. A supplied `name` must be nonblank and at most 200 characters. `notifications` cannot be cleared. `short_name` is the SMS sender ID, so a supplied value must be 3–11 characters of letters, numbers and spaces with at least one letter.
  *
  * Returns the profile as `GET /v3/sender-profiles/{id}` would, so the result of the change needs no second call to see.
  *
@@ -51,8 +49,7 @@ final class SenderProfileUpdateParams implements BaseModel
     public ?string $notifications;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -122,8 +119,7 @@ final class SenderProfileUpdateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

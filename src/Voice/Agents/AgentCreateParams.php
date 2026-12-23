@@ -77,8 +77,7 @@ final class AgentCreateParams implements BaseModel
     public ?string $name;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -98,7 +97,7 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * What the agent may do to the call: any of transfer, hangup, send_dtmf and
-     * hold. Default ["hangup"]. transfer needs at least one transfer_targets entry.
+     * hold. Defaults to hangup and send_dtmf, plus transfer when transfer_targets has entries.
      *
      * @var list<string>|null $tools
      */
@@ -124,8 +123,9 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public host,
-     * at most 2,048 characters. The handshake is signed with the agent's signing_secret. Leave it out
-     * and the agent dials in instead, connecting to the gateway with your API key.
+     * at most 2,048 characters. The host is looked up when the agent is saved and must resolve to a public
+     * address. The handshake is signed with the agent's signing_secret. Leave it out and the agent
+     * dials in instead, connecting to the gateway with your API key.
      */
     #[Optional('websocket_url', nullable: true)]
     public ?string $websocketURL;
@@ -252,8 +252,7 @@ final class AgentCreateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {
@@ -290,7 +289,7 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * What the agent may do to the call: any of transfer, hangup, send_dtmf and
-     * hold. Default ["hangup"]. transfer needs at least one transfer_targets entry.
+     * hold. Defaults to hangup and send_dtmf, plus transfer when transfer_targets has entries.
      *
      * @param list<string>|null $tools
      */
@@ -331,8 +330,9 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public host,
-     * at most 2,048 characters. The handshake is signed with the agent's signing_secret. Leave it out
-     * and the agent dials in instead, connecting to the gateway with your API key.
+     * at most 2,048 characters. The host is looked up when the agent is saved and must resolve to a public
+     * address. The handshake is signed with the agent's signing_secret. Leave it out and the agent
+     * dials in instead, connecting to the gateway with your API key.
      */
     public function withWebsocketURL(?string $websocketURL): self
     {

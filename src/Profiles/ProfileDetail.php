@@ -64,7 +64,7 @@ final class ProfileDetail implements BaseModel
     public ?bool $allowContactSharing;
 
     /**
-     * Whether number changes are allowed during onboarding.
+     * Whether number changes are allowed during onboarding. Populated on writes only.
      */
     #[Optional('allow_number_change_during_onboarding', nullable: true)]
     public ?bool $allowNumberChangeDuringOnboarding;
@@ -164,7 +164,7 @@ final class ProfileDetail implements BaseModel
     public ?string $organizationID;
 
     /**
-     * Direct SMS phone number.
+     * SMS number when available on create or update. Unset on list and detail reads.
      */
     #[Optional('sending_phone_number', nullable: true)]
     public ?string $sendingPhoneNumber;
@@ -201,7 +201,7 @@ final class ProfileDetail implements BaseModel
     public ?string $shortName;
 
     /**
-     * Profile setup status: incomplete, pending_review, approved, rejected.
+     * Profile setup status: incomplete, processing, pending_review or approved.
      */
     #[Optional]
     public ?string $status;
@@ -213,14 +213,13 @@ final class ProfileDetail implements BaseModel
     public ?\DateTimeInterface $updatedAt;
 
     /**
-     * WhatsApp Business Account ID associated with this profile.
-     * Present whether the WABA is inherited from the organization or configured directly.
+     * WhatsApp Business Account ID on live creation with supplied credentials. Unset on reads and updates.
      */
     #[Optional('waba_id', nullable: true)]
     public ?string $wabaID;
 
     /**
-     * Direct WhatsApp phone number.
+     * WhatsApp number when available on create or update. Unset on list and detail reads.
      */
     #[Optional('whatsapp_phone_number', nullable: true)]
     public ?string $whatsappPhoneNumber;
@@ -321,7 +320,7 @@ final class ProfileDetail implements BaseModel
     }
 
     /**
-     * Whether number changes are allowed during onboarding.
+     * Whether number changes are allowed during onboarding. Populated on writes only.
      */
     public function withAllowNumberChangeDuringOnboarding(
         ?bool $allowNumberChangeDuringOnboarding
@@ -496,7 +495,7 @@ final class ProfileDetail implements BaseModel
     }
 
     /**
-     * Direct SMS phone number.
+     * SMS number when available on create or update. Unset on list and detail reads.
      */
     public function withSendingPhoneNumber(?string $sendingPhoneNumber): self
     {
@@ -550,7 +549,7 @@ final class ProfileDetail implements BaseModel
     }
 
     /**
-     * Profile setup status: incomplete, pending_review, approved, rejected.
+     * Profile setup status: incomplete, processing, pending_review or approved.
      */
     public function withStatus(string $status): self
     {
@@ -572,8 +571,7 @@ final class ProfileDetail implements BaseModel
     }
 
     /**
-     * WhatsApp Business Account ID associated with this profile.
-     * Present whether the WABA is inherited from the organization or configured directly.
+     * WhatsApp Business Account ID on live creation with supplied credentials. Unset on reads and updates.
      */
     public function withWabaID(?string $wabaID): self
     {
@@ -584,7 +582,7 @@ final class ProfileDetail implements BaseModel
     }
 
     /**
-     * Direct WhatsApp phone number.
+     * WhatsApp number when available on create or update. Unset on list and detail reads.
      */
     public function withWhatsappPhoneNumber(?string $whatsappPhoneNumber): self
     {

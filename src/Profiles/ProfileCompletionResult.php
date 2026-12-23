@@ -27,7 +27,7 @@ final class ProfileCompletionResult implements BaseModel
     public ?string $message;
 
     /**
-     * Current process status of the profile (e.g., "completed", "submitted", "in_progress").
+     * An already onboarded profile returns 200 with status approved. New background work returns a separate 202 response.
      */
     #[Optional]
     public ?string $status;
@@ -66,7 +66,7 @@ final class ProfileCompletionResult implements BaseModel
     }
 
     /**
-     * Current process status of the profile (e.g., "completed", "submitted", "in_progress").
+     * An already onboarded profile returns 200 with status approved. New background work returns a separate 202 response.
      */
     public function withStatus(string $status): self
     {

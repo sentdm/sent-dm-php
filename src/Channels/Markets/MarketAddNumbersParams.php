@@ -10,7 +10,6 @@ use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
-use SentDm\Core\Conversion\ListOf;
 
 /**
  * Adds numbers to a market you hold. They are **added** to what it already asks for, never replacing it — with one exception: a US `TEN_DLC` campaign opened without `numbers` asks for one number in any area code by default, and while it holds no number yet, the first numbers added replace that default. Once it holds one, they are added beside it.
@@ -34,7 +33,7 @@ use SentDm\Core\Conversion\ListOf;
  * @phpstan-type MarketAddNumbersParamsShape = array{
  *   channel: string,
  *   country: string,
- *   numbers: list<null|SMSNumberRequest|SMSNumberRequestShape>,
+ *   numbers: list<SMSNumberRequest|SMSNumberRequestShape>,
  *   idempotencyKey: string,
  *   campaignID?: string|null,
  *   sandbox?: bool|null,
@@ -58,11 +57,11 @@ final class MarketAddNumbersParams implements BaseModel
      * quantity defaults to 1, and an entry without area_code means any area code. Required.
      *
      * POST adds them to what the market or campaign already asks for; PATCH replaces that list
-     * with them, and has to cover every number already held, since none is ever released.
+     * with them, and has to cover every number already held, since none is ever released. The sum of all quantities must not exceed 49.
      *
-     * @var list<SMSNumberRequest|null> $numbers
+     * @var list<SMSNumberRequest> $numbers
      */
-    #[Required(type: new ListOf(SMSNumberRequest::class, nullable: true))]
+    #[Required(list: SMSNumberRequest::class)]
     public array $numbers;
 
     #[Required]
@@ -76,8 +75,7 @@ final class MarketAddNumbersParams implements BaseModel
     public ?string $campaignID;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -115,7 +113,7 @@ final class MarketAddNumbersParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<SMSNumberRequest|SMSNumberRequestShape|null> $numbers
+     * @param list<SMSNumberRequest|SMSNumberRequestShape> $numbers
      */
     public static function with(
         string $channel,
@@ -161,9 +159,9 @@ final class MarketAddNumbersParams implements BaseModel
      * quantity defaults to 1, and an entry without area_code means any area code. Required.
      *
      * POST adds them to what the market or campaign already asks for; PATCH replaces that list
-     * with them, and has to cover every number already held, since none is ever released.
+     * with them, and has to cover every number already held, since none is ever released. The sum of all quantities must not exceed 49.
      *
-     * @param list<SMSNumberRequest|SMSNumberRequestShape|null> $numbers
+     * @param list<SMSNumberRequest|SMSNumberRequestShape> $numbers
      */
     public function withNumbers(array $numbers): self
     {
@@ -194,8 +192,7 @@ final class MarketAddNumbersParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {
