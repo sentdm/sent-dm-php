@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SentDm\Channels\Markets;
 
-use SentDm\Channels\SMS\MarketCompliance;
+use SentDm\Channels\Markets\MarketUpdateParams\Body;
 use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
@@ -34,7 +34,8 @@ use SentDm\Core\Contracts\BaseModel;
  * | Body | Effect |
  * | --- | --- |
  * | `"brand": { … }` | supplies or corrects the identity, and takes one of your own |
- * | `"brand": { "inherit": true }` | runs on your organization's, giving up your own |
+ * | `"brand": { "field": null }` | clears that field of your own; a field the brand must have is `400` |
+ * | `"brand": { "inherit": true }` | runs on your organization's, giving up your own: `409` once it is in review or has campaigns, `400` for an organization |
  * | `"brand": null` | the same thing, said the short way |
  * | key omitted | left exactly as it is |
  *
@@ -66,13 +67,12 @@ use SentDm\Core\Contracts\BaseModel;
  *
  * @see SentDm\Services\Channels\MarketsService::update()
  *
- * @phpstan-import-type MarketComplianceShape from \SentDm\Channels\SMS\MarketCompliance
+ * @phpstan-import-type BodyShape from \SentDm\Channels\Markets\MarketUpdateParams\Body
  *
  * @phpstan-type MarketUpdateParamsShape = array{
  *   channel: string,
  *   country: string,
- *   compliance?: null|MarketCompliance|MarketComplianceShape,
- *   sandbox?: bool|null,
+ *   body: Body|BodyShape,
  *   idempotencyKey?: string|null,
  *   xProfileID?: string|null,
  * }
@@ -90,13 +90,12 @@ final class MarketUpdateParams implements BaseModel
     public string $country;
 
     /**
-     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+     * Base for v3 request DTOs. The API key is not bound here: CustomerV3AuthenticationHandler reads it from
+     * the headers and endpoints read the customer from the CustomerId claim. An endpoint that takes no input
+     * uses FastEndpoints' EmptyRequest, because a request DTO with nothing to bind fails on its first request.
      */
-    #[Optional]
-    public ?MarketCompliance $compliance;
-
-    #[Optional]
-    public ?bool $sandbox;
+    #[Required]
+    public Body $body;
 
     #[Optional]
     public ?string $idempotencyKey;
@@ -109,13 +108,13 @@ final class MarketUpdateParams implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * MarketUpdateParams::with(channel: ..., country: ...)
+     * MarketUpdateParams::with(channel: ..., country: ..., body: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new MarketUpdateParams)->withChannel(...)->withCountry(...)
+     * (new MarketUpdateParams)->withChannel(...)->withCountry(...)->withBody(...)
      * ```
      */
     public function __construct()
@@ -128,13 +127,12 @@ final class MarketUpdateParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param MarketCompliance|MarketComplianceShape|null $compliance
+     * @param Body|BodyShape $body
      */
     public static function with(
         string $channel,
         string $country,
-        MarketCompliance|array|null $compliance = null,
-        ?bool $sandbox = null,
+        Body|array $body,
         ?string $idempotencyKey = null,
         ?string $xProfileID = null,
     ): self {
@@ -142,9 +140,8 @@ final class MarketUpdateParams implements BaseModel
 
         $self['channel'] = $channel;
         $self['country'] = $country;
+        $self['body'] = $body;
 
-        null !== $compliance && $self['compliance'] = $compliance;
-        null !== $sandbox && $self['sandbox'] = $sandbox;
         null !== $idempotencyKey && $self['idempotencyKey'] = $idempotencyKey;
         null !== $xProfileID && $self['xProfileID'] = $xProfileID;
 
@@ -168,22 +165,16 @@ final class MarketUpdateParams implements BaseModel
     }
 
     /**
-     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+     * Base for v3 request DTOs. The API key is not bound here: CustomerV3AuthenticationHandler reads it from
+     * the headers and endpoints read the customer from the CustomerId claim. An endpoint that takes no input
+     * uses FastEndpoints' EmptyRequest, because a request DTO with nothing to bind fails on its first request.
      *
-     * @param MarketCompliance|MarketComplianceShape $compliance
+     * @param Body|BodyShape $body
      */
-    public function withCompliance(MarketCompliance|array $compliance): self
+    public function withBody(Body|array $body): self
     {
         $self = clone $this;
-        $self['compliance'] = $compliance;
-
-        return $self;
-    }
-
-    public function withSandbox(bool $sandbox): self
-    {
-        $self = clone $this;
-        $self['sandbox'] = $sandbox;
+        $self['body'] = $body;
 
         return $self;
     }

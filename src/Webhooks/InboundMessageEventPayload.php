@@ -8,10 +8,12 @@ use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
+use SentDm\Webhooks\InboundMessageEventPayload\FlowResponse;
 
 /**
  * Body of a message.received event. Delivered when a contact messages one of your numbers.
  *
+ * @phpstan-import-type FlowResponseShape from \SentDm\Webhooks\InboundMessageEventPayload\FlowResponse
  * @phpstan-import-type InboundMediaShape from \SentDm\Webhooks\InboundMedia
  *
  * @phpstan-type InboundMessageEventPayloadShape = array{
@@ -20,6 +22,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   accountID?: string|null,
  *   channel?: string|null,
  *   currency?: string|null,
+ *   flowResponse?: null|FlowResponse|FlowResponseShape,
  *   media?: list<InboundMedia|InboundMediaShape>|null,
  *   messageID?: string|null,
  *   outboundNumber?: string|null,
@@ -68,8 +71,15 @@ final class InboundMessageEventPayload implements BaseModel
     public ?string $currency;
 
     /**
+     * The answers to a WhatsApp Flow and the message whose Flow was submitted.
+     */
+    #[Optional('flow_response', nullable: true)]
+    public ?FlowResponse $flowResponse;
+
+    /**
      * Attachments the contact sent, present only on channels that carry them (mms today) and
-     * omitted entirely otherwise.
+     * omitted otherwise. Some inbound MMS routes forward text only: their attachments are unavailable
+     * both here and on the stored message.
      *
      * Each url points at the carrier's own copy of the file — sent.dm records where the
      * attachment is, not the attachment itself. The link is unauthenticated and expires on the
@@ -174,6 +184,7 @@ final class InboundMessageEventPayload implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param FlowResponse|FlowResponseShape|null $flowResponse
      * @param list<InboundMedia|InboundMediaShape>|null $media
      */
     public static function with(
@@ -182,6 +193,7 @@ final class InboundMessageEventPayload implements BaseModel
         ?string $accountID = null,
         ?string $channel = null,
         ?string $currency = null,
+        FlowResponse|array|null $flowResponse = null,
         ?array $media = null,
         ?string $messageID = null,
         ?string $outboundNumber = null,
@@ -201,6 +213,7 @@ final class InboundMessageEventPayload implements BaseModel
         null !== $accountID && $self['accountID'] = $accountID;
         null !== $channel && $self['channel'] = $channel;
         null !== $currency && $self['currency'] = $currency;
+        null !== $flowResponse && $self['flowResponse'] = $flowResponse;
         null !== $media && $self['media'] = $media;
         null !== $messageID && $self['messageID'] = $messageID;
         null !== $outboundNumber && $self['outboundNumber'] = $outboundNumber;
@@ -271,8 +284,23 @@ final class InboundMessageEventPayload implements BaseModel
     }
 
     /**
+     * The answers to a WhatsApp Flow and the message whose Flow was submitted.
+     *
+     * @param FlowResponse|FlowResponseShape|null $flowResponse
+     */
+    public function withFlowResponse(
+        FlowResponse|array|null $flowResponse
+    ): self {
+        $self = clone $this;
+        $self['flowResponse'] = $flowResponse;
+
+        return $self;
+    }
+
+    /**
      * Attachments the contact sent, present only on channels that carry them (mms today) and
-     * omitted entirely otherwise.
+     * omitted otherwise. Some inbound MMS routes forward text only: their attachments are unavailable
+     * both here and on the stored message.
      *
      * Each url points at the carrier's own copy of the file — sent.dm records where the
      * attachment is, not the attachment itself. The link is unauthenticated and expires on the

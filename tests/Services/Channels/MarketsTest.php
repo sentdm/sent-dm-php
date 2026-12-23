@@ -38,7 +38,7 @@ final class MarketsTest extends TestCase
         }
 
         $result = $this->client->channels->markets->retrieve(
-            'ten_dlc',
+            'TEN_DLC',
             channel: 'sms',
             country: 'US'
         );
@@ -55,7 +55,7 @@ final class MarketsTest extends TestCase
         }
 
         $result = $this->client->channels->markets->retrieve(
-            'ten_dlc',
+            'TEN_DLC',
             channel: 'sms',
             country: 'US',
             xProfileID: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
@@ -73,9 +73,10 @@ final class MarketsTest extends TestCase
         }
 
         $result = $this->client->channels->markets->update(
-            'ten_dlc',
+            'TEN_DLC',
             channel: 'sms',
-            country: 'US'
+            country: 'US',
+            body: []
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -90,47 +91,49 @@ final class MarketsTest extends TestCase
         }
 
         $result = $this->client->channels->markets->update(
-            'ten_dlc',
+            'TEN_DLC',
             channel: 'sms',
             country: 'US',
-            compliance: [
-                'brand' => [
-                    'businessName' => 'xxx',
-                    'city' => 'city',
-                    'contactEmail' => 'dev@stainless.com',
-                    'contactName' => 'contact_name',
-                    'contactPhone' => 'contact_phone',
-                    'country' => 'country',
-                    'einIssuingCountry' => 'ein_issuing_country',
-                    'entityType' => 'PRIVATE_PROFIT',
-                    'inherit' => true,
-                    'legalName' => 'legal_name',
-                    'postalCode' => 'postal_code',
-                    'state' => 'state',
-                    'street' => 'street',
-                    'taxID' => 'xx',
-                    'taxIDType' => 'tax_id_type',
-                    'website' => 'website',
-                ],
-                'campaign' => [
-                    'description' => 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-                    'helpKeywords' => 'help_keywords',
-                    'helpMessage' => 'xxxxxxxxxxxxxxxxxxxx',
-                    'inherit' => true,
-                    'messageFlow' => 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-                    'optInKeywords' => 'opt_in_keywords',
-                    'optInMessage' => 'xxxxxxxxxxxxxxxxxxxx',
-                    'optOutKeywords' => 'opt_out_keywords',
-                    'optOutMessage' => 'xxxxxxxxxxxxxxxxxxxx',
-                    'privacyPolicyLink' => 'privacy_policy_link',
-                    'termsAndConditionsLink' => 'terms_and_conditions_link',
-                    'useCases' => [
-                        ['sampleMessages' => [(object) []], 'useCase' => 'MARKETING'],
+            body: [
+                'compliance' => [
+                    'brand' => [
+                        'businessName' => 'xxx',
+                        'city' => 'city',
+                        'contactEmail' => 'dev@stainless.com',
+                        'contactName' => 'contact_name',
+                        'contactPhone' => 'contact_phone',
+                        'country' => 'country',
+                        'einIssuingCountry' => 'ein_issuing_country',
+                        'entityType' => 'PRIVATE_PROFIT',
+                        'inherit' => true,
+                        'legalName' => 'legal_name',
+                        'postalCode' => 'postal_code',
+                        'state' => 'state',
+                        'street' => 'street',
+                        'taxID' => 'xx',
+                        'taxIDType' => 'tax_id_type',
+                        'website' => 'website',
                     ],
-                    'volume' => 'volume',
+                    'campaign' => [
+                        'description' => 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                        'helpKeywords' => 'help_keywords',
+                        'helpMessage' => 'xxxxxxxxxxxxxxxxxxxx',
+                        'inherit' => true,
+                        'messageFlow' => 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                        'optInKeywords' => 'opt_in_keywords',
+                        'optInMessage' => 'xxxxxxxxxxxxxxxxxxxx',
+                        'optOutKeywords' => 'opt_out_keywords',
+                        'optOutMessage' => 'xxxxxxxxxxxxxxxxxxxx',
+                        'privacyPolicyLink' => 'privacy_policy_link',
+                        'termsAndConditionsLink' => 'terms_and_conditions_link',
+                        'useCases' => [
+                            ['sampleMessages' => [(object) []], 'useCase' => 'MARKETING'],
+                        ],
+                        'volume' => 'volume',
+                    ],
                 ],
+                'sandbox' => false,
             ],
-            sandbox: false,
             idempotencyKey: 'req_abc123_retry1',
             xProfileID: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
         );
