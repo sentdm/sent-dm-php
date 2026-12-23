@@ -10,7 +10,7 @@ use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Retrieves a paginated list of the messages in a single conversation (scoped to the authenticated customer), ordered by created date (most recent first).
+ * Lists the authenticated customer's messages in one conversation, newest first. Excludes WhatsApp Business app echoes and imported history.
  *
  * @see SentDm\Services\ConversationsService::listMessages()
  *

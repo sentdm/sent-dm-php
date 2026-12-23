@@ -9,8 +9,7 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * A voice agent as stored: what was written with every default filled in, plus the signing secret the one
- * time it is shown (on create, and on rotate). The one shape every read of an agent answers with, on
+ * A voice agent with defaults filled in and its signing secret on create only. Shared by
  * /v3/voice/agents and on the admin API the dashboard uses, so the two cannot drift.
  *
  * @phpstan-import-type VoiceAgentAudioShape from \SentDm\Voice\Agents\VoiceAgentAudio
@@ -77,7 +76,7 @@ final class VoiceAgent implements BaseModel
 
     /**
      * The whsec_ secret the gateway signs its handshake to websocket_url with. Present on
-     * create and after a rotate-secret; absent on every other read. Store it now.
+     * create, null on reads and updates. Rotation returns the new secret in a separate response. Store it immediately.
      */
     #[Optional('signing_secret', nullable: true)]
     public ?string $signingSecret;
@@ -247,7 +246,7 @@ final class VoiceAgent implements BaseModel
 
     /**
      * The whsec_ secret the gateway signs its handshake to websocket_url with. Present on
-     * create and after a rotate-secret; absent on every other read. Store it now.
+     * create, null on reads and updates. Rotation returns the new secret in a separate response. Store it immediately.
      */
     public function withSigningSecret(?string $signingSecret): self
     {

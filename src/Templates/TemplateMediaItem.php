@@ -21,17 +21,13 @@ final class TemplateMediaItem implements BaseModel
     use SdkModel;
 
     /**
-     * One of MmsMediaTypes. Advisory: the carrier reads the Content-Type off the
-     *             fetched object, not this field. It exists so an authoring UI can render the right preview and so a
-     *             reviewer can see what was intended.
+     * Optional, case-insensitive: image, video, document or contact.
      */
     #[Optional(nullable: true)]
     public ?string $mediaType;
 
     /**
-     * Publicly fetchable https URL. The carrier's MMSC fetches this at send time, so it has to
-     *             stay reachable and unauthenticated for the life of the send — including retries and a DLQ
-     *             replay — which is why a presigned URL is not a valid value here.
+     * Public HTTPS URL with a DNS hostname. IP literals are refused.
      */
     #[Optional]
     public ?string $url;
@@ -59,9 +55,7 @@ final class TemplateMediaItem implements BaseModel
     }
 
     /**
-     * One of MmsMediaTypes. Advisory: the carrier reads the Content-Type off the
-     *             fetched object, not this field. It exists so an authoring UI can render the right preview and so a
-     *             reviewer can see what was intended.
+     * Optional, case-insensitive: image, video, document or contact.
      */
     public function withMediaType(?string $mediaType): self
     {
@@ -72,9 +66,7 @@ final class TemplateMediaItem implements BaseModel
     }
 
     /**
-     * Publicly fetchable https URL. The carrier's MMSC fetches this at send time, so it has to
-     *             stay reachable and unauthenticated for the life of the send — including retries and a DLQ
-     *             replay — which is why a presigned URL is not a valid value here.
+     * Public HTTPS URL with a DNS hostname. IP literals are refused.
      */
     public function withURL(string $url): self
     {

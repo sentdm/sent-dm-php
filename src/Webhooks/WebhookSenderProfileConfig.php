@@ -21,7 +21,11 @@ final class WebhookSenderProfileConfig implements BaseModel
     /** @use SdkModel<WebhookSenderProfileConfigShape> */
     use SdkModel;
 
-    /** @var array<string,list<string>>|null $eventFilters */
+    /**
+     * Keys must be recognized customer event parents. Values are subtype lists.
+     *
+     * @var array<string,list<string>>|null $eventFilters
+     */
     #[Optional('event_filters', map: new ListOf('string'), nullable: true)]
     public ?array $eventFilters;
 
@@ -55,6 +59,8 @@ final class WebhookSenderProfileConfig implements BaseModel
     }
 
     /**
+     * Keys must be recognized customer event parents. Values are subtype lists.
+     *
      * @param array<string,list<string>>|null $eventFilters
      */
     public function withEventFilters(?array $eventFilters): self

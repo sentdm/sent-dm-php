@@ -10,7 +10,7 @@ use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Deletes a webhook for the authenticated customer.
+ * Deletes a webhook you own. A sandbox request returns 204 without deleting anything. Inherited webhooks return 409 CONFLICT_016. Use the owning organization's credentials.
  *
  * @see SentDm\Services\WebhooksService::delete()
  *
