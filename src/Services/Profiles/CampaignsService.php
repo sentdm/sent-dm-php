@@ -43,7 +43,7 @@ final class CampaignsService implements CampaignsContract
      *
      * @api
      *
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Creates a new campaign scoped under the brand of the specified profile. Each campaign must include at least one use case with sample messages.
      *
@@ -84,7 +84,7 @@ final class CampaignsService implements CampaignsContract
      *
      * @api
      *
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Updates an existing campaign under the brand of the specified profile. Once the campaign has been submitted to TCR its volume can no longer move between low volume (under 2,000 messages a day) and high volume.
      *
@@ -128,7 +128,7 @@ final class CampaignsService implements CampaignsContract
      *
      * @api
      *
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Retrieves all campaigns linked to the profile's brand, including use cases and sample messages. A profile with inherit_tcr_campaign=true gets its organization's campaigns and, beside them, any campaign of its own (added with POST /v3/channels/sms/US/TEN_DLC/campaigns); `isInherited` says which is which.
      *
@@ -156,7 +156,7 @@ final class CampaignsService implements CampaignsContract
      *
      * @api
      *
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Deletes a campaign from the profile's own brand. A profile with only an inherited brand can list campaigns but gets 404 here. Numbers are detached before deregistration. If some remain bound, the campaign stays and the request can return 400 with other numbers already detached. Check assignments before retrying.
      *

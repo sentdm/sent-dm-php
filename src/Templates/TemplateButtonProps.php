@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace SentDm\Templates;
 
 use SentDm\Core\Attributes\Optional;
-use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
@@ -13,19 +12,19 @@ use SentDm\Core\Contracts\BaseModel;
  * @phpstan-import-type TemplateVariableShape from \SentDm\Templates\TemplateVariable
  *
  * @phpstan-type TemplateButtonPropsShape = array{
- *   activeFor: int,
- *   countryCode: string,
- *   offerCode: string,
- *   phoneNumber: string,
- *   quickReplyType: string,
- *   text: string,
- *   url: string,
- *   urlType: string,
- *   variables: list<TemplateVariable|TemplateVariableShape>,
+ *   activeFor?: int|null,
  *   autofillText?: string|null,
+ *   countryCode?: string|null,
+ *   offerCode?: string|null,
  *   otpType?: string|null,
  *   packageName?: string|null,
+ *   phoneNumber?: string|null,
+ *   quickReplyType?: string|null,
  *   signatureHash?: string|null,
+ *   text?: string|null,
+ *   url?: string|null,
+ *   urlType?: string|null,
+ *   variables?: list<TemplateVariable|TemplateVariableShape>|null,
  * }
  */
 final class TemplateButtonProps implements BaseModel
@@ -33,20 +32,32 @@ final class TemplateButtonProps implements BaseModel
     /** @use SdkModel<TemplateButtonPropsShape> */
     use SdkModel;
 
-    #[Required]
-    public int $activeFor;
+    #[Optional]
+    public ?int $activeFor;
 
-    #[Required]
-    public string $countryCode;
+    #[Optional(nullable: true)]
+    public ?string $autofillText;
 
-    #[Required]
-    public string $offerCode;
+    #[Optional]
+    public ?string $countryCode;
 
-    #[Required]
-    public string $phoneNumber;
+    #[Optional]
+    public ?string $offerCode;
 
-    #[Required]
-    public string $quickReplyType;
+    #[Optional(nullable: true)]
+    public ?string $otpType;
+
+    #[Optional(nullable: true)]
+    public ?string $packageName;
+
+    #[Optional]
+    public ?string $phoneNumber;
+
+    #[Optional]
+    public ?string $quickReplyType;
+
+    #[Optional(nullable: true)]
+    public ?string $signatureHash;
 
     /**
      * The button's label. Required for every button type, and capped at
@@ -61,73 +72,28 @@ final class TemplateButtonProps implements BaseModel
      * AUTHENTICATION OTP buttons are the exception: Meta auto-localizes their label from the
      * template language, and the converter drops whatever text was sent.
      */
-    #[Required]
-    public string $text;
+    #[Optional]
+    public ?string $text;
 
     /**
      * Static URLs have no variables. A dynamic URL ends in its single variable placeholder.
      */
-    #[Required]
-    public string $url;
+    #[Optional]
+    public ?string $url;
 
-    #[Required]
-    public string $urlType;
+    #[Optional]
+    public ?string $urlType;
 
     /**
      * Variables embedded in a dynamic URL button (only when UrlType = dynamic).
      * Count is capped by TemplateContentLimits.MaxUrlButtonVariables; the placeholder must
      * appear at the end of Url (validated in TemplateDefinitionValidator).
      *
-     * @var list<TemplateVariable> $variables
+     * @var list<TemplateVariable>|null $variables
      */
-    #[Required(list: TemplateVariable::class)]
-    public array $variables;
+    #[Optional(list: TemplateVariable::class)]
+    public ?array $variables;
 
-    #[Optional(nullable: true)]
-    public ?string $autofillText;
-
-    #[Optional(nullable: true)]
-    public ?string $otpType;
-
-    #[Optional(nullable: true)]
-    public ?string $packageName;
-
-    #[Optional(nullable: true)]
-    public ?string $signatureHash;
-
-    /**
-     * `new TemplateButtonProps()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * TemplateButtonProps::with(
-     *   activeFor: ...,
-     *   countryCode: ...,
-     *   offerCode: ...,
-     *   phoneNumber: ...,
-     *   quickReplyType: ...,
-     *   text: ...,
-     *   url: ...,
-     *   urlType: ...,
-     *   variables: ...,
-     * )
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new TemplateButtonProps)
-     *   ->withActiveFor(...)
-     *   ->withCountryCode(...)
-     *   ->withOfferCode(...)
-     *   ->withPhoneNumber(...)
-     *   ->withQuickReplyType(...)
-     *   ->withText(...)
-     *   ->withURL(...)
-     *   ->withURLType(...)
-     *   ->withVariables(...)
-     * ```
-     */
     public function __construct()
     {
         $this->initialize();
@@ -138,39 +104,38 @@ final class TemplateButtonProps implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<TemplateVariable|TemplateVariableShape> $variables
+     * @param list<TemplateVariable|TemplateVariableShape>|null $variables
      */
     public static function with(
-        int $activeFor,
-        string $countryCode,
-        string $offerCode,
-        string $phoneNumber,
-        string $quickReplyType,
-        string $text,
-        string $url,
-        string $urlType,
-        array $variables,
+        ?int $activeFor = null,
         ?string $autofillText = null,
+        ?string $countryCode = null,
+        ?string $offerCode = null,
         ?string $otpType = null,
         ?string $packageName = null,
+        ?string $phoneNumber = null,
+        ?string $quickReplyType = null,
         ?string $signatureHash = null,
+        ?string $text = null,
+        ?string $url = null,
+        ?string $urlType = null,
+        ?array $variables = null,
     ): self {
         $self = new self;
 
-        $self['activeFor'] = $activeFor;
-        $self['countryCode'] = $countryCode;
-        $self['offerCode'] = $offerCode;
-        $self['phoneNumber'] = $phoneNumber;
-        $self['quickReplyType'] = $quickReplyType;
-        $self['text'] = $text;
-        $self['url'] = $url;
-        $self['urlType'] = $urlType;
-        $self['variables'] = $variables;
-
+        null !== $activeFor && $self['activeFor'] = $activeFor;
         null !== $autofillText && $self['autofillText'] = $autofillText;
+        null !== $countryCode && $self['countryCode'] = $countryCode;
+        null !== $offerCode && $self['offerCode'] = $offerCode;
         null !== $otpType && $self['otpType'] = $otpType;
         null !== $packageName && $self['packageName'] = $packageName;
+        null !== $phoneNumber && $self['phoneNumber'] = $phoneNumber;
+        null !== $quickReplyType && $self['quickReplyType'] = $quickReplyType;
         null !== $signatureHash && $self['signatureHash'] = $signatureHash;
+        null !== $text && $self['text'] = $text;
+        null !== $url && $self['url'] = $url;
+        null !== $urlType && $self['urlType'] = $urlType;
+        null !== $variables && $self['variables'] = $variables;
 
         return $self;
     }
@@ -179,6 +144,14 @@ final class TemplateButtonProps implements BaseModel
     {
         $self = clone $this;
         $self['activeFor'] = $activeFor;
+
+        return $self;
+    }
+
+    public function withAutofillText(?string $autofillText): self
+    {
+        $self = clone $this;
+        $self['autofillText'] = $autofillText;
 
         return $self;
     }
@@ -199,6 +172,22 @@ final class TemplateButtonProps implements BaseModel
         return $self;
     }
 
+    public function withOtpType(?string $otpType): self
+    {
+        $self = clone $this;
+        $self['otpType'] = $otpType;
+
+        return $self;
+    }
+
+    public function withPackageName(?string $packageName): self
+    {
+        $self = clone $this;
+        $self['packageName'] = $packageName;
+
+        return $self;
+    }
+
     public function withPhoneNumber(string $phoneNumber): self
     {
         $self = clone $this;
@@ -211,6 +200,14 @@ final class TemplateButtonProps implements BaseModel
     {
         $self = clone $this;
         $self['quickReplyType'] = $quickReplyType;
+
+        return $self;
+    }
+
+    public function withSignatureHash(?string $signatureHash): self
+    {
+        $self = clone $this;
+        $self['signatureHash'] = $signatureHash;
 
         return $self;
     }
@@ -266,38 +263,6 @@ final class TemplateButtonProps implements BaseModel
     {
         $self = clone $this;
         $self['variables'] = $variables;
-
-        return $self;
-    }
-
-    public function withAutofillText(?string $autofillText): self
-    {
-        $self = clone $this;
-        $self['autofillText'] = $autofillText;
-
-        return $self;
-    }
-
-    public function withOtpType(?string $otpType): self
-    {
-        $self = clone $this;
-        $self['otpType'] = $otpType;
-
-        return $self;
-    }
-
-    public function withPackageName(?string $packageName): self
-    {
-        $self = clone $this;
-        $self['packageName'] = $packageName;
-
-        return $self;
-    }
-
-    public function withSignatureHash(?string $signatureHash): self
-    {
-        $self = clone $this;
-        $self['signatureHash'] = $signatureHash;
 
         return $self;
     }

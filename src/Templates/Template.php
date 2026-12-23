@@ -13,7 +13,6 @@ use SentDm\Templates\Template\Pending;
 /**
  * Template response for v3 API.
  *
- * @phpstan-import-type PendingVariants from \SentDm\Templates\Template\Pending
  * @phpstan-import-type TemplateDefinitionShape from \SentDm\Templates\TemplateDefinition
  * @phpstan-import-type PendingShape from \SentDm\Templates\Template\Pending
  *
@@ -32,7 +31,7 @@ use SentDm\Templates\Template\Pending;
  *   isPublished?: bool|null,
  *   language?: string|null,
  *   name?: string|null,
- *   pending?: PendingShape|null,
+ *   pending?: null|Pending|PendingShape,
  *   slug?: string|null,
  *   status?: string|null,
  *   updatedAt?: \DateTimeInterface|null,
@@ -150,13 +149,10 @@ final class Template implements BaseModel
     public ?string $name;
 
     /**
-     * List and detail reads can return a newer version awaiting review (PENDING) or rejected
-     * (REJECTED). Null otherwise, including on creation and update.
-     *
-     * @var PendingVariants|null $pending
+     * An edit of a template that is not what the template sends yet.
      */
-    #[Optional(union: Pending::class, nullable: true)]
-    public mixed $pending;
+    #[Optional(nullable: true)]
+    public ?Pending $pending;
 
     /**
      * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug on
@@ -216,7 +212,7 @@ final class Template implements BaseModel
      *
      * @param list<string>|null $channels
      * @param TemplateDefinition|TemplateDefinitionShape|null $definition
-     * @param PendingShape|null $pending
+     * @param Pending|PendingShape|null $pending
      * @param list<string>|null $variables
      */
     public static function with(
@@ -234,7 +230,7 @@ final class Template implements BaseModel
         ?bool $isPublished = null,
         ?string $language = null,
         ?string $name = null,
-        mixed $pending = null,
+        Pending|array|null $pending = null,
         ?string $slug = null,
         ?string $status = null,
         ?\DateTimeInterface $updatedAt = null,
@@ -445,12 +441,11 @@ final class Template implements BaseModel
     }
 
     /**
-     * List and detail reads can return a newer version awaiting review (PENDING) or rejected
-     * (REJECTED). Null otherwise, including on creation and update.
+     * An edit of a template that is not what the template sends yet.
      *
-     * @param PendingShape|null $pending
+     * @param Pending|PendingShape|null $pending
      */
-    public function withPending(mixed $pending): self
+    public function withPending(Pending|array|null $pending): self
     {
         $self = clone $this;
         $self['pending'] = $pending;

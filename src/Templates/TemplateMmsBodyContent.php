@@ -5,16 +5,28 @@ declare(strict_types=1);
 namespace SentDm\Templates;
 
 use SentDm\Core\Attributes\Optional;
-use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
+ * MMS-specific body content.
+ *
+ * Why MMS needs its own type when the other channels share one: it is the only channel
+ * with a subject line and the only one with attachments. Every other channel's body is text and
+ * variables, which is exactly what TemplateBodyContent already is. Putting
+ * Subject and Media on the shared type instead would give sms, whatsapp and rcs two
+ * members none of them can ever use.
+ *
+ * Derives from TemplateBodyContent so that every existing consumer of a body slot —
+ * MessageUtils.ConvertVariableToReadable, TemplateDefinition.GetRequiredVariables,
+ * TemplateDefinitionValidator.ApplyBodyContentRules — reads it with no change. The two extra
+ * members are what the MMS strategy and the provider request need on top.
+ *
  * @phpstan-import-type TemplateVariableShape from \SentDm\Templates\TemplateVariable
  * @phpstan-import-type TemplateMediaItemShape from \SentDm\Templates\TemplateMediaItem
  *
  * @phpstan-type TemplateMmsBodyContentShape = array{
- *   template: string,
+ *   template?: string|null,
  *   type?: string|null,
  *   variables?: list<TemplateVariable|TemplateVariableShape>|null,
  *   media?: list<TemplateMediaItem|TemplateMediaItemShape>|null,
@@ -45,8 +57,8 @@ final class TemplateMmsBodyContent implements BaseModel
      * board." — two variables, so at least five words are required, and the copy after the final
      * variable contains letters.
      */
-    #[Required]
-    public string $template;
+    #[Optional]
+    public ?string $template;
 
     /**
      * The type of body content. Defaults to "text" when omitted, which also fills it in when reading
@@ -82,20 +94,6 @@ final class TemplateMmsBodyContent implements BaseModel
     #[Optional(nullable: true)]
     public ?string $subject;
 
-    /**
-     * `new TemplateMmsBodyContent()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * TemplateMmsBodyContent::with(template: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new TemplateMmsBodyContent)->withTemplate(...)
-     * ```
-     */
     public function __construct()
     {
         $this->initialize();
@@ -110,7 +108,7 @@ final class TemplateMmsBodyContent implements BaseModel
      * @param list<TemplateMediaItem|TemplateMediaItemShape>|null $media
      */
     public static function with(
-        string $template,
+        ?string $template = null,
         ?string $type = null,
         ?array $variables = null,
         ?array $media = null,
@@ -118,8 +116,7 @@ final class TemplateMmsBodyContent implements BaseModel
     ): self {
         $self = new self;
 
-        $self['template'] = $template;
-
+        null !== $template && $self['template'] = $template;
         null !== $type && $self['type'] = $type;
         null !== $variables && $self['variables'] = $variables;
         null !== $media && $self['media'] = $media;

@@ -20,7 +20,6 @@ use SentDm\Messages\MessageBody\FlowResponse;
  * four IMessageBodyStrategy implementations and MessageUtils.BuildSegmentBody — has to
  * carry every member, or that member is silently dropped on whichever path forgot it.
  *
- * @phpstan-import-type FlowResponseVariants from \SentDm\Messages\MessageBody\FlowResponse
  * @phpstan-import-type MessageButtonShape from \SentDm\Messages\MessageButton
  * @phpstan-import-type MessageMediaShape from \SentDm\Messages\MessageMedia
  * @phpstan-import-type FlowResponseShape from \SentDm\Messages\MessageBody\FlowResponse
@@ -31,7 +30,7 @@ use SentDm\Messages\MessageBody\FlowResponse;
  *   cardCount?: int|null,
  *   cardMedia?: list<MessageMedia|MessageMediaShape>|null,
  *   content?: string|null,
- *   flowResponse?: FlowResponseShape|null,
+ *   flowResponse?: null|FlowResponse|FlowResponseShape,
  *   footer?: string|null,
  *   header?: string|null,
  *   headerMedia?: null|MessageHeaderMedia|MessageHeaderMediaShape,
@@ -74,13 +73,11 @@ final class MessageBody implements BaseModel
     public ?string $content;
 
     /**
-     * WhatsApp only: what a contact submitted in a Flow, on the inbound message that carried it; null on every other
-     * message. Written once, when the inbound message is stored, so the outbound rebuilds never meet it.
-     *
-     * @var FlowResponseVariants|null $flowResponse
+     * The answers to a WhatsApp Flow, with the message the contact answered. The answers are kept as WhatsApp returned them,
+     * keyed by the Flow's own field names, which only the customer who built the Flow knows the meaning of.
      */
-    #[Optional(union: FlowResponse::class, nullable: true)]
-    public mixed $flowResponse;
+    #[Optional(nullable: true)]
+    public ?FlowResponse $flowResponse;
 
     #[Optional(nullable: true)]
     public ?string $footer;
@@ -126,7 +123,7 @@ final class MessageBody implements BaseModel
      *
      * @param list<MessageButton|MessageButtonShape>|null $buttons
      * @param list<MessageMedia|MessageMediaShape>|null $cardMedia
-     * @param FlowResponseShape|null $flowResponse
+     * @param FlowResponse|FlowResponseShape|null $flowResponse
      * @param MessageHeaderMedia|MessageHeaderMediaShape|null $headerMedia
      * @param list<MessageMedia|MessageMediaShape>|null $media
      */
@@ -135,7 +132,7 @@ final class MessageBody implements BaseModel
         ?int $cardCount = null,
         ?array $cardMedia = null,
         ?string $content = null,
-        mixed $flowResponse = null,
+        FlowResponse|array|null $flowResponse = null,
         ?string $footer = null,
         ?string $header = null,
         MessageHeaderMedia|array|null $headerMedia = null,
@@ -210,13 +207,14 @@ final class MessageBody implements BaseModel
     }
 
     /**
-     * WhatsApp only: what a contact submitted in a Flow, on the inbound message that carried it; null on every other
-     * message. Written once, when the inbound message is stored, so the outbound rebuilds never meet it.
+     * The answers to a WhatsApp Flow, with the message the contact answered. The answers are kept as WhatsApp returned them,
+     * keyed by the Flow's own field names, which only the customer who built the Flow knows the meaning of.
      *
-     * @param FlowResponseShape|null $flowResponse
+     * @param FlowResponse|FlowResponseShape|null $flowResponse
      */
-    public function withFlowResponse(mixed $flowResponse): self
-    {
+    public function withFlowResponse(
+        FlowResponse|array|null $flowResponse
+    ): self {
         $self = clone $this;
         $self['flowResponse'] = $flowResponse;
 

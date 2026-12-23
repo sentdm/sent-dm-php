@@ -13,7 +13,6 @@ use SentDm\Webhooks\InboundMessageEventPayload\FlowResponse;
 /**
  * Body of a message.received event. Delivered when a contact messages one of your numbers.
  *
- * @phpstan-import-type FlowResponseVariants from \SentDm\Webhooks\InboundMessageEventPayload\FlowResponse
  * @phpstan-import-type FlowResponseShape from \SentDm\Webhooks\InboundMessageEventPayload\FlowResponse
  * @phpstan-import-type InboundMediaShape from \SentDm\Webhooks\InboundMedia
  *
@@ -23,7 +22,7 @@ use SentDm\Webhooks\InboundMessageEventPayload\FlowResponse;
  *   accountID?: string|null,
  *   channel?: string|null,
  *   currency?: string|null,
- *   flowResponse?: FlowResponseShape|null,
+ *   flowResponse?: null|FlowResponse|FlowResponseShape,
  *   media?: list<InboundMedia|InboundMediaShape>|null,
  *   messageID?: string|null,
  *   outboundNumber?: string|null,
@@ -72,13 +71,10 @@ final class InboundMessageEventPayload implements BaseModel
     public ?string $currency;
 
     /**
-     * WhatsApp only: what the contact submitted in a Flow. Omitted on every other message, so their payloads keep the
-     * shape they have always had.
-     *
-     * @var FlowResponseVariants|null $flowResponse
+     * The answers to a WhatsApp Flow and the message whose Flow was submitted.
      */
-    #[Optional('flow_response', union: FlowResponse::class, nullable: true)]
-    public mixed $flowResponse;
+    #[Optional('flow_response', nullable: true)]
+    public ?FlowResponse $flowResponse;
 
     /**
      * Attachments the contact sent, present only on channels that carry them (mms today) and
@@ -188,7 +184,7 @@ final class InboundMessageEventPayload implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param FlowResponseShape|null $flowResponse
+     * @param FlowResponse|FlowResponseShape|null $flowResponse
      * @param list<InboundMedia|InboundMediaShape>|null $media
      */
     public static function with(
@@ -197,7 +193,7 @@ final class InboundMessageEventPayload implements BaseModel
         ?string $accountID = null,
         ?string $channel = null,
         ?string $currency = null,
-        mixed $flowResponse = null,
+        FlowResponse|array|null $flowResponse = null,
         ?array $media = null,
         ?string $messageID = null,
         ?string $outboundNumber = null,
@@ -288,13 +284,13 @@ final class InboundMessageEventPayload implements BaseModel
     }
 
     /**
-     * WhatsApp only: what the contact submitted in a Flow. Omitted on every other message, so their payloads keep the
-     * shape they have always had.
+     * The answers to a WhatsApp Flow and the message whose Flow was submitted.
      *
-     * @param FlowResponseShape|null $flowResponse
+     * @param FlowResponse|FlowResponseShape|null $flowResponse
      */
-    public function withFlowResponse(mixed $flowResponse): self
-    {
+    public function withFlowResponse(
+        FlowResponse|array|null $flowResponse
+    ): self {
         $self = clone $this;
         $self['flowResponse'] = $flowResponse;
 

@@ -4,32 +4,94 @@ declare(strict_types=1);
 
 namespace SentDm\Templates\Template;
 
-use SentDm\Core\Concerns\SdkUnion;
-use SentDm\Core\Conversion\Contracts\Converter;
-use SentDm\Core\Conversion\Contracts\ConverterSource;
-use SentDm\Templates\Template\Pending\SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse;
+use SentDm\Core\Attributes\Optional;
+use SentDm\Core\Concerns\SdkModel;
+use SentDm\Core\Contracts\BaseModel;
 
 /**
- * List and detail reads can return a newer version awaiting review (PENDING) or rejected
- * (REJECTED). Null otherwise, including on creation and update.
+ * An edit of a template that is not what the template sends yet.
  *
- * @phpstan-import-type SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponseShape from \SentDm\Templates\Template\Pending\SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse
- *
- * @phpstan-type PendingVariants = mixed|null|SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse
- * @phpstan-type PendingShape = PendingVariants|SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponseShape
+ * @phpstan-type PendingShape = array{
+ *   reason?: string|null, status?: string|null, version?: int|null
+ * }
  */
-final class Pending implements ConverterSource
+final class Pending implements BaseModel
 {
-    use SdkUnion;
+    /** @use SdkModel<PendingShape> */
+    use SdkModel;
 
     /**
-     * @return list<string|Converter|ConverterSource>|array<string,string|Converter|ConverterSource>
+     * Why it was rejected.
      */
-    public static function variants(): array
+    #[Optional(nullable: true)]
+    public ?string $reason;
+
+    /**
+     * PENDING while it is in review, REJECTED once it was rejected.
+     */
+    #[Optional]
+    public ?string $status;
+
+    /**
+     * The edit's version number.
+     */
+    #[Optional]
+    public ?int $version;
+
+    public function __construct()
     {
-        return [
-            SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse::class,
-            'mixed',
-        ];
+        $this->initialize();
+    }
+
+    /**
+     * Construct an instance from the required parameters.
+     *
+     * You must use named parameters to construct any parameters with a default value.
+     */
+    public static function with(
+        ?string $reason = null,
+        ?string $status = null,
+        ?int $version = null
+    ): self {
+        $self = new self;
+
+        null !== $reason && $self['reason'] = $reason;
+        null !== $status && $self['status'] = $status;
+        null !== $version && $self['version'] = $version;
+
+        return $self;
+    }
+
+    /**
+     * Why it was rejected.
+     */
+    public function withReason(?string $reason): self
+    {
+        $self = clone $this;
+        $self['reason'] = $reason;
+
+        return $self;
+    }
+
+    /**
+     * PENDING while it is in review, REJECTED once it was rejected.
+     */
+    public function withStatus(string $status): self
+    {
+        $self = clone $this;
+        $self['status'] = $status;
+
+        return $self;
+    }
+
+    /**
+     * The edit's version number.
+     */
+    public function withVersion(int $version): self
+    {
+        $self = clone $this;
+        $self['version'] = $version;
+
+        return $self;
     }
 }

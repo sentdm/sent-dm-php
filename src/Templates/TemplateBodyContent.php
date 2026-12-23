@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace SentDm\Templates;
 
 use SentDm\Core\Attributes\Optional;
-use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
@@ -13,7 +12,7 @@ use SentDm\Core\Contracts\BaseModel;
  * @phpstan-import-type TemplateVariableShape from \SentDm\Templates\TemplateVariable
  *
  * @phpstan-type TemplateBodyContentShape = array{
- *   template: string,
+ *   template?: string|null,
  *   type?: string|null,
  *   variables?: list<TemplateVariable|TemplateVariableShape>|null,
  * }
@@ -42,8 +41,8 @@ final class TemplateBodyContent implements BaseModel
      * board." — two variables, so at least five words are required, and the copy after the final
      * variable contains letters.
      */
-    #[Required]
-    public string $template;
+    #[Optional]
+    public ?string $template;
 
     /**
      * The type of body content. Defaults to "text" when omitted, which also fills it in when reading
@@ -60,20 +59,6 @@ final class TemplateBodyContent implements BaseModel
     #[Optional(list: TemplateVariable::class, nullable: true)]
     public ?array $variables;
 
-    /**
-     * `new TemplateBodyContent()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * TemplateBodyContent::with(template: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new TemplateBodyContent)->withTemplate(...)
-     * ```
-     */
     public function __construct()
     {
         $this->initialize();
@@ -87,14 +72,13 @@ final class TemplateBodyContent implements BaseModel
      * @param list<TemplateVariable|TemplateVariableShape>|null $variables
      */
     public static function with(
-        string $template,
+        ?string $template = null,
         ?string $type = null,
         ?array $variables = null
     ): self {
         $self = new self;
 
-        $self['template'] = $template;
-
+        null !== $template && $self['template'] = $template;
         null !== $type && $self['type'] = $type;
         null !== $variables && $self['variables'] = $variables;
 

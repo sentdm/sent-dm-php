@@ -11,14 +11,12 @@ use SentDm\Messages\MessageButton\Event;
 use SentDm\Messages\MessageButton\Location;
 
 /**
- * @phpstan-import-type EventVariants from \SentDm\Messages\MessageButton\Event
- * @phpstan-import-type LocationVariants from \SentDm\Messages\MessageButton\Location
  * @phpstan-import-type EventShape from \SentDm\Messages\MessageButton\Event
  * @phpstan-import-type LocationShape from \SentDm\Messages\MessageButton\Location
  *
  * @phpstan-type MessageButtonShape = array{
- *   event?: EventShape|null,
- *   location?: LocationShape|null,
+ *   event?: null|Event|EventShape,
+ *   location?: null|Location|LocationShape,
  *   postbackData?: string|null,
  *   text?: string|null,
  *   type?: string|null,
@@ -32,20 +30,16 @@ final class MessageButton implements BaseModel
     use SdkModel;
 
     /**
-     * A calendar button's event, which RCS adds to the phone's calendar; null on every other button.
-     *
-     * @var EventVariants|null $event
+     * The event a calendar button adds: title, start and end as ISO 8601 date-times, and a description.
      */
-    #[Optional(union: Event::class, nullable: true)]
-    public mixed $event;
+    #[Optional(nullable: true)]
+    public ?Event $event;
 
     /**
-     * A view_location button's place, which RCS opens in the phone's maps app; null on every other button.
-     *
-     * @var LocationVariants|null $location
+     * The place a view_location button shows: its coordinates, and the label on the pin.
      */
-    #[Optional(union: Location::class, nullable: true)]
-    public mixed $location;
+    #[Optional(nullable: true)]
+    public ?Location $location;
 
     #[Optional(nullable: true)]
     public ?string $postbackData;
@@ -76,12 +70,12 @@ final class MessageButton implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param EventShape|null $event
-     * @param LocationShape|null $location
+     * @param Event|EventShape|null $event
+     * @param Location|LocationShape|null $location
      */
     public static function with(
-        mixed $event = null,
-        mixed $location = null,
+        Event|array|null $event = null,
+        Location|array|null $location = null,
         ?string $postbackData = null,
         ?string $text = null,
         ?string $type = null,
@@ -102,11 +96,11 @@ final class MessageButton implements BaseModel
     }
 
     /**
-     * A calendar button's event, which RCS adds to the phone's calendar; null on every other button.
+     * The event a calendar button adds: title, start and end as ISO 8601 date-times, and a description.
      *
-     * @param EventShape|null $event
+     * @param Event|EventShape|null $event
      */
-    public function withEvent(mixed $event): self
+    public function withEvent(Event|array|null $event): self
     {
         $self = clone $this;
         $self['event'] = $event;
@@ -115,11 +109,11 @@ final class MessageButton implements BaseModel
     }
 
     /**
-     * A view_location button's place, which RCS opens in the phone's maps app; null on every other button.
+     * The place a view_location button shows: its coordinates, and the label on the pin.
      *
-     * @param LocationShape|null $location
+     * @param Location|LocationShape|null $location
      */
-    public function withLocation(mixed $location): self
+    public function withLocation(Location|array|null $location): self
     {
         $self = clone $this;
         $self['location'] = $location;

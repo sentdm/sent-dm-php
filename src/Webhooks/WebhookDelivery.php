@@ -70,7 +70,7 @@ final class WebhookDelivery implements BaseModel
      *
      * @var EventDataVariants|null $eventData
      */
-    #[Optional('event_data')]
+    #[Optional('event_data', nullable: true)]
     public MessageEvent|InboundMessageEvent|TemplateEvent|ChannelEvent|ContactEvent|LinkEvent|CallEvent|AgentEvent|null $eventData;
 
     #[Optional('event_type')]
@@ -192,10 +192,10 @@ final class WebhookDelivery implements BaseModel
      * Treat the list as open. New families are added over time, and a handler that rejects an
      * envelope it does not recognise will break on the next addition rather than ignore it.
      *
-     * @param EventDataShape $eventData
+     * @param EventDataShape|null $eventData
      */
     public function withEventData(
-        MessageEvent|array|InboundMessageEvent|TemplateEvent|ChannelEvent|ContactEvent|LinkEvent|CallEvent|AgentEvent $eventData,
+        MessageEvent|array|InboundMessageEvent|TemplateEvent|ChannelEvent|ContactEvent|LinkEvent|CallEvent|AgentEvent|null $eventData,
     ): self {
         $self = clone $this;
         $self['eventData'] = $eventData;

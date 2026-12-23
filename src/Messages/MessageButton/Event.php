@@ -4,28 +4,92 @@ declare(strict_types=1);
 
 namespace SentDm\Messages\MessageButton;
 
-use SentDm\Core\Concerns\SdkUnion;
-use SentDm\Core\Conversion\Contracts\Converter;
-use SentDm\Core\Conversion\Contracts\ConverterSource;
-use SentDm\Messages\MessageButton\Event\SentDmServicesCommonEntitiesMessageButtonEvent;
+use SentDm\Core\Attributes\Optional;
+use SentDm\Core\Concerns\SdkModel;
+use SentDm\Core\Contracts\BaseModel;
 
 /**
- * A calendar button's event, which RCS adds to the phone's calendar; null on every other button.
+ * The event a calendar button adds: title, start and end as ISO 8601 date-times, and a description.
  *
- * @phpstan-import-type SentDmServicesCommonEntitiesMessageButtonEventShape from \SentDm\Messages\MessageButton\Event\SentDmServicesCommonEntitiesMessageButtonEvent
- *
- * @phpstan-type EventVariants = mixed|null|SentDmServicesCommonEntitiesMessageButtonEvent
- * @phpstan-type EventShape = EventVariants|SentDmServicesCommonEntitiesMessageButtonEventShape
+ * @phpstan-type EventShape = array{
+ *   description?: string|null,
+ *   end?: string|null,
+ *   start?: string|null,
+ *   title?: string|null,
+ * }
  */
-final class Event implements ConverterSource
+final class Event implements BaseModel
 {
-    use SdkUnion;
+    /** @use SdkModel<EventShape> */
+    use SdkModel;
+
+    #[Optional(nullable: true)]
+    public ?string $description;
+
+    #[Optional]
+    public ?string $end;
+
+    #[Optional]
+    public ?string $start;
+
+    #[Optional]
+    public ?string $title;
+
+    public function __construct()
+    {
+        $this->initialize();
+    }
 
     /**
-     * @return list<string|Converter|ConverterSource>|array<string,string|Converter|ConverterSource>
+     * Construct an instance from the required parameters.
+     *
+     * You must use named parameters to construct any parameters with a default value.
      */
-    public static function variants(): array
+    public static function with(
+        ?string $description = null,
+        ?string $end = null,
+        ?string $start = null,
+        ?string $title = null,
+    ): self {
+        $self = new self;
+
+        null !== $description && $self['description'] = $description;
+        null !== $end && $self['end'] = $end;
+        null !== $start && $self['start'] = $start;
+        null !== $title && $self['title'] = $title;
+
+        return $self;
+    }
+
+    public function withDescription(?string $description): self
     {
-        return [SentDmServicesCommonEntitiesMessageButtonEvent::class, 'mixed'];
+        $self = clone $this;
+        $self['description'] = $description;
+
+        return $self;
+    }
+
+    public function withEnd(string $end): self
+    {
+        $self = clone $this;
+        $self['end'] = $end;
+
+        return $self;
+    }
+
+    public function withStart(string $start): self
+    {
+        $self = clone $this;
+        $self['start'] = $start;
+
+        return $self;
+    }
+
+    public function withTitle(string $title): self
+    {
+        $self = clone $this;
+        $self['title'] = $title;
+
+        return $self;
     }
 }
