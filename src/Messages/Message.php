@@ -36,6 +36,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   reason?: string|null,
  *   reasonCode?: string|null,
  *   regionCode?: string|null,
+ *   scheduledAt?: \DateTimeInterface|null,
  *   status?: string|null,
  *   templateCategory?: string|null,
  *   templateID?: string|null,
@@ -123,6 +124,12 @@ final class Message implements BaseModel
     #[Optional('region_code')]
     public ?string $regionCode;
 
+    /**
+     * UTC release time when the message was scheduled. Omitted for immediate sends.
+     */
+    #[Optional('scheduled_at')]
+    public ?\DateTimeInterface $scheduledAt;
+
     #[Optional]
     public ?string $status;
 
@@ -165,6 +172,7 @@ final class Message implements BaseModel
         ?string $reason = null,
         ?string $reasonCode = null,
         ?string $regionCode = null,
+        ?\DateTimeInterface $scheduledAt = null,
         ?string $status = null,
         ?string $templateCategory = null,
         ?string $templateID = null,
@@ -188,6 +196,7 @@ final class Message implements BaseModel
         null !== $reason && $self['reason'] = $reason;
         null !== $reasonCode && $self['reasonCode'] = $reasonCode;
         null !== $regionCode && $self['regionCode'] = $regionCode;
+        null !== $scheduledAt && $self['scheduledAt'] = $scheduledAt;
         null !== $status && $self['status'] = $status;
         null !== $templateCategory && $self['templateCategory'] = $templateCategory;
         null !== $templateID && $self['templateID'] = $templateID;
@@ -352,6 +361,17 @@ final class Message implements BaseModel
     {
         $self = clone $this;
         $self['regionCode'] = $regionCode;
+
+        return $self;
+    }
+
+    /**
+     * UTC release time when the message was scheduled. Omitted for immediate sends.
+     */
+    public function withScheduledAt(\DateTimeInterface $scheduledAt): self
+    {
+        $self = clone $this;
+        $self['scheduledAt'] = $scheduledAt;
 
         return $self;
     }

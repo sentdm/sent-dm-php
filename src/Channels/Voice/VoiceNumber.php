@@ -18,6 +18,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   defaultForAppCalls?: bool|null,
  *   number?: string|null,
  *   routesTo?: string|null,
+ *   senderID?: string|null,
  *   status?: string|null,
  *   updatedAt?: \DateTimeInterface|null,
  * }
@@ -60,13 +61,20 @@ final class VoiceNumber implements BaseModel
     public ?string $number;
 
     /**
-     * Who answers calls to this number: agent, the voice agent in agent_id;
+     * Configured destination, retained even while inactive. Check status first: only ACTIVE numbers
+     * route calls. agent routes to the voice agent in agent_id;
      * agent_pending, that agent once the number has finished moving to it, with calls possibly
      * unanswered until then; callback, your callback_url; or none, in which case calls
      * to it are declined.
      */
     #[Optional('routes_to')]
     public ?string $routesTo;
+
+    /**
+     * The voice sender's UUID, usable in agent channels.sender_ids.
+     */
+    #[Optional('sender_id')]
+    public ?string $senderID;
 
     /**
      * ACTIVE while the number carries calls, INACTIVE once it was turned off. Nothing
@@ -95,6 +103,7 @@ final class VoiceNumber implements BaseModel
         ?bool $defaultForAppCalls = null,
         ?string $number = null,
         ?string $routesTo = null,
+        ?string $senderID = null,
         ?string $status = null,
         ?\DateTimeInterface $updatedAt = null,
     ): self {
@@ -106,6 +115,7 @@ final class VoiceNumber implements BaseModel
         null !== $defaultForAppCalls && $self['defaultForAppCalls'] = $defaultForAppCalls;
         null !== $number && $self['number'] = $number;
         null !== $routesTo && $self['routesTo'] = $routesTo;
+        null !== $senderID && $self['senderID'] = $senderID;
         null !== $status && $self['status'] = $status;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
 
@@ -170,7 +180,8 @@ final class VoiceNumber implements BaseModel
     }
 
     /**
-     * Who answers calls to this number: agent, the voice agent in agent_id;
+     * Configured destination, retained even while inactive. Check status first: only ACTIVE numbers
+     * route calls. agent routes to the voice agent in agent_id;
      * agent_pending, that agent once the number has finished moving to it, with calls possibly
      * unanswered until then; callback, your callback_url; or none, in which case calls
      * to it are declined.
@@ -179,6 +190,17 @@ final class VoiceNumber implements BaseModel
     {
         $self = clone $this;
         $self['routesTo'] = $routesTo;
+
+        return $self;
+    }
+
+    /**
+     * The voice sender's UUID, usable in agent channels.sender_ids.
+     */
+    public function withSenderID(string $senderID): self
+    {
+        $self = clone $this;
+        $self['senderID'] = $senderID;
 
         return $self;
     }

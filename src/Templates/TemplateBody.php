@@ -7,6 +7,10 @@ namespace SentDm\Templates;
 use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
+use SentDm\Templates\TemplateBody\MultiChannel;
+use SentDm\Templates\TemplateBody\Rcs;
+use SentDm\Templates\TemplateBody\SMS;
+use SentDm\Templates\TemplateBody\Whatsapp;
 
 /**
  * Body section of a message template.
@@ -22,14 +26,17 @@ use SentDm\Core\Contracts\BaseModel;
  * but cannot stand alone.
  *
  * @phpstan-import-type TemplateMmsBodyContentShape from \SentDm\Templates\TemplateMmsBodyContent
- * @phpstan-import-type TemplateBodyContentShape from \SentDm\Templates\TemplateBodyContent
+ * @phpstan-import-type MultiChannelShape from \SentDm\Templates\TemplateBody\MultiChannel
+ * @phpstan-import-type RcsShape from \SentDm\Templates\TemplateBody\Rcs
+ * @phpstan-import-type SMSShape from \SentDm\Templates\TemplateBody\SMS
+ * @phpstan-import-type WhatsappShape from \SentDm\Templates\TemplateBody\Whatsapp
  *
  * @phpstan-type TemplateBodyShape = array{
  *   mms?: null|TemplateMmsBodyContent|TemplateMmsBodyContentShape,
- *   multiChannel?: null|TemplateBodyContent|TemplateBodyContentShape,
- *   rcs?: null|TemplateBodyContent|TemplateBodyContentShape,
- *   sms?: null|TemplateBodyContent|TemplateBodyContentShape,
- *   whatsapp?: null|TemplateBodyContent|TemplateBodyContentShape,
+ *   multiChannel?: null|MultiChannel|MultiChannelShape,
+ *   rcs?: null|Rcs|RcsShape,
+ *   sms?: null|SMS|SMSShape,
+ *   whatsapp?: null|Whatsapp|WhatsappShape,
  * }
  */
 final class TemplateBody implements BaseModel
@@ -53,7 +60,7 @@ final class TemplateBody implements BaseModel
      * The shared body, used for every channel. One half of the choice described above.
      */
     #[Optional(nullable: true)]
-    public ?TemplateBodyContent $multiChannel;
+    public ?MultiChannel $multiChannel;
 
     /**
      * RCS-specific copy that overrides the chosen strategy for RCS only. The one true override:
@@ -61,19 +68,19 @@ final class TemplateBody implements BaseModel
      * the higher one described on Template.
      */
     #[Optional(nullable: true)]
-    public ?TemplateBodyContent $rcs;
+    public ?Rcs $rcs;
 
     /**
      * The SMS body. It does not override multiChannel, it replaces it.
      */
     #[Optional(nullable: true)]
-    public ?TemplateBodyContent $sms;
+    public ?SMS $sms;
 
     /**
      * The WhatsApp body. It does not override multiChannel, it replaces it.
      */
     #[Optional(nullable: true)]
-    public ?TemplateBodyContent $whatsapp;
+    public ?Whatsapp $whatsapp;
 
     public function __construct()
     {
@@ -86,17 +93,17 @@ final class TemplateBody implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param TemplateMmsBodyContent|TemplateMmsBodyContentShape|null $mms
-     * @param TemplateBodyContent|TemplateBodyContentShape|null $multiChannel
-     * @param TemplateBodyContent|TemplateBodyContentShape|null $rcs
-     * @param TemplateBodyContent|TemplateBodyContentShape|null $sms
-     * @param TemplateBodyContent|TemplateBodyContentShape|null $whatsapp
+     * @param MultiChannel|MultiChannelShape|null $multiChannel
+     * @param Rcs|RcsShape|null $rcs
+     * @param SMS|SMSShape|null $sms
+     * @param Whatsapp|WhatsappShape|null $whatsapp
      */
     public static function with(
         TemplateMmsBodyContent|array|null $mms = null,
-        TemplateBodyContent|array|null $multiChannel = null,
-        TemplateBodyContent|array|null $rcs = null,
-        TemplateBodyContent|array|null $sms = null,
-        TemplateBodyContent|array|null $whatsapp = null,
+        MultiChannel|array|null $multiChannel = null,
+        Rcs|array|null $rcs = null,
+        SMS|array|null $sms = null,
+        Whatsapp|array|null $whatsapp = null,
     ): self {
         $self = new self;
 
@@ -131,10 +138,10 @@ final class TemplateBody implements BaseModel
     /**
      * The shared body, used for every channel. One half of the choice described above.
      *
-     * @param TemplateBodyContent|TemplateBodyContentShape|null $multiChannel
+     * @param MultiChannel|MultiChannelShape|null $multiChannel
      */
     public function withMultiChannel(
-        TemplateBodyContent|array|null $multiChannel
+        MultiChannel|array|null $multiChannel
     ): self {
         $self = clone $this;
         $self['multiChannel'] = $multiChannel;
@@ -147,9 +154,9 @@ final class TemplateBody implements BaseModel
      * optional on top of either strategy, but it cannot be the only body present. Its length cap is
      * the higher one described on Template.
      *
-     * @param TemplateBodyContent|TemplateBodyContentShape|null $rcs
+     * @param Rcs|RcsShape|null $rcs
      */
-    public function withRcs(TemplateBodyContent|array|null $rcs): self
+    public function withRcs(Rcs|array|null $rcs): self
     {
         $self = clone $this;
         $self['rcs'] = $rcs;
@@ -160,9 +167,9 @@ final class TemplateBody implements BaseModel
     /**
      * The SMS body. It does not override multiChannel, it replaces it.
      *
-     * @param TemplateBodyContent|TemplateBodyContentShape|null $sms
+     * @param SMS|SMSShape|null $sms
      */
-    public function withSMS(TemplateBodyContent|array|null $sms): self
+    public function withSMS(SMS|array|null $sms): self
     {
         $self = clone $this;
         $self['sms'] = $sms;
@@ -173,9 +180,9 @@ final class TemplateBody implements BaseModel
     /**
      * The WhatsApp body. It does not override multiChannel, it replaces it.
      *
-     * @param TemplateBodyContent|TemplateBodyContentShape|null $whatsapp
+     * @param Whatsapp|WhatsappShape|null $whatsapp
      */
-    public function withWhatsapp(TemplateBodyContent|array|null $whatsapp): self
+    public function withWhatsapp(Whatsapp|array|null $whatsapp): self
     {
         $self = clone $this;
         $self['whatsapp'] = $whatsapp;

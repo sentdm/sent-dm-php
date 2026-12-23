@@ -42,7 +42,7 @@ final class BrandContact implements BaseModel
     public ?string $name;
 
     /**
-     * Contact phone number in E.164 format.
+     * Contact phone as submitted. No specific format is enforced.
      */
     #[Optional(nullable: true)]
     public ?string $phone;
@@ -123,7 +123,7 @@ final class BrandContact implements BaseModel
     }
 
     /**
-     * Contact phone number in E.164 format.
+     * Contact phone as submitted. No specific format is enforced.
      */
     public function withPhone(?string $phone): self
     {
