@@ -30,7 +30,8 @@ final class APIResponseOfWhatsappChannel implements BaseModel
     use SdkModel;
 
     /**
-     * The profile's WhatsApp account. Its status is Meta's verification state.
+     * Local WhatsApp status. An active row is ACTIVE. Otherwise, a missing account or
+     *             phone number ID means ACTION_NEEDED, and having both means PROVISIONING.
      */
     #[Optional(nullable: true)]
     public ?WhatsappChannel $data;
@@ -84,7 +85,8 @@ final class APIResponseOfWhatsappChannel implements BaseModel
     }
 
     /**
-     * The profile's WhatsApp account. Its status is Meta's verification state.
+     * Local WhatsApp status. An active row is ACTIVE. Otherwise, a missing account or
+     *             phone number ID means ACTION_NEEDED, and having both means PROVISIONING.
      *
      * @param WhatsappChannel|WhatsappChannelShape|null $data
      */

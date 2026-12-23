@@ -38,7 +38,7 @@ final class MarketsTest extends TestCase
         }
 
         $result = $this->client->channels->markets->retrieve(
-            'ten_dlc',
+            'TEN_DLC',
             channel: 'sms',
             country: 'US'
         );
@@ -55,7 +55,7 @@ final class MarketsTest extends TestCase
         }
 
         $result = $this->client->channels->markets->retrieve(
-            'ten_dlc',
+            'TEN_DLC',
             channel: 'sms',
             country: 'US',
             xProfileID: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
@@ -73,7 +73,7 @@ final class MarketsTest extends TestCase
         }
 
         $result = $this->client->channels->markets->update(
-            'ten_dlc',
+            'TEN_DLC',
             channel: 'sms',
             country: 'US'
         );
@@ -90,7 +90,7 @@ final class MarketsTest extends TestCase
         }
 
         $result = $this->client->channels->markets->update(
-            'ten_dlc',
+            'TEN_DLC',
             channel: 'sms',
             country: 'US',
             compliance: [
