@@ -48,7 +48,8 @@ interface SMSContract
      * the codes recorded on it, so it is filled when stock appears rather than filled now from somewhere else.
      * Many countries outside North America require address or business documents before a local number can
      * be bought, which can delay or prevent the fill.
-     * @param MarketCompliance|MarketComplianceShape $compliance Body param: The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+     * @param MarketCompliance|MarketComplianceShape $compliance Body param: The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
+     * @param string $country Body param: ISO 3166-1 alpha-2 country the sender operates in. Required on `POST /v3/channels/sms`. On `POST /v3/channels/{channel}/{country}/{type}` the market is the path, and the path's country is used over this one.
      * @param list<SMSNumberRequest|SMSNumberRequestShape>|null $numbers Body param: The numbers to assign, one entry per area code, e.g.
      * [{"area_code": "212", "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212,
      * one in 415 and one in any area code. quantity defaults to 1, and an entry without
@@ -56,15 +57,14 @@ interface SMSContract
      *
      * Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is
      * validated against country the same way area_codes is and may appear once, and at most one
-     * entry may leave area_code out. On a LOCAL market you already hold, this adds the numbers to
-     * it. US TEN_DLC numbers are assigned when the campaign is approved, not at request time. Not
-     * available when the profile inherits the organization's campaign.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
+     * entry may leave area_code out. For an existing LOCAL market this call returns 409; add numbers
+     * at the market's /numbers route. US TEN_DLC numbers are assigned when the campaign is approved. Not
+     * available when the profile inherits the organization's campaign. The sum of all quantities must not exceed 49.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param string|null $senderValue Body param: The sender's identity where the caller chooses it. Required when number_type is
      * ALPHANUMERIC; optional for carrier-assigned types, which are procured afterwards.
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -73,6 +73,7 @@ interface SMSContract
         NumberType|string $numberType,
         ?array $areaCodes = null,
         MarketCompliance|array|null $compliance = null,
+        ?string $country = null,
         ?array $numbers = null,
         ?bool $sandbox = null,
         ?string $senderValue = null,

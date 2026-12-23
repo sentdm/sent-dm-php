@@ -44,13 +44,13 @@ final class TemplateCreateParams implements BaseModel
     public ?bool $autoCreateForSp;
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided).
+     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     #[Optional(nullable: true)]
     public ?string $category;
 
     /**
-     * Source of template creation (default: from-api).
+     * Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp.
      */
     #[Optional('creation_source', nullable: true)]
     public ?string $creationSource;
@@ -69,14 +69,13 @@ final class TemplateCreateParams implements BaseModel
 
     /**
      * Template display name (optional). When omitted or blank, a name is generated from the template's
-     * content. It can be changed afterwards with PUT /v3/templates/{id}.
+     * content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after trimming.
      */
     #[Optional(nullable: true)]
     public ?string $name;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -147,7 +146,7 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided).
+     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     public function withCategory(?string $category): self
     {
@@ -158,7 +157,7 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Source of template creation (default: from-api).
+     * Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp.
      */
     public function withCreationSource(?string $creationSource): self
     {
@@ -194,7 +193,7 @@ final class TemplateCreateParams implements BaseModel
 
     /**
      * Template display name (optional). When omitted or blank, a name is generated from the template's
-     * content. It can be changed afterwards with PUT /v3/templates/{id}.
+     * content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after trimming.
      */
     public function withName(?string $name): self
     {
@@ -205,8 +204,7 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

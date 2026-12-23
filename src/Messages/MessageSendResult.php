@@ -25,6 +25,7 @@ use SentDm\Core\Contracts\BaseModel;
  *
  * @phpstan-type MessageSendResultShape = array{
  *   recipients?: list<MessageRecipient|MessageRecipientShape>|null,
+ *   scheduledAt?: \DateTimeInterface|null,
  *   status?: string|null,
  *   templateID?: string|null,
  *   templateName?: string|null,
@@ -38,6 +39,12 @@ final class MessageSendResult implements BaseModel
     /** @var list<MessageRecipient>|null $recipients */
     #[Optional(list: MessageRecipient::class)]
     public ?array $recipients;
+
+    /**
+     * UTC release time when the message was scheduled. Omitted for immediate sends.
+     */
+    #[Optional('scheduled_at')]
+    public ?\DateTimeInterface $scheduledAt;
 
     /**
      * QUEUED: the batch is accepted. A request that carried scheduled_at is QUEUED
@@ -67,6 +74,7 @@ final class MessageSendResult implements BaseModel
      */
     public static function with(
         ?array $recipients = null,
+        ?\DateTimeInterface $scheduledAt = null,
         ?string $status = null,
         ?string $templateID = null,
         ?string $templateName = null,
@@ -74,6 +82,7 @@ final class MessageSendResult implements BaseModel
         $self = new self;
 
         null !== $recipients && $self['recipients'] = $recipients;
+        null !== $scheduledAt && $self['scheduledAt'] = $scheduledAt;
         null !== $status && $self['status'] = $status;
         null !== $templateID && $self['templateID'] = $templateID;
         null !== $templateName && $self['templateName'] = $templateName;
@@ -88,6 +97,17 @@ final class MessageSendResult implements BaseModel
     {
         $self = clone $this;
         $self['recipients'] = $recipients;
+
+        return $self;
+    }
+
+    /**
+     * UTC release time when the message was scheduled. Omitted for immediate sends.
+     */
+    public function withScheduledAt(\DateTimeInterface $scheduledAt): self
+    {
+        $self = clone $this;
+        $self['scheduledAt'] = $scheduledAt;
 
         return $self;
     }

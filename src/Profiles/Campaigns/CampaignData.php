@@ -68,62 +68,61 @@ final class CampaignData implements BaseModel
     public array $useCases;
 
     /**
-     * Comma-separated keywords that trigger help message (e.g., "HELP, INFO, SUPPORT").
+     * Required and nonblank for TCR applications. Comma-separated keywords that trigger help message (e.g., "HELP, INFO, SUPPORT").
      */
     #[Optional(nullable: true)]
     public ?string $helpKeywords;
 
     /**
-     * Message sent when user requests help.
+     * Required and nonblank for TCR applications. Message sent when user requests help.
      */
     #[Optional(nullable: true)]
     public ?string $helpMessage;
 
     /**
-     * Description of how messages flow in the campaign.
+     * Required and nonblank for TCR applications. Description of how messages flow in the campaign.
      */
     #[Optional(nullable: true)]
     public ?string $messageFlow;
 
     /**
-     * Comma-separated keywords that trigger opt-in (e.g., "YES, START, SUBSCRIBE").
+     * Required and nonblank for TCR applications. Comma-separated keywords that trigger opt-in (e.g., "YES, START, SUBSCRIBE").
      */
     #[Optional(nullable: true)]
     public ?string $optinKeywords;
 
     /**
-     * Message sent when user opts in.
+     * Required and nonblank for TCR applications. Message sent when user opts in.
      */
     #[Optional(nullable: true)]
     public ?string $optinMessage;
 
     /**
-     * Comma-separated keywords that trigger opt-out (e.g., "STOP, UNSUBSCRIBE, END").
+     * Required and nonblank for TCR applications. Comma-separated keywords that trigger opt-out (e.g., "STOP, UNSUBSCRIBE, END").
      */
     #[Optional(nullable: true)]
     public ?string $optoutKeywords;
 
     /**
-     * Message sent when user opts out.
+     * Required and nonblank for TCR applications. Message sent when user opts out.
      */
     #[Optional(nullable: true)]
     public ?string $optoutMessage;
 
     /**
-     * URL to privacy policy.
+     * Required and nonblank for TCR applications. URL to privacy policy.
      */
     #[Optional(nullable: true)]
     public ?string $privacyPolicyLink;
 
     /**
-     * URL to terms and conditions.
+     * Required and nonblank for TCR applications. URL to terms and conditions.
      */
     #[Optional(nullable: true)]
     public ?string $termsAndConditionsLink;
 
     /**
-     * Expected messaging volume for this campaign. Numeric string (e.g. "1999", "5000").
-     * Values below 2000 bill at the low-volume tier.
+     * Optional. If nonblank, supply a whole number from 1 through 2,147,483,647.
      */
     #[Optional(nullable: true)]
     public ?string $volume;
@@ -247,7 +246,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * Comma-separated keywords that trigger help message (e.g., "HELP, INFO, SUPPORT").
+     * Required and nonblank for TCR applications. Comma-separated keywords that trigger help message (e.g., "HELP, INFO, SUPPORT").
      */
     public function withHelpKeywords(?string $helpKeywords): self
     {
@@ -258,7 +257,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * Message sent when user requests help.
+     * Required and nonblank for TCR applications. Message sent when user requests help.
      */
     public function withHelpMessage(?string $helpMessage): self
     {
@@ -269,7 +268,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * Description of how messages flow in the campaign.
+     * Required and nonblank for TCR applications. Description of how messages flow in the campaign.
      */
     public function withMessageFlow(?string $messageFlow): self
     {
@@ -280,7 +279,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * Comma-separated keywords that trigger opt-in (e.g., "YES, START, SUBSCRIBE").
+     * Required and nonblank for TCR applications. Comma-separated keywords that trigger opt-in (e.g., "YES, START, SUBSCRIBE").
      */
     public function withOptinKeywords(?string $optinKeywords): self
     {
@@ -291,7 +290,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * Message sent when user opts in.
+     * Required and nonblank for TCR applications. Message sent when user opts in.
      */
     public function withOptinMessage(?string $optinMessage): self
     {
@@ -302,7 +301,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * Comma-separated keywords that trigger opt-out (e.g., "STOP, UNSUBSCRIBE, END").
+     * Required and nonblank for TCR applications. Comma-separated keywords that trigger opt-out (e.g., "STOP, UNSUBSCRIBE, END").
      */
     public function withOptoutKeywords(?string $optoutKeywords): self
     {
@@ -313,7 +312,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * Message sent when user opts out.
+     * Required and nonblank for TCR applications. Message sent when user opts out.
      */
     public function withOptoutMessage(?string $optoutMessage): self
     {
@@ -324,7 +323,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * URL to privacy policy.
+     * Required and nonblank for TCR applications. URL to privacy policy.
      */
     public function withPrivacyPolicyLink(?string $privacyPolicyLink): self
     {
@@ -335,7 +334,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * URL to terms and conditions.
+     * Required and nonblank for TCR applications. URL to terms and conditions.
      */
     public function withTermsAndConditionsLink(
         ?string $termsAndConditionsLink
@@ -347,8 +346,7 @@ final class CampaignData implements BaseModel
     }
 
     /**
-     * Expected messaging volume for this campaign. Numeric string (e.g. "1999", "5000").
-     * Values below 2000 bill at the low-volume tier.
+     * Optional. If nonblank, supply a whole number from 1 through 2,147,483,647.
      */
     public function withVolume(?string $volume): self
     {

@@ -62,7 +62,7 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * Text sessions only: what the caller hears as soon as the call is answered, before the agent's first
-     * turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+     * turn. 1 to 4,096 characters. Omit it and the agent speaks first. Up to 4096 characters after trimming.
      */
     #[Optional(nullable: true)]
     public ?string $greeting;
@@ -71,21 +71,20 @@ final class AgentCreateParams implements BaseModel
     public ?VoiceAgentLimitsSpec $limits;
 
     /**
-     * A name for your own reference, 1 to 100 characters.
+     * A name for your own reference, 1 to 100 characters. Up to 100 characters after trimming.
      */
     #[Optional(nullable: true)]
     public ?string $name;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
 
     /**
      * text: Sent turns the caller's speech into text and the agent's text into speech, so the agent
-     * exchanges text frames. audio: the agent receives and sends the sound itself.
+     * exchanges text frames. audio: the agent receives and sends the sound itself. Use text or audio. Trimmed and matched ignoring case.
      */
     #[Optional('session_type', nullable: true)]
     public ?string $sessionType;
@@ -98,7 +97,7 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * What the agent may do to the call: any of transfer, hangup, send_dtmf and
-     * hold. Default ["hangup"]. transfer needs at least one transfer_targets entry.
+     * hold. Defaults to hangup and send_dtmf, plus transfer when transfer_targets has entries.
      *
      * @var list<string>|null $tools
      */
@@ -124,8 +123,9 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public host,
-     * at most 2,048 characters. The handshake is signed with the agent's signing_secret. Leave it out
-     * and the agent dials in instead, connecting to the gateway with your API key.
+     * at most 2,048 characters. The host is looked up when the agent is saved and must resolve to a public
+     * address. The handshake is signed with the agent's signing_secret. Leave it out and the agent
+     * dials in instead, connecting to the gateway with your API key. Up to 2048 characters after trimming.
      */
     #[Optional('websocket_url', nullable: true)]
     public ?string $websocketURL;
@@ -219,7 +219,7 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * Text sessions only: what the caller hears as soon as the call is answered, before the agent's first
-     * turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+     * turn. 1 to 4,096 characters. Omit it and the agent speaks first. Up to 4096 characters after trimming.
      */
     public function withGreeting(?string $greeting): self
     {
@@ -241,7 +241,7 @@ final class AgentCreateParams implements BaseModel
     }
 
     /**
-     * A name for your own reference, 1 to 100 characters.
+     * A name for your own reference, 1 to 100 characters. Up to 100 characters after trimming.
      */
     public function withName(?string $name): self
     {
@@ -252,8 +252,7 @@ final class AgentCreateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {
@@ -265,7 +264,7 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * text: Sent turns the caller's speech into text and the agent's text into speech, so the agent
-     * exchanges text frames. audio: the agent receives and sends the sound itself.
+     * exchanges text frames. audio: the agent receives and sends the sound itself. Use text or audio. Trimmed and matched ignoring case.
      */
     public function withSessionType(?string $sessionType): self
     {
@@ -290,7 +289,7 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * What the agent may do to the call: any of transfer, hangup, send_dtmf and
-     * hold. Default ["hangup"]. transfer needs at least one transfer_targets entry.
+     * hold. Defaults to hangup and send_dtmf, plus transfer when transfer_targets has entries.
      *
      * @param list<string>|null $tools
      */
@@ -331,8 +330,9 @@ final class AgentCreateParams implements BaseModel
 
     /**
      * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public host,
-     * at most 2,048 characters. The handshake is signed with the agent's signing_secret. Leave it out
-     * and the agent dials in instead, connecting to the gateway with your API key.
+     * at most 2,048 characters. The host is looked up when the agent is saved and must resolve to a public
+     * address. The handshake is signed with the agent's signing_secret. Leave it out and the agent
+     * dials in instead, connecting to the gateway with your API key. Up to 2048 characters after trimming.
      */
     public function withWebsocketURL(?string $websocketURL): self
     {

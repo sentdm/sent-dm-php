@@ -14,6 +14,7 @@ use SentDm\Core\Contracts\BaseModel;
  * @phpstan-type SMSNumberShape = array{
  *   areaCode?: string|null,
  *   campaignID?: string|null,
+ *   senderID?: string|null,
  *   senderValue?: string|null,
  *   status?: string|null,
  * }
@@ -37,6 +38,12 @@ final class SMSNumber implements BaseModel
      */
     #[Optional('campaign_id', nullable: true)]
     public ?string $campaignID;
+
+    /**
+     * The sender row's UUID, usable in channels.sender_ids; null while the number is still owed.
+     */
+    #[Optional('sender_id', nullable: true)]
+    public ?string $senderID;
 
     /**
      * The number, or null while it is still to be assigned.
@@ -64,6 +71,7 @@ final class SMSNumber implements BaseModel
     public static function with(
         ?string $areaCode = null,
         ?string $campaignID = null,
+        ?string $senderID = null,
         ?string $senderValue = null,
         ?string $status = null,
     ): self {
@@ -71,6 +79,7 @@ final class SMSNumber implements BaseModel
 
         null !== $areaCode && $self['areaCode'] = $areaCode;
         null !== $campaignID && $self['campaignID'] = $campaignID;
+        null !== $senderID && $self['senderID'] = $senderID;
         null !== $senderValue && $self['senderValue'] = $senderValue;
         null !== $status && $self['status'] = $status;
 
@@ -98,6 +107,17 @@ final class SMSNumber implements BaseModel
     {
         $self = clone $this;
         $self['campaignID'] = $campaignID;
+
+        return $self;
+    }
+
+    /**
+     * The sender row's UUID, usable in channels.sender_ids; null while the number is still owed.
+     */
+    public function withSenderID(?string $senderID): self
+    {
+        $self = clone $this;
+        $self['senderID'] = $senderID;
 
         return $self;
     }

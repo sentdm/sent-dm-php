@@ -21,7 +21,7 @@ final class MessageHeaderMedia implements BaseModel
     use SdkModel;
 
     /**
-     * "image", "video" or "document" — taken from the header's media variable.
+     * image, video, document, gif (legacy WhatsApp header) or animation (content template).
      */
     #[Optional]
     public ?string $type;
@@ -54,7 +54,7 @@ final class MessageHeaderMedia implements BaseModel
     }
 
     /**
-     * "image", "video" or "document" — taken from the header's media variable.
+     * image, video, document, gif (legacy WhatsApp header) or animation (content template).
      */
     public function withType(string $type): self
     {
