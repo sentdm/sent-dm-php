@@ -9,11 +9,7 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * One call to make, with a body that can be sent as it stands.
- *
- * The steps are ordered and the order is load-bearing: a channel that registers with a regime is filed
- * against a brand, so the brand call comes first and the channel call refuses until it has been made. Doing them
- * in order is the whole of setting a market up.
+ * A channel setup request with blanks for the caller's answers.
  *
  * @phpstan-import-type ComplianceAttachmentTemplateShape from \SentDm\Compliance\ComplianceAttachmentTemplate
  *
@@ -58,7 +54,7 @@ final class ComplianceSetupStep implements BaseModel
     public ?string $path;
 
     /**
-     * What this call sets up: brand or channel.
+     * Always channel. Supply any required brand in compliance.brand on the same request.
      */
     #[Optional]
     public ?string $resource;
@@ -155,7 +151,7 @@ final class ComplianceSetupStep implements BaseModel
     }
 
     /**
-     * What this call sets up: brand or channel.
+     * Always channel. Supply any required brand in compliance.brand on the same request.
      */
     public function withResource(string $resource): self
     {

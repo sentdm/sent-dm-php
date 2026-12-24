@@ -35,7 +35,7 @@ final class ConversationsRawService implements ConversationsRawContract
     /**
      * @api
      *
-     * Retrieves a paginated list of the authenticated customer's messages across all conversations, ordered by created date (most recent first).
+     * Lists messages across conversations, newest first. Recent messages can take a moment to appear. Excludes WhatsApp Business app echoes and imported history.
      *
      * @param array{
      *   page?: int, pageSize?: int, xProfileID?: string
@@ -80,7 +80,7 @@ final class ConversationsRawService implements ConversationsRawContract
     /**
      * @api
      *
-     * Retrieves a paginated list of the messages in a single conversation (scoped to the authenticated customer), ordered by created date (most recent first).
+     * Lists the authenticated customer's messages in one conversation, newest first. Excludes WhatsApp Business app echoes and imported history.
      *
      * @param string $id path param: Conversation id from the route
      * @param array{

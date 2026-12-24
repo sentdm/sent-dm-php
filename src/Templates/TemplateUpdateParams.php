@@ -8,23 +8,33 @@ use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
+use SentDm\Core\Conversion\MapOf;
+use SentDm\Templates\TemplateUpdateParams\Definition\StlMessage;
 
 /**
- * Updates an existing template's name, category, language, definition, or submits it for review. While the template is in review (status PENDING, or any channel awaiting a verdict) its definition, category and language are frozen and a resubmission is refused — those requests answer 409 CONFLICT_006. The display name stays editable throughout.
+ * Updates an existing template's name, category, language, definition, or submits it for review. While a legacy template is in review (status PENDING, or any channel awaiting a verdict) its definition, category and language are frozen and a resubmission is refused — those requests answer 409 CONFLICT_006. The display name stays editable throughout.
  *
- * `definition`, `category` and `language` are editable only from status DRAFT, REJECTED or APPROVED. An edit to any of them on a template in another state (PAUSED, DISABLED or REVOKED) is refused with 400 VALIDATION_001 and the detail "Template (except display name) cannot be updated unless it is in draft or rejected status"; `name` stays editable in every state. `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no review and does not move the status — only the reviewer can reinstate it.
+ * A legacy template's `definition`, `category` and `language` are editable only from status DRAFT, REJECTED or APPROVED. An edit to any of them on a legacy template in another state (PAUSED, DISABLED or REVOKED) is refused with 400 VALIDATION_001 and the detail "Template (except display name) cannot be updated unless it is in draft or rejected status"; `name` stays editable in every state. `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no review and does not move the status — only the reviewer can reinstate it.
  *
- * Editing an APPROVED template is a live edit: the new content is stored immediately, and sending `submit_for_review: true` re-opens review, which returns the affected channels to PENDING so they stop sending until they are approved again. The previously approved content is never sent during re-review. Watch the per-channel `templates` webhook events rather than assuming the template-level status.
+ * For legacy templates, save edits first and request review separately. `submit_for_review: true` submits the stored version and can return 200 without applying other edits. Changes to approved content take effect immediately. Channels in re-review stop sending until approved again. A requested AUTHENTICATION category becomes UTILITY when the new or retained definition has a header.
  *
- * Templates provisioned by Sent (light-onboarding templates, whose names carry the reserved `sent_` prefix) are read-only: every field is refused with 400 VALIDATION_001 and the detail "This template is read-only. Only 'submit for review' is allowed.", and only `submit_for_review` is accepted. A `name` starting with `sent_` is refused for the same reason — the prefix is reserved.
+ * Protected onboarding templates can return 400 BUSINESS_030. Legacy display names reserve the `sent_` prefix.
+ *
+ * None of those status rules applies to an STL template: its draft is editable in any state, also while a version is in review, and what it sends changes only once a submitted version is approved.
+ *
+ * An STL template (`content_format: content`) takes `definition` as an STL document (an object with `stlVersion`, see stl.schema.json), and `channel_definitions` for channels with a document of their own (for example `rcs`; a null value takes it away). Either replaces the draft; `submit_for_review` then submits it as the next version, or answers the version already submitted when nothing changed. An STL document that is not valid answers 400 VALIDATION_001 with `details` keyed by the path inside it (for example `definition.buttons.0.url`, or `channel_definitions.rcs.body`). A document that fails that schema check writes nothing; a submit refused for readiness keeps the draft just saved (and `name` and `category`; a new `language` is put back and nothing is submitted in it). An STL `definition` or `channel_definitions` on a legacy template answers 400 VALIDATION_001, and a legacy `definition` on an STL template answers 409 CONFLICT_026.
+ *
+ * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`). A request whose `definition` is a legacy one is answered with the headers `Deprecation: true` and `Link: <https://sent.dm/stl/1.0/stl.schema.json>; rel="successor-version"`.
  *
  * @see SentDm\Services\TemplatesService::update()
  *
- * @phpstan-import-type TemplateDefinitionShape from \SentDm\Templates\TemplateDefinition
+ * @phpstan-import-type DefinitionVariants from \SentDm\Templates\TemplateUpdateParams\Definition
+ * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateUpdateParams\Definition
  *
  * @phpstan-type TemplateUpdateParamsShape = array{
  *   category?: string|null,
- *   definition?: null|TemplateDefinition|TemplateDefinitionShape,
+ *   channelDefinitions?: array<string,mixed>|null,
+ *   definition?: DefinitionShape|null,
  *   language?: string|null,
  *   name?: string|null,
  *   sandbox?: bool|null,
@@ -40,16 +50,33 @@ final class TemplateUpdateParams implements BaseModel
     use SdkParams;
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION.
+     * Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     #[Optional(nullable: true)]
     public ?string $category;
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons.
+     * STL documents of channels that send content of their own instead of definition, by channel name
+     * (for example sms). STL templates only; a null value takes that channel's own document away.
+     *
+     * @var array<string,mixed>|null $channelDefinitions
+     */
+    #[Optional(
+        'channel_definitions',
+        type: new MapOf('mixed', nullable: true),
+        nullable: true,
+    )]
+    public ?array $channelDefinitions;
+
+    /**
+     * A legacy definition (header, body, footer, buttons), or an STL document (an object with `stlVersion`, see stl.schema.json).
+     * An STL document is accepted on an STL template only.
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
+     *
+     * @var DefinitionVariants|null $definition
      */
     #[Optional(nullable: true)]
-    public ?TemplateDefinition $definition;
+    public TemplateDefinition|StlMessage|null $definition;
 
     /**
      * Template language code (e.g., en_US).
@@ -58,14 +85,13 @@ final class TemplateUpdateParams implements BaseModel
     public ?string $language;
 
     /**
-     * Template display name.
+     * Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace and case.
      */
     #[Optional(nullable: true)]
     public ?string $name;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -92,11 +118,13 @@ final class TemplateUpdateParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param TemplateDefinition|TemplateDefinitionShape|null $definition
+     * @param array<string,mixed>|null $channelDefinitions
+     * @param DefinitionShape|null $definition
      */
     public static function with(
         ?string $category = null,
-        TemplateDefinition|array|null $definition = null,
+        ?array $channelDefinitions = null,
+        TemplateDefinition|array|StlMessage|null $definition = null,
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
@@ -107,6 +135,7 @@ final class TemplateUpdateParams implements BaseModel
         $self = new self;
 
         null !== $category && $self['category'] = $category;
+        null !== $channelDefinitions && $self['channelDefinitions'] = $channelDefinitions;
         null !== $definition && $self['definition'] = $definition;
         null !== $language && $self['language'] = $language;
         null !== $name && $self['name'] = $name;
@@ -119,7 +148,7 @@ final class TemplateUpdateParams implements BaseModel
     }
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION.
+     * Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     public function withCategory(?string $category): self
     {
@@ -130,12 +159,28 @@ final class TemplateUpdateParams implements BaseModel
     }
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons.
+     * STL documents of channels that send content of their own instead of definition, by channel name
+     * (for example sms). STL templates only; a null value takes that channel's own document away.
      *
-     * @param TemplateDefinition|TemplateDefinitionShape|null $definition
+     * @param array<string,mixed>|null $channelDefinitions
+     */
+    public function withChannelDefinitions(?array $channelDefinitions): self
+    {
+        $self = clone $this;
+        $self['channelDefinitions'] = $channelDefinitions;
+
+        return $self;
+    }
+
+    /**
+     * A legacy definition (header, body, footer, buttons), or an STL document (an object with `stlVersion`, see stl.schema.json).
+     * An STL document is accepted on an STL template only.
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
+     *
+     * @param DefinitionShape|null $definition
      */
     public function withDefinition(
-        TemplateDefinition|array|null $definition
+        TemplateDefinition|array|StlMessage|null $definition
     ): self {
         $self = clone $this;
         $self['definition'] = $definition;
@@ -155,7 +200,7 @@ final class TemplateUpdateParams implements BaseModel
     }
 
     /**
-     * Template display name.
+     * Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace and case.
      */
     public function withName(?string $name): self
     {
@@ -166,8 +211,7 @@ final class TemplateUpdateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {
