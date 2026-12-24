@@ -19,7 +19,7 @@ interface ConversationsContract
      *
      * @param int $page Query param
      * @param int $pageSize Query param
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @return ConversationsPage<Message>
@@ -39,7 +39,7 @@ interface ConversationsContract
      * @param string $id path param: Conversation id from the route
      * @param int $page Query param
      * @param int $pageSize Query param
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @return ConversationsPage<Message>

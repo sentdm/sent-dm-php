@@ -31,12 +31,14 @@ final class TemplateVariable implements BaseModel
     #[Required]
     public string $name;
 
+    /**
+     * For variable, supply variableType and a sample (optional for authentication templates). For link, supply url. For media, supply mediaType.
+     */
     #[Required]
     public TemplateVariableProps $props;
 
     /**
-     * One of variable, link or media. Decides which Props fields
-     * are required.
+     * Use variable, link or media. Each type requires different props.
      */
     #[Required]
     public string $type;
@@ -108,6 +110,8 @@ final class TemplateVariable implements BaseModel
     }
 
     /**
+     * For variable, supply variableType and a sample (optional for authentication templates). For link, supply url. For media, supply mediaType.
+     *
      * @param TemplateVariableProps|TemplateVariablePropsShape $props
      */
     public function withProps(TemplateVariableProps|array $props): self
@@ -119,8 +123,7 @@ final class TemplateVariable implements BaseModel
     }
 
     /**
-     * One of variable, link or media. Decides which Props fields
-     * are required.
+     * Use variable, link or media. Each type requires different props.
      */
     public function withType(string $type): self
     {

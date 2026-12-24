@@ -11,6 +11,7 @@ use SentDm\RequestOptions;
 use SentDm\ServiceContracts\TemplatesContract;
 use SentDm\Templates\APIResponseTemplate;
 use SentDm\Templates\Template;
+use SentDm\Templates\TemplateCreateParams\Definition\StlMessage;
 use SentDm\Templates\TemplateDefinition;
 use SentDm\TemplatesPage;
 
@@ -19,7 +20,8 @@ use SentDm\TemplatesPage;
  *
  * A template is substituted at send time from the values you pass, so the copy lives here rather than in your application. WhatsApp templates additionally need Meta's approval before they can be sent, and a template's channel status reports where that stands — an approved SMS template and an unapproved WhatsApp one are the same template in two states.
  *
- * @phpstan-import-type TemplateDefinitionShape from \SentDm\Templates\TemplateDefinition
+ * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateCreateParams\Definition
+ * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateUpdateParams\Definition as DefinitionShape1
  * @phpstan-import-type RequestOpts from \SentDm\RequestOptions
  */
 final class TemplatesService implements TemplatesContract
@@ -40,22 +42,26 @@ final class TemplatesService implements TemplatesContract
     /**
      * @api
      *
-     * Creates a new message template with header, body, footer, and buttons. The template can be submitted for review immediately or saved as draft for later submission. `name` is optional: when omitted or blank, a name is generated from the template's content. It can be changed afterwards with `PUT /v3/templates/{id}`.
+     * Creates a new message template with header, body, footer, and buttons. The template can be submitted for review immediately or saved as draft for later submission. `name` is optional: when omitted or blank, a name is generated from the template's content. It can be changed afterwards with `PUT /v3/templates/{id}`. `definition` is either a legacy definition or an STL document (an object with `stlVersion`, see stl.schema.json). An STL template needs `name` and `language`; its optional `channel_definitions` gives channels STL documents of their own (for example `sms`), and `submit_for_review` submits it. It answers `content_format: content` with the STL under `pending` until a version is approved. An STL document that is not valid answers 400 VALIDATION_001 with `details` keyed by the path inside it (for example `definition.buttons.0.url`, or `channel_definitions.sms.body` for a channel's own).
+     *
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`). A request whose `definition` is a legacy one is answered with the headers `Deprecation: true` and `Link: <https://sent.dm/stl/1.0/stl.schema.json>; rel="successor-version"`.
      *
      * @param bool $autoCreateForSp Body param: Create this template automatically on every sender profile of the organization, now and in future
      * (default: false). Accepted only from an organization that has been enabled for it, and only at
      * creation — it cannot be changed afterwards.
-     * @param string|null $category Body param: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided)
-     * @param string|null $creationSource Body param: Source of template creation (default: from-api)
-     * @param TemplateDefinition|TemplateDefinitionShape $definition Body param: Complete definition of a message template including header, body, footer, and buttons
+     * @param string|null $category body param: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION
+     * @param array<string,mixed>|null $channelDefinitions Body param: STL documents of channels that send content of their own instead of definition, by channel name
+     * (for example sms). Only with an STL definition; a null value gives that channel nothing of its own.
+     * @param string|null $creationSource body param: Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp
+     * @param DefinitionShape $definition Body param: A legacy definition, or an STL document (an object with `stlVersion`, see stl.schema.json).
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
      * @param string|null $language Body param: Template language code (e.g., en_US) (optional, auto-detected if not provided)
      * @param string|null $name Body param: Template display name (optional). When omitted or blank, a name is generated from the template's
-     * content. It can be changed afterwards with PUT /v3/templates/{id}.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
+     * content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after trimming.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param bool $submitForReview Body param: Whether to submit the template for review after creation (default: false)
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -63,8 +69,9 @@ final class TemplatesService implements TemplatesContract
     public function create(
         ?bool $autoCreateForSp = null,
         ?string $category = null,
+        ?array $channelDefinitions = null,
         ?string $creationSource = null,
-        TemplateDefinition|array|null $definition = null,
+        TemplateDefinition|array|StlMessage|null $definition = null,
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
@@ -77,6 +84,7 @@ final class TemplatesService implements TemplatesContract
             [
                 'autoCreateForSp' => $autoCreateForSp,
                 'category' => $category,
+                'channelDefinitions' => $channelDefinitions,
                 'creationSource' => $creationSource,
                 'definition' => $definition,
                 'language' => $language,
@@ -97,20 +105,25 @@ final class TemplatesService implements TemplatesContract
     /**
      * @api
      *
-     * Retrieves a specific template by its ID. Returns template details including name, category, language, status, and definition.
+     * Retrieves a specific template by its ID. Returns template details including name, category, language, status, and definition. For a template written as content (STL, `content_format: content`), `definition` is the STL document the template sends (null until a version is approved), `channel_definitions` holds the documents of channels with content of their own, and an edit not sent yet is under `pending`, with its own `definition` and `channel_definitions`. The `version` query parameter returns that version's `definition` and `channel_definitions` (404 when the template has no such version, 400 for a legacy template or a number below 1); `status`, `channels` and `pending` still describe what the template sends, and `version` in the response is the number `definition` shows. Example: `"definition": { "stlVersion": "1.0", "body": "Your order shipped" }`.
      *
-     * @param string $id Template ID from route parameter
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $id Path param: Template ID from route parameter
+     * @param int|null $version Query param: For a template written as content (STL): the version whose definition and channel_definitions to
+     * return, a number from 1. Without it, what the template sends now. A legacy template refuses it.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function retrieve(
         string $id,
+        ?int $version = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
     ): APIResponseTemplate {
-        $params = Util::removeNulls(['xProfileID' => $xProfileID]);
+        $params = Util::removeNulls(
+            ['version' => $version, 'xProfileID' => $xProfileID]
+        );
 
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieve($id, params: $params, requestOptions: $requestOptions);
@@ -121,24 +134,33 @@ final class TemplatesService implements TemplatesContract
     /**
      * @api
      *
-     * Updates an existing template's name, category, language, definition, or submits it for review. While the template is in review (status PENDING, or any channel awaiting a verdict) its definition, category and language are frozen and a resubmission is refused — those requests answer 409 CONFLICT_006. The display name stays editable throughout.
+     * Updates an existing template's name, category, language, definition, or submits it for review. While a legacy template is in review (status PENDING, or any channel awaiting a verdict) its definition, category and language are frozen and a resubmission is refused — those requests answer 409 CONFLICT_006. The display name stays editable throughout.
      *
-     * `definition`, `category` and `language` are editable only from status DRAFT, REJECTED or APPROVED. An edit to any of them on a template in another state (PAUSED, DISABLED or REVOKED) is refused with 400 VALIDATION_001 and the detail "Template (except display name) cannot be updated unless it is in draft or rejected status"; `name` stays editable in every state. `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no review and does not move the status — only the reviewer can reinstate it.
+     * A legacy template's `definition`, `category` and `language` are editable only from status DRAFT, REJECTED or APPROVED. An edit to any of them on a legacy template in another state (PAUSED, DISABLED or REVOKED) is refused with 400 VALIDATION_001 and the detail "Template (except display name) cannot be updated unless it is in draft or rejected status"; `name` stays editable in every state. `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and answers 200, but opens no review and does not move the status — only the reviewer can reinstate it.
      *
-     * Editing an APPROVED template is a live edit: the new content is stored immediately, and sending `submit_for_review: true` re-opens review, which returns the affected channels to PENDING so they stop sending until they are approved again. The previously approved content is never sent during re-review. Watch the per-channel `templates` webhook events rather than assuming the template-level status.
+     * For legacy templates, save edits first and request review separately. `submit_for_review: true` submits the stored version and can return 200 without applying other edits. Changes to approved content take effect immediately. Channels in re-review stop sending until approved again. A requested AUTHENTICATION category becomes UTILITY when the new or retained definition has a header.
      *
-     * Templates provisioned by Sent (light-onboarding templates, whose names carry the reserved `sent_` prefix) are read-only: every field is refused with 400 VALIDATION_001 and the detail "This template is read-only. Only 'submit for review' is allowed.", and only `submit_for_review` is accepted. A `name` starting with `sent_` is refused for the same reason — the prefix is reserved.
+     * Protected onboarding templates can return 400 BUSINESS_030. Legacy display names reserve the `sent_` prefix.
+     *
+     * None of those status rules applies to an STL template: its draft is editable in any state, also while a version is in review, and what it sends changes only once a submitted version is approved.
+     *
+     * An STL template (`content_format: content`) takes `definition` as an STL document (an object with `stlVersion`, see stl.schema.json), and `channel_definitions` for channels with a document of their own (for example `rcs`; a null value takes it away). Either replaces the draft; `submit_for_review` then submits it as the next version, or answers the version already submitted when nothing changed. An STL document that is not valid answers 400 VALIDATION_001 with `details` keyed by the path inside it (for example `definition.buttons.0.url`, or `channel_definitions.rcs.body`). A document that fails that schema check writes nothing; a submit refused for readiness keeps the draft just saved (and `name` and `category`; a new `language` is put back and nothing is submitted in it). An STL `definition` or `channel_definitions` on a legacy template answers 400 VALIDATION_001, and a legacy `definition` on an STL template answers 409 CONFLICT_026.
+     *
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`). A request whose `definition` is a legacy one is answered with the headers `Deprecation: true` and `Link: <https://sent.dm/stl/1.0/stl.schema.json>; rel="successor-version"`.
      *
      * @param string $id Path param: Template ID from route parameter
-     * @param string|null $category Body param: Template category: MARKETING, UTILITY, AUTHENTICATION
-     * @param TemplateDefinition|TemplateDefinitionShape|null $definition Body param: Complete definition of a message template including header, body, footer, and buttons
+     * @param string|null $category body param: Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING, UTILITY or AUTHENTICATION
+     * @param array<string,mixed>|null $channelDefinitions Body param: STL documents of channels that send content of their own instead of definition, by channel name
+     * (for example sms). STL templates only; a null value takes that channel's own document away.
+     * @param DefinitionShape1|null $definition Body param: A legacy definition (header, body, footer, buttons), or an STL document (an object with `stlVersion`, see stl.schema.json).
+     * An STL document is accepted on an STL template only.
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
      * @param string|null $language Body param: Template language code (e.g., en_US)
-     * @param string|null $name Body param: Template display name
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
+     * @param string|null $name Body param: Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace and case.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param bool $submitForReview Body param: Whether to submit the template for review after updating (default: false)
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -146,7 +168,8 @@ final class TemplatesService implements TemplatesContract
     public function update(
         string $id,
         ?string $category = null,
-        TemplateDefinition|array|null $definition = null,
+        ?array $channelDefinitions = null,
+        mixed $definition = null,
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
@@ -158,6 +181,7 @@ final class TemplatesService implements TemplatesContract
         $params = Util::removeNulls(
             [
                 'category' => $category,
+                'channelDefinitions' => $channelDefinitions,
                 'definition' => $definition,
                 'language' => $language,
                 'name' => $name,
@@ -188,7 +212,7 @@ final class TemplatesService implements TemplatesContract
      * @param int $pageSize Query param: Number of items per page
      * @param string|null $search Query param: Optional search term for filtering templates
      * @param string|null $status Query param: Optional status filter: APPROVED, PENDING, REJECTED
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @return TemplatesPage<Template>
@@ -226,13 +250,12 @@ final class TemplatesService implements TemplatesContract
     /**
      * @api
      *
-     * Deletes a template by ID. Optionally, you can also delete the template from WhatsApp/Meta by setting delete_from_meta=true.
+     * Soft-deletes a template and can remove its automatic profile copies. Protected onboarding and required auto-reply templates return 400 BUSINESS_030. `delete_from_meta: true` requests best-effort Meta cleanup, skipped for non-imported drafts and previously deleted templates. An STL template's Meta templates (one for each version registered with Meta) are deleted only with `delete_from_meta: true`; one another template still sends with (an account sharing the WhatsApp Business Account), or one Meta fails to delete, is left at Meta. A 204 confirms local deletion only.
      *
      * @param string $id Path param: Template ID from route parameter
      * @param bool|null $deleteFromMeta Body param: Whether to also delete the template from WhatsApp/Meta (optional, defaults to false)
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

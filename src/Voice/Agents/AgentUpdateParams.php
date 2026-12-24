@@ -60,7 +60,7 @@ final class AgentUpdateParams implements BaseModel
     public ?VoiceAgentPartySpec $fallback;
 
     /**
-     * A new greeting, or null for none.
+     * A new greeting, or null for none. Up to 4096 characters after trimming.
      */
     #[Optional(nullable: true)]
     public ?string $greeting;
@@ -72,20 +72,19 @@ final class AgentUpdateParams implements BaseModel
     public ?VoiceAgentLimitsSpec $limits;
 
     /**
-     * A new name, 1 to 100 characters.
+     * A new name, 1 to 100 characters. Up to 100 characters after trimming.
      */
     #[Optional]
     public ?string $name;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
 
     /**
-     * text or audio. Changing it drops the settings the other type cannot have (speech, audio, greeting) unless the body sends them.
+     * text or audio. Changing it drops the settings the other type cannot have (speech, audio, greeting) unless the body sends them. Use text or audio. Trimmed and matched ignoring case.
      */
     #[Optional('session_type')]
     public ?string $sessionType;
@@ -123,7 +122,7 @@ final class AgentUpdateParams implements BaseModel
     public ?array $transferTargets;
 
     /**
-     * A new wss:// URL, or null for an agent that dials in.
+     * A new wss:// URL, or null for an agent that dials in. Up to 2048 characters after trimming.
      */
     #[Optional('websocket_url', nullable: true)]
     public ?string $websocketURL;
@@ -215,7 +214,7 @@ final class AgentUpdateParams implements BaseModel
     }
 
     /**
-     * A new greeting, or null for none.
+     * A new greeting, or null for none. Up to 4096 characters after trimming.
      */
     public function withGreeting(?string $greeting): self
     {
@@ -239,7 +238,7 @@ final class AgentUpdateParams implements BaseModel
     }
 
     /**
-     * A new name, 1 to 100 characters.
+     * A new name, 1 to 100 characters. Up to 100 characters after trimming.
      */
     public function withName(string $name): self
     {
@@ -250,8 +249,7 @@ final class AgentUpdateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {
@@ -262,7 +260,7 @@ final class AgentUpdateParams implements BaseModel
     }
 
     /**
-     * text or audio. Changing it drops the settings the other type cannot have (speech, audio, greeting) unless the body sends them.
+     * text or audio. Changing it drops the settings the other type cannot have (speech, audio, greeting) unless the body sends them. Use text or audio. Trimmed and matched ignoring case.
      */
     public function withSessionType(string $sessionType): self
     {
@@ -326,7 +324,7 @@ final class AgentUpdateParams implements BaseModel
     }
 
     /**
-     * A new wss:// URL, or null for an agent that dials in.
+     * A new wss:// URL, or null for an agent that dials in. Up to 2048 characters after trimming.
      */
     public function withWebsocketURL(?string $websocketURL): self
     {

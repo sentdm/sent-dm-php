@@ -73,7 +73,7 @@ final class UserResponse implements BaseModel
     public ?string $name;
 
     /**
-     * User role in the organization: admin, billing, developer.
+     * Account role: admin, billing, developer or owner. Only the user list includes the owner.
      */
     #[Optional]
     public ?string $role;
@@ -207,7 +207,7 @@ final class UserResponse implements BaseModel
     }
 
     /**
-     * User role in the organization: admin, billing, developer.
+     * Account role: admin, billing, developer or owner. Only the user list includes the owner.
      */
     public function withRole(string $role): self
     {

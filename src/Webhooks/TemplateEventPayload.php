@@ -10,8 +10,7 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Body of a template status event. Delivered when a template's review outcome changes, so you can
- * react without polling.
+ * Template review, category change, quality change or deletion.
  *
  * @phpstan-type TemplateEventPayloadShape = array{
  *   status: string,
@@ -24,6 +23,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   reason?: string|null,
  *   templateID?: string|null,
  *   templateName?: string|null,
+ *   version?: int|null,
  * }
  */
 final class TemplateEventPayload implements BaseModel
@@ -32,8 +32,7 @@ final class TemplateEventPayload implements BaseModel
     use SdkModel;
 
     /**
-     * The review status the template just reached, for example APPROVED or
-     * REJECTED.
+     * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or DELETED.
      */
     #[Required]
     public string $status;
@@ -55,7 +54,7 @@ final class TemplateEventPayload implements BaseModel
      * OPT_IN, OPT_OUT, HELP, or OTHER for a customer-defined keyword.
      *
      * Omitted for an ordinary template, so its presence is the answer to "is this an
-     * auto-reply". Sent creates the three compliance auto-replies at signup and they go through
+     * auto-reply". Sent creates the three compliance auto-replies at onboarding and they go through
      * review like any other template, so their events arrive mixed in with the customer's own with
      * nothing else to tell them apart.
      *
@@ -95,8 +94,7 @@ final class TemplateEventPayload implements BaseModel
     public ?string $language;
 
     /**
-     * Why the template reached Status, when a reason was given. Populated on a
-     * rejection.
+     * Explanation when available, including rejection reasons and category or quality changes.
      */
     #[Optional(nullable: true)]
     public ?string $reason;
@@ -112,6 +110,13 @@ final class TemplateEventPayload implements BaseModel
      */
     #[Optional('template_name')]
     public ?string $templateName;
+
+    /**
+     * The template version the event is about: the edit a review decided, while an approved version keeps sending
+     * until each channel approves the edit. Omitted when the event is not about a version.
+     */
+    #[Optional(nullable: true)]
+    public ?int $version;
 
     /**
      * `new TemplateEventPayload()` is missing required properties by the API.
@@ -148,6 +153,7 @@ final class TemplateEventPayload implements BaseModel
         ?string $reason = null,
         ?string $templateID = null,
         ?string $templateName = null,
+        ?int $version = null,
     ): self {
         $self = new self;
 
@@ -162,13 +168,13 @@ final class TemplateEventPayload implements BaseModel
         null !== $reason && $self['reason'] = $reason;
         null !== $templateID && $self['templateID'] = $templateID;
         null !== $templateName && $self['templateName'] = $templateName;
+        null !== $version && $self['version'] = $version;
 
         return $self;
     }
 
     /**
-     * The review status the template just reached, for example APPROVED or
-     * REJECTED.
+     * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or DELETED.
      */
     public function withStatus(string $status): self
     {
@@ -205,7 +211,7 @@ final class TemplateEventPayload implements BaseModel
      * OPT_IN, OPT_OUT, HELP, or OTHER for a customer-defined keyword.
      *
      * Omitted for an ordinary template, so its presence is the answer to "is this an
-     * auto-reply". Sent creates the three compliance auto-replies at signup and they go through
+     * auto-reply". Sent creates the three compliance auto-replies at onboarding and they go through
      * review like any other template, so their events arrive mixed in with the customer's own with
      * nothing else to tell them apart.
      *
@@ -265,8 +271,7 @@ final class TemplateEventPayload implements BaseModel
     }
 
     /**
-     * Why the template reached Status, when a reason was given. Populated on a
-     * rejection.
+     * Explanation when available, including rejection reasons and category or quality changes.
      */
     public function withReason(?string $reason): self
     {
@@ -294,6 +299,18 @@ final class TemplateEventPayload implements BaseModel
     {
         $self = clone $this;
         $self['templateName'] = $templateName;
+
+        return $self;
+    }
+
+    /**
+     * The template version the event is about: the edit a review decided, while an approved version keeps sending
+     * until each channel approves the edit. Omitted when the event is not about a version.
+     */
+    public function withVersion(?int $version): self
+    {
+        $self = clone $this;
+        $self['version'] = $version;
 
         return $self;
     }

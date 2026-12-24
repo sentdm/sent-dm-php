@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SentDm\Messages;
 
-use SentDm\Core\Attributes\Optional;
+use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
@@ -12,10 +12,7 @@ use SentDm\Core\Contracts\BaseModel;
  * What one recipient of a send got, as the API reports it.
  *
  * @phpstan-type MessageRecipientShape = array{
- *   body?: string|null,
- *   channel?: string|null,
- *   messageID?: string|null,
- *   to?: string|null,
+ *   body: string|null, channel: string|null, messageID: string, to: string
  * }
  */
 final class MessageRecipient implements BaseModel
@@ -24,29 +21,47 @@ final class MessageRecipient implements BaseModel
     use SdkModel;
 
     /**
-     * Resolved template body for this recipient's channel, or null when the channel is auto-detected.
+     * Body preview when available. Automatic routing can show an SMS preview before the final channel is selected. Simulated recipients can omit it.
      */
-    #[Optional(nullable: true)]
+    #[Required]
     public ?string $body;
 
     /**
-     * Channel this message will be sent on — sms, whatsapp — or null to auto-detect.
+     * Requested channel: sms, whatsapp, rcs or mms. Automatic routing returns sent on live requests and can be null in sandbox.
      */
-    #[Optional(nullable: true)]
+    #[Required]
     public ?string $channel;
 
     /**
      * Identifier for tracking this recipient's message.
      */
-    #[Optional('message_id')]
-    public ?string $messageID;
+    #[Required('message_id')]
+    public string $messageID;
 
     /**
-     * Phone number in E.164 format.
+     * Recipient as supplied, which can omit the leading plus.
      */
-    #[Optional]
-    public ?string $to;
+    #[Required]
+    public string $to;
 
+    /**
+     * `new MessageRecipient()` is missing required properties by the API.
+     *
+     * To enforce required parameters use
+     * ```
+     * MessageRecipient::with(body: ..., channel: ..., messageID: ..., to: ...)
+     * ```
+     *
+     * Otherwise ensure the following setters are called
+     *
+     * ```
+     * (new MessageRecipient)
+     *   ->withBody(...)
+     *   ->withChannel(...)
+     *   ->withMessageID(...)
+     *   ->withTo(...)
+     * ```
+     */
     public function __construct()
     {
         $this->initialize();
@@ -58,23 +73,23 @@ final class MessageRecipient implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      */
     public static function with(
-        ?string $body = null,
-        ?string $channel = null,
-        ?string $messageID = null,
-        ?string $to = null,
+        ?string $body,
+        ?string $channel,
+        string $messageID,
+        string $to
     ): self {
         $self = new self;
 
-        null !== $body && $self['body'] = $body;
-        null !== $channel && $self['channel'] = $channel;
-        null !== $messageID && $self['messageID'] = $messageID;
-        null !== $to && $self['to'] = $to;
+        $self['body'] = $body;
+        $self['channel'] = $channel;
+        $self['messageID'] = $messageID;
+        $self['to'] = $to;
 
         return $self;
     }
 
     /**
-     * Resolved template body for this recipient's channel, or null when the channel is auto-detected.
+     * Body preview when available. Automatic routing can show an SMS preview before the final channel is selected. Simulated recipients can omit it.
      */
     public function withBody(?string $body): self
     {
@@ -85,7 +100,7 @@ final class MessageRecipient implements BaseModel
     }
 
     /**
-     * Channel this message will be sent on — sms, whatsapp — or null to auto-detect.
+     * Requested channel: sms, whatsapp, rcs or mms. Automatic routing returns sent on live requests and can be null in sandbox.
      */
     public function withChannel(?string $channel): self
     {
@@ -107,7 +122,7 @@ final class MessageRecipient implements BaseModel
     }
 
     /**
-     * Phone number in E.164 format.
+     * Recipient as supplied, which can omit the leading plus.
      */
     public function withTo(string $to): self
     {
