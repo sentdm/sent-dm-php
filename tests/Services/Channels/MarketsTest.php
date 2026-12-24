@@ -130,7 +130,7 @@ final class MarketsTest extends TestCase
                     'volume' => 'volume',
                 ],
             ],
-            sandbox: false,
+            sandbox: true,
             idempotencyKey: 'req_abc123_retry1',
             xProfileID: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
         );
