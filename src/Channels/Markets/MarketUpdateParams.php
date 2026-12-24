@@ -91,7 +91,7 @@ final class MarketUpdateParams implements BaseModel
     public string $country;
 
     /**
-     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
      */
     #[Optional]
     public ?MarketCompliance $compliance;
@@ -169,7 +169,7 @@ final class MarketUpdateParams implements BaseModel
     }
 
     /**
-     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
      *
      * @param MarketCompliance|MarketComplianceShape $compliance
      */

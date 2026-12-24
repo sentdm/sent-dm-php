@@ -28,14 +28,13 @@ final class UserUpdateRoleParams implements BaseModel
     use SdkParams;
 
     /**
-     * User role: admin, billing, or developer (required).
+     * Required: admin, billing or developer. Matched ignoring case.
      */
     #[Optional]
     public ?string $role;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -73,7 +72,7 @@ final class UserUpdateRoleParams implements BaseModel
     }
 
     /**
-     * User role: admin, billing, or developer (required).
+     * Required: admin, billing or developer. Matched ignoring case.
      */
     public function withRole(string $role): self
     {
@@ -84,8 +83,7 @@ final class UserUpdateRoleParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

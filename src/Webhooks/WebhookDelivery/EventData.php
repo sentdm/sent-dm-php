@@ -17,7 +17,7 @@ use SentDm\Webhooks\MessageEvent;
 use SentDm\Webhooks\TemplateEvent;
 
 /**
- * The exact event body that was delivered, or attempted, for this record. One of the eight
+ * The original event body, or null when the delivery provider no longer has it. One of the eight
  * webhook envelopes:
  *
  * message — an outbound message changed status.

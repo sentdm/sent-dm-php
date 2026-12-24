@@ -67,7 +67,8 @@ final class ContactEventPayload implements BaseModel
 
     /**
      * How the signal reached us. INBOUND_KEYWORD means the contact sent a message whose
-     * text matched one of the keywords; PROVIDER_SIGNAL means the network reported it.
+     * text matched one of the keywords; PROVIDER_SIGNAL means the network reported it;
+     * AGENT means a Sent agent opted the contact out.
      * A provider signal usually carries no message_id or text, so read both for null
      * rather than inferring them from this field.
      */
@@ -84,10 +85,8 @@ final class ContactEventPayload implements BaseModel
      * The RCS agent the signal reached, when it reached one.
      *
      * Omitted entirely on channels that have no agent, rather than sent as null — an SMS
-     * or WhatsApp payload does not carry this key at all. On RCS it is the counterpart to
-     * To: a contact reaches an agent rather than a number, so exactly one of the
-     * two is populated and never both. If you run more than one agent, this is what tells you
-     * which of them the contact acted on.
+     * or WhatsApp payload does not carry this key at all. On RCS, To is null.
+     * An agent-triggered opt-out can also omit the RCS agent ID.
      */
     #[Optional('agent_id', nullable: true)]
     public ?string $agentID;
@@ -246,7 +245,8 @@ final class ContactEventPayload implements BaseModel
 
     /**
      * How the signal reached us. INBOUND_KEYWORD means the contact sent a message whose
-     * text matched one of the keywords; PROVIDER_SIGNAL means the network reported it.
+     * text matched one of the keywords; PROVIDER_SIGNAL means the network reported it;
+     * AGENT means a Sent agent opted the contact out.
      * A provider signal usually carries no message_id or text, so read both for null
      * rather than inferring them from this field.
      */
@@ -273,10 +273,8 @@ final class ContactEventPayload implements BaseModel
      * The RCS agent the signal reached, when it reached one.
      *
      * Omitted entirely on channels that have no agent, rather than sent as null — an SMS
-     * or WhatsApp payload does not carry this key at all. On RCS it is the counterpart to
-     * To: a contact reaches an agent rather than a number, so exactly one of the
-     * two is populated and never both. If you run more than one agent, this is what tells you
-     * which of them the contact acted on.
+     * or WhatsApp payload does not carry this key at all. On RCS, To is null.
+     * An agent-triggered opt-out can also omit the RCS agent ID.
      */
     public function withAgentID(?string $agentID): self
     {

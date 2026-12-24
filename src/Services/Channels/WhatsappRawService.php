@@ -39,7 +39,7 @@ final class WhatsappRawService implements WhatsappRawContract
     /**
      * @api
      *
-     * Connects a WhatsApp Business Account shared with us through a Multi-Partner Solution to the calling sender profile. Send `x-profile-id` for the profile the account belongs to.
+     * Connects a WhatsApp Business Account shared with us through a Multi-Partner Solution to the calling sender profile. Send `x-profile-id` for the profile the account belongs to. Sandbox checks the profile and simulates the connection without contacting Meta.
      *
      * **Two fields, because everything else is derived.** `waba_id` says which of your organization's shared accounts this is — you hold one per client, and nothing else can say which. `phone_number_id` names the account's number, which is what assigns it to the profile as the number it sends from.
      *

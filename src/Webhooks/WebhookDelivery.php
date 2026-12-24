@@ -47,7 +47,7 @@ final class WebhookDelivery implements BaseModel
     public ?string $errorMessage;
 
     /**
-     * The exact event body that was delivered, or attempted, for this record. One of the eight
+     * The original event body, or null when the delivery provider no longer has it. One of the eight
      * webhook envelopes:
      *
      * message — an outbound message changed status.
@@ -171,7 +171,7 @@ final class WebhookDelivery implements BaseModel
     }
 
     /**
-     * The exact event body that was delivered, or attempted, for this record. One of the eight
+     * The original event body, or null when the delivery provider no longer has it. One of the eight
      * webhook envelopes:
      *
      * message — an outbound message changed status.

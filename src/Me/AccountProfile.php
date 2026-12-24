@@ -61,7 +61,7 @@ final class AccountProfile implements BaseModel
     public ?string $name;
 
     /**
-     * User's role in this profile: admin, billing, developer (inherited from organization if not explicitly set).
+     * Reserved. The account summary leaves the role null.
      */
     #[Optional(nullable: true)]
     public ?string $role;
@@ -79,7 +79,7 @@ final class AccountProfile implements BaseModel
     public ?string $shortName;
 
     /**
-     * Profile setup status: incomplete, pending_review, approved, rejected.
+     * Profile setup status: incomplete, processing, pending_review or approved.
      */
     #[Optional(nullable: true)]
     public ?string $status;
@@ -178,7 +178,7 @@ final class AccountProfile implements BaseModel
     }
 
     /**
-     * User's role in this profile: admin, billing, developer (inherited from organization if not explicitly set).
+     * Reserved. The account summary leaves the role null.
      */
     public function withRole(?string $role): self
     {
@@ -213,7 +213,7 @@ final class AccountProfile implements BaseModel
     }
 
     /**
-     * Profile setup status: incomplete, pending_review, approved, rejected.
+     * Profile setup status: incomplete, processing, pending_review or approved.
      */
     public function withStatus(?string $status): self
     {

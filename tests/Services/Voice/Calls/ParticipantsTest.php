@@ -121,7 +121,7 @@ final class ParticipantsTest extends TestCase
         $result = $this->client->voice->calls->participants->remove(
             'call_9f2ab000-0000-4000-8000-000000000002',
             id: 'call_9f2ab000-0000-4000-8000-000000000001',
-            sandbox: false,
+            sandbox: true,
             xProfileID: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
         );
 

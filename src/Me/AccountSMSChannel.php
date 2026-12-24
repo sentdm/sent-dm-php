@@ -27,7 +27,7 @@ final class AccountSMSChannel implements BaseModel
     public ?bool $configured;
 
     /**
-     * Sending phone number in E.164 format.
+     * Configured SMS number, short code or alphanumeric sender ID. Omitted when unset.
      */
     #[Optional('phone_number', nullable: true)]
     public ?string $phoneNumber;
@@ -66,7 +66,7 @@ final class AccountSMSChannel implements BaseModel
     }
 
     /**
-     * Sending phone number in E.164 format.
+     * Configured SMS number, short code or alphanumeric sender ID. Omitted when unset.
      */
     public function withPhoneNumber(?string $phoneNumber): self
     {

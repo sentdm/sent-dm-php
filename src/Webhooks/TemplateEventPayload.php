@@ -10,8 +10,7 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Body of a template status event. Delivered when a template's review outcome changes, so you can
- * react without polling.
+ * Template review, category change, quality change or deletion.
  *
  * @phpstan-type TemplateEventPayloadShape = array{
  *   status: string,
@@ -32,8 +31,7 @@ final class TemplateEventPayload implements BaseModel
     use SdkModel;
 
     /**
-     * The review status the template just reached, for example APPROVED or
-     * REJECTED.
+     * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or DELETED.
      */
     #[Required]
     public string $status;
@@ -95,8 +93,7 @@ final class TemplateEventPayload implements BaseModel
     public ?string $language;
 
     /**
-     * Why the template reached Status, when a reason was given. Populated on a
-     * rejection.
+     * Explanation when available, including rejection reasons and category or quality changes.
      */
     #[Optional(nullable: true)]
     public ?string $reason;
@@ -167,8 +164,7 @@ final class TemplateEventPayload implements BaseModel
     }
 
     /**
-     * The review status the template just reached, for example APPROVED or
-     * REJECTED.
+     * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or DELETED.
      */
     public function withStatus(string $status): self
     {
@@ -265,8 +261,7 @@ final class TemplateEventPayload implements BaseModel
     }
 
     /**
-     * Why the template reached Status, when a reason was given. Populated on a
-     * rejection.
+     * Explanation when available, including rejection reasons and category or quality changes.
      */
     public function withReason(?string $reason): self
     {

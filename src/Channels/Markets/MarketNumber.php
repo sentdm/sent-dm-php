@@ -35,7 +35,7 @@ final class MarketNumber implements BaseModel
     public ?string $campaignID;
 
     /**
-     * The sender row's UUID, usable in agent channels.sender_ids; null while still owed.
+     * Sender UUID for agent channels.sender_ids. Omitted while assignment is pending.
      */
     #[Optional('sender_id', nullable: true)]
     public ?string $senderID;
@@ -108,7 +108,7 @@ final class MarketNumber implements BaseModel
     }
 
     /**
-     * The sender row's UUID, usable in agent channels.sender_ids; null while still owed.
+     * Sender UUID for agent channels.sender_ids. Omitted while assignment is pending.
      */
     public function withSenderID(?string $senderID): self
     {

@@ -41,7 +41,33 @@ final class VoiceTest extends TestCase
             $this->markTestSkipped('Mock server tests are disabled');
         }
 
-        $result = $this->client->channels->voice->create();
+        $result = $this->client->channels->voice->create(
+            body: ['callbackURL' => 'https://example.com/voice']
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(APIResponseOfVoiceNumberCreated::class, $result);
+    }
+
+    #[Test]
+    public function testCreateWithOptionalParams(): void
+    {
+        if (UnsupportedMockTests::$skip) {
+            $this->markTestSkipped('Mock server tests are disabled');
+        }
+
+        $result = $this->client->channels->voice->create(
+            body: [
+                'sandbox' => true,
+                'callbackURL' => 'https://example.com/voice',
+                'agentID' => null,
+                'areaCode' => null,
+                'defaultForAppCalls' => false,
+                'number' => '+12125550100',
+            ],
+            idempotencyKey: 'req_abc123_retry1',
+            xProfileID: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+        );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(APIResponseOfVoiceNumberCreated::class, $result);

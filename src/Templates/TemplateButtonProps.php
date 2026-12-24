@@ -10,6 +10,8 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
+ * Except for OTP, include text. QUICK_REPLY needs quickReplyType, PHONE_NUMBER needs countryCode and phoneNumber, COPY_CODE needs offerCode, VOICE_CALL needs activeFor, and URL needs urlType and url. A dynamic URL needs one trailing variable.
+ *
  * @phpstan-import-type TemplateVariableShape from \SentDm\Templates\TemplateVariable
  *
  * @phpstan-type TemplateButtonPropsShape = array{
@@ -45,6 +47,9 @@ final class TemplateButtonProps implements BaseModel
     #[Required]
     public string $phoneNumber;
 
+    /**
+     * For QUICK_REPLY, use custom or pre-configured.
+     */
     #[Required]
     public string $quickReplyType;
 
@@ -64,9 +69,15 @@ final class TemplateButtonProps implements BaseModel
     #[Required]
     public string $text;
 
+    /**
+     * An HTTP or HTTPS address. Static URLs have no variables. A dynamic URL ends in its single variable placeholder.
+     */
     #[Required]
     public string $url;
 
+    /**
+     * For URL, use static or dynamic.
+     */
     #[Required]
     public string $urlType;
 
@@ -204,6 +215,9 @@ final class TemplateButtonProps implements BaseModel
         return $self;
     }
 
+    /**
+     * For QUICK_REPLY, use custom or pre-configured.
+     */
     public function withQuickReplyType(string $quickReplyType): self
     {
         $self = clone $this;
@@ -233,6 +247,9 @@ final class TemplateButtonProps implements BaseModel
         return $self;
     }
 
+    /**
+     * An HTTP or HTTPS address. Static URLs have no variables. A dynamic URL ends in its single variable placeholder.
+     */
     public function withURL(string $url): self
     {
         $self = clone $this;
@@ -241,6 +258,9 @@ final class TemplateButtonProps implements BaseModel
         return $self;
     }
 
+    /**
+     * For URL, use static or dynamic.
+     */
     public function withURLType(string $urlType): self
     {
         $self = clone $this;
