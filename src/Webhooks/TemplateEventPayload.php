@@ -55,7 +55,7 @@ final class TemplateEventPayload implements BaseModel
      * OPT_IN, OPT_OUT, HELP, or OTHER for a customer-defined keyword.
      *
      * Omitted for an ordinary template, so its presence is the answer to "is this an
-     * auto-reply". Sent creates the three compliance auto-replies at signup and they go through
+     * auto-reply". Sent creates the three compliance auto-replies at onboarding and they go through
      * review like any other template, so their events arrive mixed in with the customer's own with
      * nothing else to tell them apart.
      *
@@ -205,7 +205,7 @@ final class TemplateEventPayload implements BaseModel
      * OPT_IN, OPT_OUT, HELP, or OTHER for a customer-defined keyword.
      *
      * Omitted for an ordinary template, so its presence is the answer to "is this an
-     * auto-reply". Sent creates the three compliance auto-replies at signup and they go through
+     * auto-reply". Sent creates the three compliance auto-replies at onboarding and they go through
      * review like any other template, so their events arrive mixed in with the customer's own with
      * nothing else to tell them apart.
      *
