@@ -34,7 +34,8 @@ use SentDm\Core\Contracts\BaseModel;
  * | Body | Effect |
  * | --- | --- |
  * | `"brand": { … }` | supplies or corrects the identity, and takes one of your own |
- * | `"brand": { "inherit": true }` | runs on your organization's, giving up your own |
+ * | `"brand": { "field": null }` | clears that field of your own; a field the brand must have is `400` |
+ * | `"brand": { "inherit": true }` | runs on your organization's, giving up your own: `409` once it is in review or has campaigns, `400` for an organization |
  * | `"brand": null` | the same thing, said the short way |
  * | key omitted | left exactly as it is |
  *
@@ -90,7 +91,7 @@ final class MarketUpdateParams implements BaseModel
     public string $country;
 
     /**
-     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
      */
     #[Optional]
     public ?MarketCompliance $compliance;
@@ -168,7 +169,7 @@ final class MarketUpdateParams implements BaseModel
     }
 
     /**
-     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+     * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
      *
      * @param MarketCompliance|MarketComplianceShape $compliance
      */

@@ -24,13 +24,13 @@ final class MessageRecipient implements BaseModel
     use SdkModel;
 
     /**
-     * Resolved template body for this recipient's channel, or null when the channel is auto-detected.
+     * Body preview when available. Automatic routing can show an SMS preview before the final channel is selected. Simulated recipients can omit it.
      */
     #[Optional(nullable: true)]
     public ?string $body;
 
     /**
-     * Channel this message will be sent on — sms, whatsapp — or null to auto-detect.
+     * Requested channel: sms, whatsapp, rcs or mms. Automatic routing returns sent on live requests and can be null in sandbox.
      */
     #[Optional(nullable: true)]
     public ?string $channel;
@@ -42,7 +42,7 @@ final class MessageRecipient implements BaseModel
     public ?string $messageID;
 
     /**
-     * Phone number in E.164 format.
+     * Recipient as supplied, which can omit the leading plus.
      */
     #[Optional]
     public ?string $to;
@@ -74,7 +74,7 @@ final class MessageRecipient implements BaseModel
     }
 
     /**
-     * Resolved template body for this recipient's channel, or null when the channel is auto-detected.
+     * Body preview when available. Automatic routing can show an SMS preview before the final channel is selected. Simulated recipients can omit it.
      */
     public function withBody(?string $body): self
     {
@@ -85,7 +85,7 @@ final class MessageRecipient implements BaseModel
     }
 
     /**
-     * Channel this message will be sent on — sms, whatsapp — or null to auto-detect.
+     * Requested channel: sms, whatsapp, rcs or mms. Automatic routing returns sent on live requests and can be null in sandbox.
      */
     public function withChannel(?string $channel): self
     {
@@ -107,7 +107,7 @@ final class MessageRecipient implements BaseModel
     }
 
     /**
-     * Phone number in E.164 format.
+     * Recipient as supplied, which can omit the leading plus.
      */
     public function withTo(string $to): self
     {

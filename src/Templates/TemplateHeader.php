@@ -70,15 +70,16 @@ final class TemplateHeader implements BaseModel
     public ?bool $staticResource;
 
     /**
-     * The kind of header. One of:
+     * Header kinds supported for Meta submission. Saving a draft can apply text rules to an
+     * unknown kind; submission rejects unsupported kinds. On creation, media headers require
+     * an s.dm sample in example_url or the media variable's sample. On update it is optional.
      *
      * text — up to 60 characters, at most one variable.
-     * image — png, jpg or jpeg. Needs ExampleUrl.
-     * video — mp4. Needs ExampleUrl.
-     * gif — mp4, max 3.5MB. WhatsApp renders larger files as an ordinary video. Needs
-     * ExampleUrl.
+     * image — png, jpg or jpeg.
+     * video — mp4.
+     * gif — mp4, max 3.5MB. WhatsApp renders larger files as an ordinary video.
      * document — pdf or docx; only the first page is shown as a thumbnail, so pdf is the
-     * practical choice. Needs ExampleUrl.
+     * practical choice.
      * location — a map pin, supplied through Location.
      *
      * Kept lowercase because MetaToTemplateConverter writes Meta's format
@@ -88,7 +89,7 @@ final class TemplateHeader implements BaseModel
     public ?string $type;
 
     /**
-     * List of variables used in the header template.
+     * A text header accepts one variable. A location header can contain four.
      *
      * @var list<TemplateVariable>|null $variables
      */
@@ -207,15 +208,16 @@ final class TemplateHeader implements BaseModel
     }
 
     /**
-     * The kind of header. One of:
+     * Header kinds supported for Meta submission. Saving a draft can apply text rules to an
+     * unknown kind; submission rejects unsupported kinds. On creation, media headers require
+     * an s.dm sample in example_url or the media variable's sample. On update it is optional.
      *
      * text — up to 60 characters, at most one variable.
-     * image — png, jpg or jpeg. Needs ExampleUrl.
-     * video — mp4. Needs ExampleUrl.
-     * gif — mp4, max 3.5MB. WhatsApp renders larger files as an ordinary video. Needs
-     * ExampleUrl.
+     * image — png, jpg or jpeg.
+     * video — mp4.
+     * gif — mp4, max 3.5MB. WhatsApp renders larger files as an ordinary video.
      * document — pdf or docx; only the first page is shown as a thumbnail, so pdf is the
-     * practical choice. Needs ExampleUrl.
+     * practical choice.
      * location — a map pin, supplied through Location.
      *
      * Kept lowercase because MetaToTemplateConverter writes Meta's format
@@ -230,7 +232,7 @@ final class TemplateHeader implements BaseModel
     }
 
     /**
-     * List of variables used in the header template.
+     * A text header accepts one variable. A location header can contain four.
      *
      * @param list<TemplateVariable|TemplateVariableShape>|null $variables
      */
