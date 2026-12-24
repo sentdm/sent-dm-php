@@ -11,7 +11,7 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+ * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
  *
  * @phpstan-import-type BrandShape from \SentDm\Channels\SMS\MarketCompliance\Brand
  * @phpstan-import-type CampaignShape from \SentDm\Channels\SMS\MarketCompliance\Campaign

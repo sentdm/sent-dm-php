@@ -177,16 +177,14 @@ final class SenderProfilesService implements SenderProfilesContract
      * Further markets are added through POST /v3/channels/sms with x-profile-id, and a read returns
      * them all as a list. Create stays singular permanently rather than being a list that accepts one entry:
      * the constraint is in the type, and there is no later widening to break the contract.
-     * @param MarketCompliance|MarketComplianceShape $compliance Body param: The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+     * @param MarketCompliance|MarketComplianceShape $compliance Body param: The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
      * @param string|null $description Body param
      * @param string $name Body param: Display name for the profile. Required.
      * @param string|null $notifications Body param: Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
      * ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the Organization default.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $shortName Body param: Short name, which is also the SMS sender id — required. 3–11 characters of letters, numbers and
-     * spaces, with at least one letter.
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $shortName Body param: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one letter.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -238,7 +236,7 @@ final class SenderProfilesService implements SenderProfilesContract
      *
      * `compliance.brand.vetting` is the brand's external vetting at The Campaign Registry, read-only: `score` (0-100, the figure US carriers set 10DLC throughput by), `status` (`PENDING`, `UNSCORE`, `ACTIVE`, `FAILED` or `EXPIRED`; carriers read the score of an `ACTIVE` vet only), `vetted_at` and `expires_at`. It is `null` while no vetting record is held for the brand, and `score` is `null` for a vet that has none yet. A profile on your organization's brand reads your organization's vetting.
      *
-     * **There is no `campaigns` array.** Brand, campaign, and compliance documents are reported at the profile root in `compliance`. A profile running on your organization's campaign is asked for none of the campaign fields, so `compliance.campaign` carries `{ "inherit": true }` with no campaign data.
+     * Read the brand, documents and `campaigns` array under the profile's `compliance` object. Inherited campaigns can include a description, message flow and use cases from the organization.
      *
      * `api_key` is **never** returned here. It is shown once, by create.
      *
@@ -266,9 +264,7 @@ final class SenderProfilesService implements SenderProfilesContract
      *
      * **Only those.** A profile's identity, its markets and its compliance each have a sub-resource of their own, because each has its own validation and its own external consequences — a brand change may need re-registering, a market change provisions a sender. Folding them in here would give those fields two writers and no way to say which one wins.
      *
-     * Omitting a field leaves it alone; sending `null` clears it. Those are different requests, so `{}` changes nothing and is refused rather than silently accepted — a caller who misspelt every field would otherwise get a `200` and an unchanged profile.
-     *
-     * `name` and `short_name` cannot be cleared: `short_name` is the SMS sender id, so a supplied value must be 3–11 characters of letters, numbers and spaces with at least one letter.
+     * Supply at least one change. Omitted fields keep their values. Only `description` can be cleared with `null`. A supplied `name` must be nonblank and at most 200 characters. `notifications` cannot be cleared. `short_name` is the SMS sender ID, so a supplied value must be 3–11 characters of letters, numbers and spaces with at least one letter.
      *
      * Returns the profile as `GET /v3/sender-profiles/{id}` would, so the result of the change needs no second call to see.
      *
@@ -277,10 +273,9 @@ final class SenderProfilesService implements SenderProfilesContract
      * @param string $name Body param
      * @param string|null $notifications Body param: Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
      * ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be one of those.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string|null $shortName Body param
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string|null $shortName Body param: SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one letter.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -353,7 +348,9 @@ final class SenderProfilesService implements SenderProfilesContract
      *
      * ## What it releases
      *
-     * Anything the profile still held goes with it. A **phone number** returns to our inventory and can be given to whoever asks next — it does not stay reserved for you, and getting the same number back afterwards is not something we can promise. A **WhatsApp account of its own** is deregistered from Meta. Its routing rules stop being used, so nothing sends through the profile after this call.
+     * Resource cleanup is best effort. Released numbers can be reassigned. A number can stay assigned if cleanup fails. WhatsApp deregistration at Meta is attempted only for the last live account using the number and can fail independently.
+     *
+     * To simulate deletion, send `sandbox: true` in a JSON body or use `?sandbox=true`. True in either place checks profile ownership and skips deletion and cleanup. A successful simulation returns `204` with `X-Sandbox: true`. Omit both for a live deletion.
      *
      * A profile that only inherits from its organization holds nothing of its own and releases nothing.
      *
@@ -362,16 +359,20 @@ final class SenderProfilesService implements SenderProfilesContract
      * A number the profile holds that your **WhatsApp Business Account still carries** refuses the delete with a `409 CONFLICT_012`, and nothing is deleted: it would return to our shared inventory while Meta still routes WhatsApp to it, and the next customer given it could not register it at all. Only you can take it off the account — deregister **and** delete it in WhatsApp Manager, then try again. A `409 CONFLICT_013` means we could not read the account, so we cannot tell either way.
      *
      * @param string $id identifier of the profile
+     * @param bool $sandbox Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function delete(
         string $id,
-        RequestOptions|array|null $requestOptions = null
+        ?bool $sandbox = null,
+        RequestOptions|array|null $requestOptions = null,
     ): mixed {
+        $params = Util::removeNulls(['sandbox' => $sandbox]);
+
         // @phpstan-ignore-next-line argument.type
-        $response = $this->raw->delete($id, requestOptions: $requestOptions);
+        $response = $this->raw->delete($id, params: $params, requestOptions: $requestOptions);
 
         return $response->parse();
     }

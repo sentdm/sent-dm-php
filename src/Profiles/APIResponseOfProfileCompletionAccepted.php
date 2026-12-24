@@ -31,7 +31,7 @@ final class APIResponseOfProfileCompletionAccepted implements BaseModel
 
     /**
      * Response acknowledging that profile completion has been accepted and started in the background.
-     * The provided webhook URL will be called when processing finishes.
+     * Live setup attempts to report its outcome to the supplied webhook URL. Sandbox sends no callback.
      */
     #[Optional(nullable: true)]
     public ?ProfileCompletionAccepted $data;
@@ -86,7 +86,7 @@ final class APIResponseOfProfileCompletionAccepted implements BaseModel
 
     /**
      * Response acknowledging that profile completion has been accepted and started in the background.
-     * The provided webhook URL will be called when processing finishes.
+     * Live setup attempts to report its outcome to the supplied webhook URL. Sandbox sends no callback.
      *
      * @param ProfileCompletionAccepted|ProfileCompletionAcceptedShape|null $data
      */

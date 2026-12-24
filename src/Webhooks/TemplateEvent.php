@@ -43,14 +43,15 @@ final class TemplateEvent implements BaseModel
     public ?string $field;
 
     /**
-     * Body of a template status event. Delivered when a template's review outcome changes, so you can
-     * react without polling.
+     * Template review, category change, quality change or deletion.
      */
     #[Optional(nullable: true)]
     public ?TemplateEventPayload $payload;
 
     /**
-     * The event-specific body.
+     * Groups every delivery that came from one action, so a subscriber can batch without the feed
+     * having to send an aggregate event that averages several states. Omitted on families that do
+     * not set it.
      */
     #[Optional('request_id', nullable: true)]
     public ?string $requestID;
@@ -119,8 +120,7 @@ final class TemplateEvent implements BaseModel
     }
 
     /**
-     * Body of a template status event. Delivered when a template's review outcome changes, so you can
-     * react without polling.
+     * Template review, category change, quality change or deletion.
      *
      * @param TemplateEventPayload|TemplateEventPayloadShape|null $payload
      */
@@ -133,7 +133,9 @@ final class TemplateEvent implements BaseModel
     }
 
     /**
-     * The event-specific body.
+     * Groups every delivery that came from one action, so a subscriber can batch without the feed
+     * having to send an aggregate event that averages several states. Omitted on families that do
+     * not set it.
      */
     public function withRequestID(?string $requestID): self
     {

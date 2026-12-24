@@ -87,7 +87,7 @@ final class ChannelsService implements ChannelsContract
      *
      * Send `x-profile-id` with an organization key to read one of your profiles' channels.
      *
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

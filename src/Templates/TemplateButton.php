@@ -26,13 +26,13 @@ final class TemplateButton implements BaseModel
     use SdkModel;
 
     /**
-     * Properties specific to the button type.
+     * Except for OTP, include text. QUICK_REPLY needs quickReplyType, PHONE_NUMBER needs countryCode and phoneNumber, COPY_CODE needs offerCode, VOICE_CALL needs activeFor, and URL needs urlType and url. A dynamic URL needs one trailing variable.
      */
     #[Required]
     public TemplateButtonProps $props;
 
     /**
-     * The type of button (e.g., QUICK_REPLY, URL, PHONE_NUMBER, VOICE_CALL, COPY_CODE).
+     * Use QUICK_REPLY, URL, VOICE_CALL, PHONE_NUMBER, COPY_CODE or OTP. Button types are case-sensitive.
      */
     #[Required]
     public string $type;
@@ -90,7 +90,7 @@ final class TemplateButton implements BaseModel
     }
 
     /**
-     * Properties specific to the button type.
+     * Except for OTP, include text. QUICK_REPLY needs quickReplyType, PHONE_NUMBER needs countryCode and phoneNumber, COPY_CODE needs offerCode, VOICE_CALL needs activeFor, and URL needs urlType and url. A dynamic URL needs one trailing variable.
      *
      * @param TemplateButtonProps|TemplateButtonPropsShape $props
      */
@@ -103,7 +103,7 @@ final class TemplateButton implements BaseModel
     }
 
     /**
-     * The type of button (e.g., QUICK_REPLY, URL, PHONE_NUMBER, VOICE_CALL, COPY_CODE).
+     * Use QUICK_REPLY, URL, VOICE_CALL, PHONE_NUMBER, COPY_CODE or OTP. Button types are case-sensitive.
      */
     public function withType(string $type): self
     {

@@ -8,11 +8,18 @@ use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
+use SentDm\Templates\Template\ChannelDefinition;
+use SentDm\Templates\Template\Definition\StlMessage;
+use SentDm\Templates\Template\Pending;
 
 /**
  * Template response for v3 API.
  *
- * @phpstan-import-type TemplateDefinitionShape from \SentDm\Templates\TemplateDefinition
+ * @phpstan-import-type ChannelDefinitionVariants from \SentDm\Templates\Template\ChannelDefinition
+ * @phpstan-import-type DefinitionVariants from \SentDm\Templates\Template\Definition
+ * @phpstan-import-type ChannelDefinitionShape from \SentDm\Templates\Template\ChannelDefinition
+ * @phpstan-import-type DefinitionShape from \SentDm\Templates\Template\Definition
+ * @phpstan-import-type PendingShape from \SentDm\Templates\Template\Pending
  *
  * @phpstan-type TemplateShape = array{
  *   customerID: string,
@@ -22,16 +29,20 @@ use SentDm\Core\Contracts\BaseModel;
  *   autoReplyNumberType?: string|null,
  *   autoReplySender?: string|null,
  *   category?: string|null,
+ *   channelDefinitions?: array<string,ChannelDefinitionShape>|null,
  *   channels?: list<string>|null,
+ *   contentFormat?: string|null,
  *   createdAt?: \DateTimeInterface|null,
- *   definition?: null|TemplateDefinition|TemplateDefinitionShape,
+ *   definition?: DefinitionShape|null,
  *   isPublished?: bool|null,
  *   language?: string|null,
  *   name?: string|null,
+ *   pending?: null|Pending|PendingShape,
  *   slug?: string|null,
  *   status?: string|null,
  *   updatedAt?: \DateTimeInterface|null,
  *   variables?: list<string>|null,
+ *   version?: int|null,
  * }
  */
 final class Template implements BaseModel
@@ -89,6 +100,20 @@ final class Template implements BaseModel
     public ?string $category;
 
     /**
+     * For a template written as content (STL): the content each channel sends in place of definition, by
+     * channel (sms, mms, whatsapp, rcs). A channel not listed sends definition.
+     * Omitted for every other template.
+     *
+     * @var array<string,ChannelDefinitionVariants>|null $channelDefinitions
+     */
+    #[Optional(
+        'channel_definitions',
+        map: ChannelDefinition::class,
+        nullable: true
+    )]
+    public ?array $channelDefinitions;
+
+    /**
      * The channels this template's definition can render on, in canonical order: sms,
      * whatsapp, rcs, mms.
      *
@@ -109,16 +134,25 @@ final class Template implements BaseModel
     public ?array $channels;
 
     /**
+     * legacy for a template with a definition, or content for one written as content (STL).
+     */
+    #[Optional('content_format')]
+    public ?string $contentFormat;
+
+    /**
      * When the template was created.
      */
     #[Optional('created_at')]
     public ?\DateTimeInterface $createdAt;
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons.
+     * The template's content per channel, in the shape a create or an update takes, so a caller can
+     * read what the template says before it sends it.
+     *
+     * @var DefinitionVariants|null $definition
      */
     #[Optional(nullable: true)]
-    public ?TemplateDefinition $definition;
+    public TemplateDefinition|StlMessage|null $definition;
 
     /**
      * Whether the template is published and active.
@@ -139,6 +173,12 @@ final class Template implements BaseModel
     public ?string $name;
 
     /**
+     * An edit of a template that is not what the template sends yet.
+     */
+    #[Optional(nullable: true)]
+    public ?Pending $pending;
+
+    /**
      * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug on
      * POST /v3/messages). Given at creation from the name and never changed.
      */
@@ -146,8 +186,12 @@ final class Template implements BaseModel
     public ?string $slug;
 
     /**
-     * Template status: DRAFT, PENDING, APPROVED, REJECTED. A template created with
+     * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
      * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+     *
+     * Describes what the template sends, as do channels and variables: while an edit of an approved
+     * template is in review, or after it was rejected, the template stays APPROVED and keeps sending its approved
+     * content, and the edit is described by pending.
      */
     #[Optional]
     public ?string $status;
@@ -165,6 +209,13 @@ final class Template implements BaseModel
      */
     #[Optional(list: 'string', nullable: true)]
     public ?array $variables;
+
+    /**
+     * For a template written as content (STL): the number of the version definition shows, the one the template
+     * sends or the one asked for with ?version=. Absent for a legacy template, and while no version is sent.
+     */
+    #[Optional(nullable: true)]
+    public ?int $version;
 
     /**
      * `new Template()` is missing required properties by the API.
@@ -190,8 +241,10 @@ final class Template implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param array<string,ChannelDefinitionShape>|null $channelDefinitions
      * @param list<string>|null $channels
-     * @param TemplateDefinition|TemplateDefinitionShape|null $definition
+     * @param DefinitionShape|null $definition
+     * @param Pending|PendingShape|null $pending
      * @param list<string>|null $variables
      */
     public static function with(
@@ -202,16 +255,20 @@ final class Template implements BaseModel
         ?string $autoReplyNumberType = null,
         ?string $autoReplySender = null,
         ?string $category = null,
+        ?array $channelDefinitions = null,
         ?array $channels = null,
+        ?string $contentFormat = null,
         ?\DateTimeInterface $createdAt = null,
-        TemplateDefinition|array|null $definition = null,
+        TemplateDefinition|array|StlMessage|null $definition = null,
         ?bool $isPublished = null,
         ?string $language = null,
         ?string $name = null,
+        Pending|array|null $pending = null,
         ?string $slug = null,
         ?string $status = null,
         ?\DateTimeInterface $updatedAt = null,
         ?array $variables = null,
+        ?int $version = null,
     ): self {
         $self = new self;
 
@@ -223,16 +280,20 @@ final class Template implements BaseModel
         null !== $autoReplyNumberType && $self['autoReplyNumberType'] = $autoReplyNumberType;
         null !== $autoReplySender && $self['autoReplySender'] = $autoReplySender;
         null !== $category && $self['category'] = $category;
+        null !== $channelDefinitions && $self['channelDefinitions'] = $channelDefinitions;
         null !== $channels && $self['channels'] = $channels;
+        null !== $contentFormat && $self['contentFormat'] = $contentFormat;
         null !== $createdAt && $self['createdAt'] = $createdAt;
         null !== $definition && $self['definition'] = $definition;
         null !== $isPublished && $self['isPublished'] = $isPublished;
         null !== $language && $self['language'] = $language;
         null !== $name && $self['name'] = $name;
+        null !== $pending && $self['pending'] = $pending;
         null !== $slug && $self['slug'] = $slug;
         null !== $status && $self['status'] = $status;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
         null !== $variables && $self['variables'] = $variables;
+        null !== $version && $self['version'] = $version;
 
         return $self;
     }
@@ -322,6 +383,21 @@ final class Template implements BaseModel
     }
 
     /**
+     * For a template written as content (STL): the content each channel sends in place of definition, by
+     * channel (sms, mms, whatsapp, rcs). A channel not listed sends definition.
+     * Omitted for every other template.
+     *
+     * @param array<string,ChannelDefinitionShape>|null $channelDefinitions
+     */
+    public function withChannelDefinitions(?array $channelDefinitions): self
+    {
+        $self = clone $this;
+        $self['channelDefinitions'] = $channelDefinitions;
+
+        return $self;
+    }
+
+    /**
      * The channels this template's definition can render on, in canonical order: sms,
      * whatsapp, rcs, mms.
      *
@@ -347,6 +423,17 @@ final class Template implements BaseModel
     }
 
     /**
+     * legacy for a template with a definition, or content for one written as content (STL).
+     */
+    public function withContentFormat(string $contentFormat): self
+    {
+        $self = clone $this;
+        $self['contentFormat'] = $contentFormat;
+
+        return $self;
+    }
+
+    /**
      * When the template was created.
      */
     public function withCreatedAt(\DateTimeInterface $createdAt): self
@@ -358,12 +445,13 @@ final class Template implements BaseModel
     }
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons.
+     * The template's content per channel, in the shape a create or an update takes, so a caller can
+     * read what the template says before it sends it.
      *
-     * @param TemplateDefinition|TemplateDefinitionShape|null $definition
+     * @param DefinitionShape|null $definition
      */
     public function withDefinition(
-        TemplateDefinition|array|null $definition
+        TemplateDefinition|array|StlMessage|null $definition
     ): self {
         $self = clone $this;
         $self['definition'] = $definition;
@@ -405,6 +493,19 @@ final class Template implements BaseModel
     }
 
     /**
+     * An edit of a template that is not what the template sends yet.
+     *
+     * @param Pending|PendingShape|null $pending
+     */
+    public function withPending(Pending|array|null $pending): self
+    {
+        $self = clone $this;
+        $self['pending'] = $pending;
+
+        return $self;
+    }
+
+    /**
      * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug on
      * POST /v3/messages). Given at creation from the name and never changed.
      */
@@ -417,8 +518,12 @@ final class Template implements BaseModel
     }
 
     /**
-     * Template status: DRAFT, PENDING, APPROVED, REJECTED. A template created with
+     * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
      * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+     *
+     * Describes what the template sends, as do channels and variables: while an edit of an approved
+     * template is in review, or after it was rejected, the template stays APPROVED and keeps sending its approved
+     * content, and the edit is described by pending.
      */
     public function withStatus(string $status): self
     {
@@ -448,6 +553,18 @@ final class Template implements BaseModel
     {
         $self = clone $this;
         $self['variables'] = $variables;
+
+        return $self;
+    }
+
+    /**
+     * For a template written as content (STL): the number of the version definition shows, the one the template
+     * sends or the one asked for with ?version=. Absent for a legacy template, and while no version is sent.
+     */
+    public function withVersion(?int $version): self
+    {
+        $self = clone $this;
+        $self['version'] = $version;
 
         return $self;
     }

@@ -35,7 +35,7 @@ final class VoiceAgentLimitsSpec implements BaseModel
     public ?int $maxCallSeconds;
 
     /**
-     * How many calls the agent may have going at once, from 1. Default 10.
+     * Maximum: the lower of the account and server caps, at least one. Defaults to 10 or that maximum if smaller. PATCH can retain an existing value above a reduced cap.
      */
     #[Optional('max_concurrent_calls', nullable: true)]
     public ?int $maxConcurrentCalls;
@@ -91,7 +91,7 @@ final class VoiceAgentLimitsSpec implements BaseModel
     }
 
     /**
-     * How many calls the agent may have going at once, from 1. Default 10.
+     * Maximum: the lower of the account and server caps, at least one. Defaults to 10 or that maximum if smaller. PATCH can retain an existing value above a reduced cap.
      */
     public function withMaxConcurrentCalls(?int $maxConcurrentCalls): self
     {
