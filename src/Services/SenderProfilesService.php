@@ -102,12 +102,13 @@ final class SenderProfilesService implements SenderProfilesContract
      *
      * Send `application/json` for everything except a market that pre-registers a sender with supporting documents. For those, send `multipart/form-data` instead: put this entire document — unchanged — in a single field named `profile`, and attach each file under a field named after the compliance key it satisfies. Individual form fields per property are not read; the payload is always the one `profile` field.
      *
-     * A pre-registration market has no `brand` and no `campaign` — those are asked for only where a regime registers one — so its `compliance` carries nothing at all, and the documents are the request:
+     * A pre-registration market has no `brand` and no `campaign` — those are asked for only where a regime registers one — so its `compliance` carries nothing at all, and the documents are the request. Use synthetic files. The example simulates creation. Only set sandbox to false after approving a live registration.
      *
      * ```bash
      * curl -X POST https://api.sent.dm/v3/sender-profiles \
      *   -H 'x-api-key: YOUR_SECRET_TOKEN' \
      *   -F 'profile={
+     *         "sandbox": true,
      *         "name": "Example Retail",
      *         "short_name": "EXAMPLE",
      *         "channels": {

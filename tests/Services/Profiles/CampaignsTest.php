@@ -215,7 +215,7 @@ final class CampaignsTest extends TestCase
         $result = $this->client->profiles->campaigns->delete(
             'b2c3d4e5-f6a7-8901-bcde-f12345678901',
             profileID: '770e8400-e29b-41d4-a716-446655440002',
-            sandbox: false,
+            sandbox: true,
             xProfileID: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
         );
 

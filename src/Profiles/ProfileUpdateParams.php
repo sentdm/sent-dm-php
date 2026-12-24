@@ -12,7 +12,7 @@ use SentDm\Core\Contracts\BaseModel;
 /**
  * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
  *
- * Updates a profile's configuration and settings. Requires admin role in the organization. Only provided fields will be updated (partial update).
+ * Updates a profile's configuration and settings. Requires admin role in the organization: a signed-in admin, or an API key issued with the admin role. Only provided fields will be updated (partial update).
  *
  * ## Brand Management
  *

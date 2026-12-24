@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SentDm\Messages;
 
-use SentDm\Core\Attributes\Optional;
+use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
@@ -12,10 +12,7 @@ use SentDm\Core\Contracts\BaseModel;
  * What one recipient of a send got, as the API reports it.
  *
  * @phpstan-type MessageRecipientShape = array{
- *   body?: string|null,
- *   channel?: string|null,
- *   messageID?: string|null,
- *   to?: string|null,
+ *   body: string|null, channel: string|null, messageID: string, to: string
  * }
  */
 final class MessageRecipient implements BaseModel
@@ -26,27 +23,45 @@ final class MessageRecipient implements BaseModel
     /**
      * Resolved template body for this recipient's channel, or null when the channel is auto-detected.
      */
-    #[Optional(nullable: true)]
+    #[Required]
     public ?string $body;
 
     /**
      * Channel this message will be sent on — sms, whatsapp — or null to auto-detect.
      */
-    #[Optional(nullable: true)]
+    #[Required]
     public ?string $channel;
 
     /**
      * Identifier for tracking this recipient's message.
      */
-    #[Optional('message_id')]
-    public ?string $messageID;
+    #[Required('message_id')]
+    public string $messageID;
 
     /**
      * Phone number in E.164 format.
      */
-    #[Optional]
-    public ?string $to;
+    #[Required]
+    public string $to;
 
+    /**
+     * `new MessageRecipient()` is missing required properties by the API.
+     *
+     * To enforce required parameters use
+     * ```
+     * MessageRecipient::with(body: ..., channel: ..., messageID: ..., to: ...)
+     * ```
+     *
+     * Otherwise ensure the following setters are called
+     *
+     * ```
+     * (new MessageRecipient)
+     *   ->withBody(...)
+     *   ->withChannel(...)
+     *   ->withMessageID(...)
+     *   ->withTo(...)
+     * ```
+     */
     public function __construct()
     {
         $this->initialize();
@@ -58,17 +73,17 @@ final class MessageRecipient implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      */
     public static function with(
-        ?string $body = null,
-        ?string $channel = null,
-        ?string $messageID = null,
-        ?string $to = null,
+        ?string $body,
+        ?string $channel,
+        string $messageID,
+        string $to
     ): self {
         $self = new self;
 
-        null !== $body && $self['body'] = $body;
-        null !== $channel && $self['channel'] = $channel;
-        null !== $messageID && $self['messageID'] = $messageID;
-        null !== $to && $self['to'] = $to;
+        $self['body'] = $body;
+        $self['channel'] = $channel;
+        $self['messageID'] = $messageID;
+        $self['to'] = $to;
 
         return $self;
     }
