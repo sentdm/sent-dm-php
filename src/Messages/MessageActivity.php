@@ -11,8 +11,7 @@ use SentDm\Core\Contracts\BaseModel;
 /**
  * A single message activity event for v3 API.
  *
- * The activity list mixes statuses, so unlike a message it is one shape rather than two: a SCHEDULED
- * entry carries scheduled_at, and every other entry has no such key.
+ * SCHEDULED and CANCELLED can carry scheduled_at.
  *
  * @phpstan-type MessageActivityShape = array{
  *   activeContactPrice?: string|null,
@@ -32,7 +31,7 @@ final class MessageActivity implements BaseModel
     use SdkModel;
 
     /**
-     * Active contact markup applied on top of the channel cost, formatted to 4 decimal places.
+     * Total active contact markup for the message, repeated on each activity to four decimal places.
      */
     #[Optional('active_contact_price', nullable: true)]
     public ?string $activeContactPrice;
@@ -50,7 +49,7 @@ final class MessageActivity implements BaseModel
     public ?string $from;
 
     /**
-     * Channel cost for this activity (e.g., SMS/WhatsApp provider cost), formatted to 4 decimal places.
+     * Total channel cost for the message, repeated on each activity to four decimal places.
      */
     #[Optional(nullable: true)]
     public ?string $price;
@@ -72,17 +71,14 @@ final class MessageActivity implements BaseModel
     public ?string $reasonCode;
 
     /**
-     * SCHEDULED and CANCELLED activities only, in UTC: on a SCHEDULED entry, when the held
-     * message will be released for delivery; on a CANCELLED entry, the instant that was called off. Same
-     * wire name as on the send response, the message and the webhook. Omitted on every other activity. A message
-     * that quiet hours moved at release has two SCHEDULED entries, each carrying the instant as it stood at
-     * that moment.
+     * Due time in UTC on SCHEDULED or the time called off on CANCELLED. If quiet hours move the hold,
+     * the timeline returns only the later SCHEDULED entry.
      */
     #[Optional('scheduled_at', nullable: true)]
     public ?\DateTimeInterface $scheduledAt;
 
     /**
-     * Activity status. Outbound: QUEUED, PROCESSED, ROUTED, SCHEDULED, SENT, DELIVERED, READ, FAILED.
+     * Activity status. Outbound: QUEUED, PROCESSED, ROUTED, SCHEDULED, SENT, DELIVERED, READ, FAILED, CANCELLED, FILTERED, BLOCKED.
      * Inbound (from contact): RECEIVED (terminal).
      */
     #[Optional]
@@ -131,7 +127,7 @@ final class MessageActivity implements BaseModel
     }
 
     /**
-     * Active contact markup applied on top of the channel cost, formatted to 4 decimal places.
+     * Total active contact markup for the message, repeated on each activity to four decimal places.
      */
     public function withActiveContactPrice(?string $activeContactPrice): self
     {
@@ -164,7 +160,7 @@ final class MessageActivity implements BaseModel
     }
 
     /**
-     * Channel cost for this activity (e.g., SMS/WhatsApp provider cost), formatted to 4 decimal places.
+     * Total channel cost for the message, repeated on each activity to four decimal places.
      */
     public function withPrice(?string $price): self
     {
@@ -201,11 +197,8 @@ final class MessageActivity implements BaseModel
     }
 
     /**
-     * SCHEDULED and CANCELLED activities only, in UTC: on a SCHEDULED entry, when the held
-     * message will be released for delivery; on a CANCELLED entry, the instant that was called off. Same
-     * wire name as on the send response, the message and the webhook. Omitted on every other activity. A message
-     * that quiet hours moved at release has two SCHEDULED entries, each carrying the instant as it stood at
-     * that moment.
+     * Due time in UTC on SCHEDULED or the time called off on CANCELLED. If quiet hours move the hold,
+     * the timeline returns only the later SCHEDULED entry.
      */
     public function withScheduledAt(?\DateTimeInterface $scheduledAt): self
     {
@@ -216,7 +209,7 @@ final class MessageActivity implements BaseModel
     }
 
     /**
-     * Activity status. Outbound: QUEUED, PROCESSED, ROUTED, SCHEDULED, SENT, DELIVERED, READ, FAILED.
+     * Activity status. Outbound: QUEUED, PROCESSED, ROUTED, SCHEDULED, SENT, DELIVERED, READ, FAILED, CANCELLED, FILTERED, BLOCKED.
      * Inbound (from contact): RECEIVED (terminal).
      */
     public function withStatus(string $status): self

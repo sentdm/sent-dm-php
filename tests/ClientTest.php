@@ -32,7 +32,14 @@ class ClientTest extends TestCase
             requestOptions: ['transporter' => $transporter],
         );
 
-        $client->messages->send();
+        $client->messages->send(
+            body: [
+                'template' => [
+                    'id' => '7ba7b820-9dad-11d1-80b4-00c04fd430c8',
+                    'parameters' => ['name' => 'John Doe', 'order_id' => '12345'],
+                ],
+            ],
+        );
 
         $this->assertNotFalse($requested = $transporter->getRequests()[0] ?? false);
 

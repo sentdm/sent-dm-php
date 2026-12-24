@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SentDm\Messages;
 
 use SentDm\Core\Attributes\Optional;
+use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 use SentDm\Webhooks\APIMeta;
@@ -14,14 +15,14 @@ use SentDm\Webhooks\ErrorDetail;
  * Standard API response envelope for all v3 endpoints.
  *
  * @phpstan-import-type MessageSendResultShape from \SentDm\Messages\MessageSendResult
- * @phpstan-import-type ErrorDetailShape from \SentDm\Webhooks\ErrorDetail
  * @phpstan-import-type APIMetaShape from \SentDm\Webhooks\APIMeta
+ * @phpstan-import-type ErrorDetailShape from \SentDm\Webhooks\ErrorDetail
  *
  * @phpstan-type MessageSendResponseShape = array{
- *   data?: null|MessageSendResult|MessageSendResultShape,
+ *   data: MessageSendResult|MessageSendResultShape,
+ *   meta: APIMeta|APIMetaShape,
+ *   success: bool,
  *   error?: null|ErrorDetail|ErrorDetailShape,
- *   meta?: null|APIMeta|APIMetaShape,
- *   success?: bool|null,
  * }
  */
 final class MessageSendResponse implements BaseModel
@@ -42,8 +43,20 @@ final class MessageSendResponse implements BaseModel
      * scheduled_at is a ScheduledSendMessageResponse, and the endpoint decides which of the two to
      * answer with. From always returns this type.
      */
-    #[Optional(nullable: true)]
-    public ?MessageSendResult $data;
+    #[Required]
+    public MessageSendResult $data;
+
+    /**
+     * Request and response metadata.
+     */
+    #[Required]
+    public APIMeta $meta;
+
+    /**
+     * Indicates whether the request was successful.
+     */
+    #[Required]
+    public bool $success;
 
     /**
      * Error information.
@@ -52,17 +65,19 @@ final class MessageSendResponse implements BaseModel
     public ?ErrorDetail $error;
 
     /**
-     * Request and response metadata.
+     * `new MessageSendResponse()` is missing required properties by the API.
+     *
+     * To enforce required parameters use
+     * ```
+     * MessageSendResponse::with(data: ..., meta: ..., success: ...)
+     * ```
+     *
+     * Otherwise ensure the following setters are called
+     *
+     * ```
+     * (new MessageSendResponse)->withData(...)->withMeta(...)->withSuccess(...)
+     * ```
      */
-    #[Optional]
-    public ?APIMeta $meta;
-
-    /**
-     * Indicates whether the request was successful.
-     */
-    #[Optional]
-    public ?bool $success;
-
     public function __construct()
     {
         $this->initialize();
@@ -73,22 +88,23 @@ final class MessageSendResponse implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param MessageSendResult|MessageSendResultShape|null $data
+     * @param MessageSendResult|MessageSendResultShape $data
+     * @param APIMeta|APIMetaShape $meta
      * @param ErrorDetail|ErrorDetailShape|null $error
-     * @param APIMeta|APIMetaShape|null $meta
      */
     public static function with(
-        MessageSendResult|array|null $data = null,
+        MessageSendResult|array $data,
+        APIMeta|array $meta,
+        bool $success,
         ErrorDetail|array|null $error = null,
-        APIMeta|array|null $meta = null,
-        ?bool $success = null,
     ): self {
         $self = new self;
 
-        null !== $data && $self['data'] = $data;
+        $self['data'] = $data;
+        $self['meta'] = $meta;
+        $self['success'] = $success;
+
         null !== $error && $self['error'] = $error;
-        null !== $meta && $self['meta'] = $meta;
-        null !== $success && $self['success'] = $success;
 
         return $self;
     }
@@ -106,25 +122,12 @@ final class MessageSendResponse implements BaseModel
      * scheduled_at is a ScheduledSendMessageResponse, and the endpoint decides which of the two to
      * answer with. From always returns this type.
      *
-     * @param MessageSendResult|MessageSendResultShape|null $data
+     * @param MessageSendResult|MessageSendResultShape $data
      */
-    public function withData(MessageSendResult|array|null $data): self
+    public function withData(MessageSendResult|array $data): self
     {
         $self = clone $this;
         $self['data'] = $data;
-
-        return $self;
-    }
-
-    /**
-     * Error information.
-     *
-     * @param ErrorDetail|ErrorDetailShape|null $error
-     */
-    public function withError(ErrorDetail|array|null $error): self
-    {
-        $self = clone $this;
-        $self['error'] = $error;
 
         return $self;
     }
@@ -149,6 +152,19 @@ final class MessageSendResponse implements BaseModel
     {
         $self = clone $this;
         $self['success'] = $success;
+
+        return $self;
+    }
+
+    /**
+     * Error information.
+     *
+     * @param ErrorDetail|ErrorDetailShape|null $error
+     */
+    public function withError(ErrorDetail|array|null $error): self
+    {
+        $self = clone $this;
+        $self['error'] = $error;
 
         return $self;
     }

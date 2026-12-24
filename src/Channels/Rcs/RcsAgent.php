@@ -119,7 +119,7 @@ final class RcsAgent implements BaseModel
     public ?string $helpMessage;
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may omit address fields.
      */
     #[Optional('official_address', nullable: true)]
     public ?RcsAddress $officialAddress;
@@ -400,7 +400,7 @@ final class RcsAgent implements BaseModel
     }
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may omit address fields.
      *
      * @param RcsAddress|RcsAddressShape|null $officialAddress
      */
