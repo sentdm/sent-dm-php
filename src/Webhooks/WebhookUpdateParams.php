@@ -40,10 +40,17 @@ final class WebhookUpdateParams implements BaseModel
     #[Optional('display_name')]
     public ?string $displayName;
 
+    /**
+     *  Supply an absolute HTTP or HTTPS URL.
+     */
     #[Optional('endpoint_url')]
     public ?string $endpointURL;
 
-    /** @var array<string,list<string>>|null $eventFilters */
+    /**
+     * Keys must be recognized customer event parents. Values are subtype lists.
+     *
+     * @var array<string,list<string>>|null $eventFilters
+     */
     #[Optional('event_filters', map: new ListOf('string'), nullable: true)]
     public ?array $eventFilters;
 
@@ -63,8 +70,7 @@ final class WebhookUpdateParams implements BaseModel
     public ?int $retryCount;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -136,6 +142,9 @@ final class WebhookUpdateParams implements BaseModel
         return $self;
     }
 
+    /**
+     *  Supply an absolute HTTP or HTTPS URL.
+     */
     public function withEndpointURL(string $endpointURL): self
     {
         $self = clone $this;
@@ -145,6 +154,8 @@ final class WebhookUpdateParams implements BaseModel
     }
 
     /**
+     * Keys must be recognized customer event parents. Values are subtype lists.
+     *
      * @param array<string,list<string>>|null $eventFilters
      */
     public function withEventFilters(?array $eventFilters): self
@@ -188,8 +199,7 @@ final class WebhookUpdateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

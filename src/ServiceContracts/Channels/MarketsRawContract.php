@@ -25,7 +25,7 @@ interface MarketsRawContract
     /**
      * @api
      *
-     * @param string $type Path param: Sender type: local, mobile, 10dlc (or ten_dlc), toll_free, short_code, alphanumeric. Matched ignoring case.
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array<string,mixed>|MarketRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -42,7 +42,7 @@ interface MarketsRawContract
     /**
      * @api
      *
-     * @param string $type Path param: Sender type, e.g. 10dlc (or ten_dlc), local or alphanumeric. Only 10dlc in us declares a brand; every market takes its answers.
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array<string,mixed>|MarketUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -59,7 +59,7 @@ interface MarketsRawContract
     /**
      * @api
      *
-     * @param string $channel The channel: `sms`. Other channels are `501` until they have markets
+     * @param string $channel Use sms. Other recognized channels return 501.
      * @param array<string,mixed>|MarketListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -76,7 +76,7 @@ interface MarketsRawContract
     /**
      * @api
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`) or `local`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array<string,mixed>|MarketAddNumbersParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -93,7 +93,7 @@ interface MarketsRawContract
     /**
      * @api
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`), `local`, `mobile`, `toll_free`, `short_code`, `alphanumeric`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array<string,mixed>|MarketListNumbersParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -110,7 +110,7 @@ interface MarketsRawContract
     /**
      * @api
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`) or `local`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
      * @param array<string,mixed>|MarketReplaceNumbersParams $params
      * @param RequestOpts|null $requestOptions
      *

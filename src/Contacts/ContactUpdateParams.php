@@ -29,7 +29,7 @@ final class ContactUpdateParams implements BaseModel
     use SdkParams;
 
     /**
-     * Default messaging channel: "sms" or "whatsapp".
+     * Default messaging channel, such as sms, whatsapp or rcs. The channel must be available for this contact.
      */
     #[Optional('default_channel', nullable: true)]
     public ?string $defaultChannel;
@@ -42,8 +42,7 @@ final class ContactUpdateParams implements BaseModel
     public ?bool $optOut;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -83,7 +82,7 @@ final class ContactUpdateParams implements BaseModel
     }
 
     /**
-     * Default messaging channel: "sms" or "whatsapp".
+     * Default messaging channel, such as sms, whatsapp or rcs. The channel must be available for this contact.
      */
     public function withDefaultChannel(?string $defaultChannel): self
     {
@@ -106,8 +105,7 @@ final class ContactUpdateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

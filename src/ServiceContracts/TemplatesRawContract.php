@@ -39,7 +39,7 @@ interface TemplatesRawContract
     /**
      * @api
      *
-     * @param string $id Template ID from route parameter
+     * @param string $id Path param: Template ID from route parameter
      * @param array<string,mixed>|TemplateRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *

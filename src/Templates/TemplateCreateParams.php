@@ -8,19 +8,25 @@ use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
+use SentDm\Core\Conversion\MapOf;
+use SentDm\Templates\TemplateCreateParams\Definition\StlMessage;
 
 /**
- * Creates a new message template with header, body, footer, and buttons. The template can be submitted for review immediately or saved as draft for later submission. `name` is optional: when omitted or blank, a name is generated from the template's content. It can be changed afterwards with `PUT /v3/templates/{id}`.
+ * Creates a new message template with header, body, footer, and buttons. The template can be submitted for review immediately or saved as draft for later submission. `name` is optional: when omitted or blank, a name is generated from the template's content. It can be changed afterwards with `PUT /v3/templates/{id}`. `definition` is either a legacy definition or an STL document (an object with `stlVersion`, see stl.schema.json). An STL template needs `name` and `language`; its optional `channel_definitions` gives channels STL documents of their own (for example `sms`), and `submit_for_review` submits it. It answers `content_format: content` with the STL under `pending` until a version is approved. An STL document that is not valid answers 400 VALIDATION_001 with `details` keyed by the path inside it (for example `definition.buttons.0.url`, or `channel_definitions.sms.body` for a channel's own).
+ *
+ * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`). A request whose `definition` is a legacy one is answered with the headers `Deprecation: true` and `Link: <https://sent.dm/stl/1.0/stl.schema.json>; rel="successor-version"`.
  *
  * @see SentDm\Services\TemplatesService::create()
  *
- * @phpstan-import-type TemplateDefinitionShape from \SentDm\Templates\TemplateDefinition
+ * @phpstan-import-type DefinitionVariants from \SentDm\Templates\TemplateCreateParams\Definition
+ * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateCreateParams\Definition
  *
  * @phpstan-type TemplateCreateParamsShape = array{
  *   autoCreateForSp?: bool|null,
  *   category?: string|null,
+ *   channelDefinitions?: array<string,mixed>|null,
  *   creationSource?: string|null,
- *   definition?: null|TemplateDefinition|TemplateDefinitionShape,
+ *   definition?: DefinitionShape|null,
  *   language?: string|null,
  *   name?: string|null,
  *   sandbox?: bool|null,
@@ -44,22 +50,38 @@ final class TemplateCreateParams implements BaseModel
     public ?bool $autoCreateForSp;
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided).
+     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     #[Optional(nullable: true)]
     public ?string $category;
 
     /**
-     * Source of template creation (default: from-api).
+     * STL documents of channels that send content of their own instead of definition, by channel name
+     * (for example sms). Only with an STL definition; a null value gives that channel nothing of its own.
+     *
+     * @var array<string,mixed>|null $channelDefinitions
+     */
+    #[Optional(
+        'channel_definitions',
+        type: new MapOf('mixed', nullable: true),
+        nullable: true,
+    )]
+    public ?array $channelDefinitions;
+
+    /**
+     * Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp.
      */
     #[Optional('creation_source', nullable: true)]
     public ?string $creationSource;
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons.
+     * A legacy definition, or an STL document (an object with `stlVersion`, see stl.schema.json).
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
+     *
+     * @var DefinitionVariants|null $definition
      */
     #[Optional]
-    public ?TemplateDefinition $definition;
+    public TemplateDefinition|StlMessage|null $definition;
 
     /**
      * Template language code (e.g., en_US) (optional, auto-detected if not provided).
@@ -69,14 +91,13 @@ final class TemplateCreateParams implements BaseModel
 
     /**
      * Template display name (optional). When omitted or blank, a name is generated from the template's
-     * content. It can be changed afterwards with PUT /v3/templates/{id}.
+     * content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after trimming.
      */
     #[Optional(nullable: true)]
     public ?string $name;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -103,13 +124,15 @@ final class TemplateCreateParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param TemplateDefinition|TemplateDefinitionShape|null $definition
+     * @param array<string,mixed>|null $channelDefinitions
+     * @param DefinitionShape|null $definition
      */
     public static function with(
         ?bool $autoCreateForSp = null,
         ?string $category = null,
+        ?array $channelDefinitions = null,
         ?string $creationSource = null,
-        TemplateDefinition|array|null $definition = null,
+        TemplateDefinition|array|StlMessage|null $definition = null,
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
@@ -121,6 +144,7 @@ final class TemplateCreateParams implements BaseModel
 
         null !== $autoCreateForSp && $self['autoCreateForSp'] = $autoCreateForSp;
         null !== $category && $self['category'] = $category;
+        null !== $channelDefinitions && $self['channelDefinitions'] = $channelDefinitions;
         null !== $creationSource && $self['creationSource'] = $creationSource;
         null !== $definition && $self['definition'] = $definition;
         null !== $language && $self['language'] = $language;
@@ -147,7 +171,7 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided).
+     * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      */
     public function withCategory(?string $category): self
     {
@@ -158,7 +182,21 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Source of template creation (default: from-api).
+     * STL documents of channels that send content of their own instead of definition, by channel name
+     * (for example sms). Only with an STL definition; a null value gives that channel nothing of its own.
+     *
+     * @param array<string,mixed>|null $channelDefinitions
+     */
+    public function withChannelDefinitions(?array $channelDefinitions): self
+    {
+        $self = clone $this;
+        $self['channelDefinitions'] = $channelDefinitions;
+
+        return $self;
+    }
+
+    /**
+     * Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp.
      */
     public function withCreationSource(?string $creationSource): self
     {
@@ -169,12 +207,14 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons.
+     * A legacy definition, or an STL document (an object with `stlVersion`, see stl.schema.json).
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
      *
-     * @param TemplateDefinition|TemplateDefinitionShape $definition
+     * @param DefinitionShape $definition
      */
-    public function withDefinition(TemplateDefinition|array $definition): self
-    {
+    public function withDefinition(
+        TemplateDefinition|array|StlMessage $definition
+    ): self {
         $self = clone $this;
         $self['definition'] = $definition;
 
@@ -194,7 +234,7 @@ final class TemplateCreateParams implements BaseModel
 
     /**
      * Template display name (optional). When omitted or blank, a name is generated from the template's
-     * content. It can be changed afterwards with PUT /v3/templates/{id}.
+     * content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after trimming.
      */
     public function withName(?string $name): self
     {
@@ -205,8 +245,7 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

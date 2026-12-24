@@ -10,7 +10,7 @@ use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Retrieves a paginated list of contacts for the authenticated customer. Supports filtering by search term, channel, or phone number.
+ * Lists contacts by search term and channel. A nonblank `phone` selects a single contact instead, bypassing those filters and paging. An unmatched phone returns 404.
  *
  * @see SentDm\Services\ContactsService::list()
  *

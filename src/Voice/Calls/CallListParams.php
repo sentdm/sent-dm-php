@@ -40,7 +40,7 @@ final class CallListParams implements BaseModel
     public ?string $agentID;
 
     /**
-     * Optional direction filter: outbound for calls placed from your app, inbound for calls to one of your numbers.
+     * Filter by direction: outbound, inbound. Trimmed and matched ignoring case.
      */
     #[Optional(nullable: true)]
     public ?string $direction;
@@ -52,7 +52,7 @@ final class CallListParams implements BaseModel
     public ?\DateTimeInterface $from;
 
     /**
-     * Optional mode filter: inapp for calls routed by your number's callback URL, agent for calls one of your voice agents answered.
+     * Filter by mode: inapp, agent. Trimmed and matched ignoring case.
      */
     #[Optional(nullable: true)]
     public ?string $mode;
@@ -76,7 +76,7 @@ final class CallListParams implements BaseModel
     public ?int $pageSize;
 
     /**
-     * Optional status filter: initiated, ringing, answered, completed, failed, no_answer or rejected.
+     * Filter by status: INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER, REJECTED. Trimmed and matched ignoring case.
      */
     #[Optional(nullable: true)]
     public ?string $status;
@@ -140,7 +140,7 @@ final class CallListParams implements BaseModel
     }
 
     /**
-     * Optional direction filter: outbound for calls placed from your app, inbound for calls to one of your numbers.
+     * Filter by direction: outbound, inbound. Trimmed and matched ignoring case.
      */
     public function withDirection(?string $direction): self
     {
@@ -162,7 +162,7 @@ final class CallListParams implements BaseModel
     }
 
     /**
-     * Optional mode filter: inapp for calls routed by your number's callback URL, agent for calls one of your voice agents answered.
+     * Filter by mode: inapp, agent. Trimmed and matched ignoring case.
      */
     public function withMode(?string $mode): self
     {
@@ -206,7 +206,7 @@ final class CallListParams implements BaseModel
     }
 
     /**
-     * Optional status filter: initiated, ringing, answered, completed, failed, no_answer or rejected.
+     * Filter by status: INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER, REJECTED. Trimmed and matched ignoring case.
      */
     public function withStatus(?string $status): self
     {
