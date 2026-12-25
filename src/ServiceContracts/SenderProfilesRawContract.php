@@ -10,6 +10,7 @@ use SentDm\RequestOptions;
 use SentDm\SenderProfiles\APIResponseOfSenderProfile;
 use SentDm\SenderProfiles\SenderProfile;
 use SentDm\SenderProfiles\SenderProfileCreateParams;
+use SentDm\SenderProfiles\SenderProfileDeleteParams;
 use SentDm\SenderProfiles\SenderProfileListParams;
 use SentDm\SenderProfiles\SenderProfileUpdateParams;
 use SentDm\SenderProfilesPage;
@@ -85,6 +86,7 @@ interface SenderProfilesRawContract
      * @api
      *
      * @param string $id identifier of the profile
+     * @param array<string,mixed>|SenderProfileDeleteParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<mixed>
@@ -93,6 +95,7 @@ interface SenderProfilesRawContract
      */
     public function delete(
         string $id,
-        RequestOptions|array|null $requestOptions = null
+        array|SenderProfileDeleteParams $params,
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse;
 }
