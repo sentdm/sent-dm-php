@@ -21,11 +21,11 @@ use SentDm\Core\Contracts\BaseModel;
  * | `"status": "INACTIVE"` | turns calls off; the callback URL and the secret stay on the number |
  * | `"default_for_app_calls": true` | makes this the line app-originated calls are placed from when a voice token names no number |
  * | `"callback_url": "https://example.com/voice"` | replaces where Sent asks what to do with each call on the number; the signing secret and the status are kept |
- * | `"agent_id": "agent_…"` | one of your voice agents answers calls to the number, within about an hour of the change (the provider applies the move on its own clock, and `routes_to` reads `agent` as soon as it has recorded it); it wins over `callback_url` for calls to the number, and calls your app places from it still follow your app. `routes_to` reads `agent_pending` while the number is still being moved to the agent |
+ * | `"agent_id": "agent_…"` | routes incoming calls to your voice agent in preference to `callback_url`. Calls your app places from the number still follow your app. `routes_to` reads `agent_pending` while the number is being moved to the agent |
  * | `"agent_id": null` | unbinds the agent, so `callback_url` answers calls to the number again |
  * | key omitted | left exactly as it is |
  *
- * `status` is matched ignoring case. Any combination is accepted: `status: "ACTIVE"` with `default_for_app_calls: true` turns a number on as the new default, and a `callback_url` sent with either status is written too. `agent_id` is applied first, so a refusal to move the number to or from the agent leaves everything as it was, and the `409` and `400` refusals below are decided before anything is written, so they leave everything as it was too. A body that names none of them is refused.
+ * A plain Sent agent UUID also works as `agent_id`. A live request can provision its backing voice agent. When disabling a number, `default_for_app_calls: true` does not make the disabled number the default. `status` is matched ignoring case. `status: "ACTIVE"` with `default_for_app_calls: true` turns a number on as the new default, and a `callback_url` sent with either status is written too. Agent binding runs before the other requested changes. A body with no changes is refused.
  *
  * A number can be on without a callback URL: calls placed from your app then connect straight to the number or user they dial, and calls to the number are declined.
  *
@@ -39,7 +39,7 @@ use SentDm\Core\Contracts\BaseModel;
  *
  * **A number you never turned voice on for is `404`**, and so is an `agent_id` that is not one of your agents. Add the number with `POST /v3/channels/voice`.
  *
- * **`502` means the number could not be moved to or from the agent**, or an `agent_id` was sent while numbers cannot be bound to agents; nothing was written.
+ * **`502` means the number could not be moved to or from the agent**, or an `agent_id` was sent while numbers cannot be bound to agents. A backing voice agent may already exist.
  *
  * The number is the E.164 value in the path with the plus sign URL-encoded (`%2B`).
  *
@@ -87,8 +87,7 @@ final class VoiceUpdateParams implements BaseModel
     public ?bool $defaultForAppCalls;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -181,8 +180,7 @@ final class VoiceUpdateParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

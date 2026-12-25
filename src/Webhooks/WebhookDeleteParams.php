@@ -10,7 +10,7 @@ use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Deletes a webhook for the authenticated customer.
+ * Deletes a webhook you own. Omit the body for a live deletion. Set `sandbox: true` in an application/json body or use `?sandbox=true` to simulate. True in either place prevents deletion and returns 204 with `X-Sandbox: true`. Malformed JSON, unsupported body types and invalid or repeated sandbox query values are refused. Inherited webhooks return 409 CONFLICT_016. Use the owning organization's credentials.
  *
  * @see SentDm\Services\WebhooksService::delete()
  *

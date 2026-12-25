@@ -10,7 +10,8 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * The profile's WhatsApp account. Its status is Meta's verification state.
+ * Local WhatsApp status. An active row is ACTIVE. Otherwise, a missing account or
+ *             phone number ID means ACTION_NEEDED, and having both means PROVISIONING.
  *
  * @phpstan-type WhatsappChannelShape = array{
  *   ownerBusinessID?: string|null,
@@ -28,14 +29,14 @@ final class WhatsappChannel implements BaseModel
     use SdkModel;
 
     /**
-     * Derived from the organization's shared-account listing, like SolutionId.
+     * Owner business from the organization's shared-account listing.
      */
     #[Optional('owner_business_id', nullable: true)]
     public ?string $ownerBusinessID;
 
     /**
      * The Meta phone-number id the profile sends from, or null when the account is connected but no number
-     * has been named yet — which is what a provisioning status means here.
+     * has been named yet. Select a number to resolve ACTION_NEEDED.
      */
     #[Optional('phone_number_id', nullable: true)]
     public ?string $phoneNumberID;
@@ -56,9 +57,7 @@ final class WhatsappChannel implements BaseModel
     public ?string $reasonCode;
 
     /**
-     * Derived, not echoed. The request no longer accepts this — it is read off the organization's
-     * shared-account listing at connect time and reported back so a caller can see which partnership the
-     * account actually arrived through.
+     * The organization's recorded solution for a shared account. Null for its own account.
      */
     #[Optional('solution_id', nullable: true)]
     public ?string $solutionID;
@@ -110,7 +109,7 @@ final class WhatsappChannel implements BaseModel
     }
 
     /**
-     * Derived from the organization's shared-account listing, like SolutionId.
+     * Owner business from the organization's shared-account listing.
      */
     public function withOwnerBusinessID(?string $ownerBusinessID): self
     {
@@ -122,7 +121,7 @@ final class WhatsappChannel implements BaseModel
 
     /**
      * The Meta phone-number id the profile sends from, or null when the account is connected but no number
-     * has been named yet — which is what a provisioning status means here.
+     * has been named yet. Select a number to resolve ACTION_NEEDED.
      */
     public function withPhoneNumberID(?string $phoneNumberID): self
     {
@@ -158,9 +157,7 @@ final class WhatsappChannel implements BaseModel
     }
 
     /**
-     * Derived, not echoed. The request no longer accepts this — it is read off the organization's
-     * shared-account listing at connect time and reported back so a caller can see which partnership the
-     * account actually arrived through.
+     * The organization's recorded solution for a shared account. Null for its own account.
      */
     public function withSolutionID(?string $solutionID): self
     {

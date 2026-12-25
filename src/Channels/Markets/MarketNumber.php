@@ -14,6 +14,7 @@ use SentDm\Core\Contracts\BaseModel;
  * @phpstan-type MarketNumberShape = array{
  *   areaCode?: string|null,
  *   campaignID?: string|null,
+ *   senderID?: string|null,
  *   senderValue?: string|null,
  *   status?: string|null,
  *   type?: string|null,
@@ -32,6 +33,12 @@ final class MarketNumber implements BaseModel
      */
     #[Optional('campaign_id', nullable: true)]
     public ?string $campaignID;
+
+    /**
+     * Sender UUID for agent channels.sender_ids. Omitted while assignment is pending.
+     */
+    #[Optional('sender_id', nullable: true)]
+    public ?string $senderID;
 
     /**
      * The number, or the sender id; null until it is assigned.
@@ -64,6 +71,7 @@ final class MarketNumber implements BaseModel
     public static function with(
         ?string $areaCode = null,
         ?string $campaignID = null,
+        ?string $senderID = null,
         ?string $senderValue = null,
         ?string $status = null,
         ?string $type = null,
@@ -72,6 +80,7 @@ final class MarketNumber implements BaseModel
 
         null !== $areaCode && $self['areaCode'] = $areaCode;
         null !== $campaignID && $self['campaignID'] = $campaignID;
+        null !== $senderID && $self['senderID'] = $senderID;
         null !== $senderValue && $self['senderValue'] = $senderValue;
         null !== $status && $self['status'] = $status;
         null !== $type && $self['type'] = $type;
@@ -94,6 +103,17 @@ final class MarketNumber implements BaseModel
     {
         $self = clone $this;
         $self['campaignID'] = $campaignID;
+
+        return $self;
+    }
+
+    /**
+     * Sender UUID for agent channels.sender_ids. Omitted while assignment is pending.
+     */
+    public function withSenderID(?string $senderID): self
+    {
+        $self = clone $this;
+        $self['senderID'] = $senderID;
 
         return $self;
     }

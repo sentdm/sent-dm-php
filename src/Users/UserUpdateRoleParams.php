@@ -10,7 +10,7 @@ use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Updates a user's role in the organization or profile. Requires admin role. You cannot change your own role or demote the last admin.
+ * Updates a user's role in the organization or profile. Requires admin role: a signed-in admin, or an API key issued with the admin role. You cannot change your own role or demote the last admin.
  *
  * @see SentDm\Services\UsersService::updateRole()
  *
@@ -28,14 +28,13 @@ final class UserUpdateRoleParams implements BaseModel
     use SdkParams;
 
     /**
-     * User role: admin, billing, or developer (required).
+     * Required: admin, billing or developer. Matched ignoring case.
      */
     #[Optional]
     public ?string $role;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -73,7 +72,7 @@ final class UserUpdateRoleParams implements BaseModel
     }
 
     /**
-     * User role: admin, billing, or developer (required).
+     * Required: admin, billing or developer. Matched ignoring case.
      */
     public function withRole(string $role): self
     {
@@ -84,8 +83,7 @@ final class UserUpdateRoleParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

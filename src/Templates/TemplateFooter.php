@@ -26,7 +26,7 @@ final class TemplateFooter implements BaseModel
     use SdkModel;
 
     /**
-     * The footer template text with optional variable placeholders.
+     * Nonblank literal footer text. Placeholders are rejected.
      */
     #[Required]
     public string $template;
@@ -38,7 +38,7 @@ final class TemplateFooter implements BaseModel
     public ?string $type;
 
     /**
-     * List of variables used in the footer template.
+     * Footer text cannot contain variables. Omit this list or leave it empty.
      *
      * @var list<TemplateVariable>|null $variables
      */
@@ -87,7 +87,7 @@ final class TemplateFooter implements BaseModel
     }
 
     /**
-     * The footer template text with optional variable placeholders.
+     * Nonblank literal footer text. Placeholders are rejected.
      */
     public function withTemplate(string $template): self
     {
@@ -109,7 +109,7 @@ final class TemplateFooter implements BaseModel
     }
 
     /**
-     * List of variables used in the footer template.
+     * Footer text cannot contain variables. Omit this list or leave it empty.
      *
      * @param list<TemplateVariable|TemplateVariableShape>|null $variables
      */
