@@ -15,7 +15,6 @@ use SentDm\SenderProfiles\SenderProfile;
 use SentDm\SenderProfiles\SenderProfileBillingRequest;
 use SentDm\SenderProfiles\SenderProfileChannels;
 use SentDm\SenderProfiles\SenderProfileCreateParams;
-use SentDm\SenderProfiles\SenderProfileDeleteParams;
 use SentDm\SenderProfiles\SenderProfileListParams;
 use SentDm\SenderProfiles\SenderProfileUpdateParams;
 use SentDm\SenderProfilesPage;
@@ -345,7 +344,6 @@ final class SenderProfilesRawService implements SenderProfilesRawContract
      * A number the profile holds that your **WhatsApp Business Account still carries** refuses the delete with a `409 CONFLICT_012`, and nothing is deleted: it would return to our shared inventory while Meta still routes WhatsApp to it, and the next customer given it could not register it at all. Only you can take it off the account — deregister **and** delete it in WhatsApp Manager, then try again. A `409 CONFLICT_013` means we could not read the account, so we cannot tell either way.
      *
      * @param string $id identifier of the profile
-     * @param array{sandbox?: bool}|SenderProfileDeleteParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<mixed>
@@ -354,20 +352,13 @@ final class SenderProfilesRawService implements SenderProfilesRawContract
      */
     public function delete(
         string $id,
-        array|SenderProfileDeleteParams $params,
-        RequestOptions|array|null $requestOptions = null,
+        RequestOptions|array|null $requestOptions = null
     ): BaseResponse {
-        [$parsed, $options] = SenderProfileDeleteParams::parseRequest(
-            $params,
-            $requestOptions,
-        );
-
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'delete',
             path: ['v3/sender-profiles/%1$s', $id],
-            body: (object) $parsed,
-            options: $options,
+            options: $requestOptions,
             convert: null,
         );
     }

@@ -137,14 +137,12 @@ interface SenderProfilesContract
      * @api
      *
      * @param string $id identifier of the profile
-     * @param bool $sandbox Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function delete(
         string $id,
-        ?bool $sandbox = null,
-        RequestOptions|array|null $requestOptions = null,
+        RequestOptions|array|null $requestOptions = null
     ): mixed;
 }

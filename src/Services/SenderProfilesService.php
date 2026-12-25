@@ -360,20 +360,16 @@ final class SenderProfilesService implements SenderProfilesContract
      * A number the profile holds that your **WhatsApp Business Account still carries** refuses the delete with a `409 CONFLICT_012`, and nothing is deleted: it would return to our shared inventory while Meta still routes WhatsApp to it, and the next customer given it could not register it at all. Only you can take it off the account — deregister **and** delete it in WhatsApp Manager, then try again. A `409 CONFLICT_013` means we could not read the account, so we cannot tell either way.
      *
      * @param string $id identifier of the profile
-     * @param bool $sandbox Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function delete(
         string $id,
-        ?bool $sandbox = null,
-        RequestOptions|array|null $requestOptions = null,
+        RequestOptions|array|null $requestOptions = null
     ): mixed {
-        $params = Util::removeNulls(['sandbox' => $sandbox]);
-
         // @phpstan-ignore-next-line argument.type
-        $response = $this->raw->delete($id, params: $params, requestOptions: $requestOptions);
+        $response = $this->raw->delete($id, requestOptions: $requestOptions);
 
         return $response->parse();
     }
