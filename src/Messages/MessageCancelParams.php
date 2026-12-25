@@ -18,13 +18,13 @@ use SentDm\Core\Contracts\BaseModel;
  *
  * **Cancelling is free**, and nothing was charged for the hold in the first place — a scheduled message is only priced and billed at release.
  *
- * **A cancellation fires `message.cancelled`** on your webhook, exactly once, carrying the `scheduled_at` that was called off so a consumer can un-record the send it was expecting. Cancelling the same message again returns this same response and fires no second event. `Idempotency-Key` is honoured.
+ * **The `message.cancelled` event** carries the original `scheduled_at`. Repeating the cancellation returns `200` without creating another event. Webhook delivery can retry. `Idempotency-Key` is honoured.
  *
  * A cancelled message cannot be resent — send a new one.
  *
  * The response is the message itself, in the same shape `GET /v3/messages/{id}` returns, so the `status` you read back is the one now stored on the row, and `scheduled_at` is the time it would have gone out. `GET /v3/messages/{id}` keeps reporting both afterwards.
  *
- * `events` is the message lifecycle as it stood immediately before the cancellation: the CANCELLED entry is written asynchronously and lands a moment later, so read `status` for the outcome. If you need the entry itself, re-fetch the message after a few seconds — `GET /v3/messages/{id}` is cached briefly, so an immediate re-fetch can still show the pre-cancellation state.
+ * Sent writes CANCELLED before reading the timeline, so the returned `events` includes the cancellation. A separate cached message lookup can briefly show the previous state.
  *
  * @see SentDm\Services\MessagesService::cancel()
  *
@@ -39,8 +39,7 @@ final class MessageCancelParams implements BaseModel
     use SdkParams;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -76,8 +75,7 @@ final class MessageCancelParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {

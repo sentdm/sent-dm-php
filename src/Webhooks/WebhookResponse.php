@@ -58,8 +58,8 @@ final class WebhookResponse implements BaseModel
     public ?\DateTimeInterface $createdAt;
 
     /**
-     * Which customer owns this — the key's own, or the profile named in x-profile-id. Says whose
-     * resource this is, which the resource's own id does not.
+     * Customer that owns the webhook. An inherited webhook belongs to the organization,
+     * even when a sender profile reads it.
      */
     #[Optional('customer_id')]
     public ?string $customerID;
@@ -225,8 +225,8 @@ final class WebhookResponse implements BaseModel
     }
 
     /**
-     * Which customer owns this — the key's own, or the profile named in x-profile-id. Says whose
-     * resource this is, which the resource's own id does not.
+     * Customer that owns the webhook. An inherited webhook belongs to the organization,
+     * even when a sender profile reads it.
      */
     public function withCustomerID(string $customerID): self
     {
