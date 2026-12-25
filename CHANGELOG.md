@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.52.0](https://github.com/sentdm/sent-dm-php/compare/v0.51.0...v0.52.0) (2026-12-25)
+
+
+### Features
+
+* **api:** messages return scheduled_at and take agent_id, and numbers return sender_id ([d5561a8](https://github.com/sentdm/sent-dm-php/commit/d5561a861d531dc6269b4c9c64fdc79cc5faa0d7))
+
 ## [0.51.0](https://github.com/sentdm/sent-dm-php/compare/v0.50.0...v0.51.0) (2026-12-11)
 
 
