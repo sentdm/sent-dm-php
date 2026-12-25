@@ -78,10 +78,10 @@ final class MarketsService implements MarketsContract
      *
      * Send `x-profile-id` with an organization key to read one of your profiles' markets.
      *
-     * @param string $type Path param: Sender type: local, mobile, 10dlc (or ten_dlc), toll_free, short_code, alphanumeric. Matched ignoring case.
-     * @param string $channel Path param: The channel: `sms`. Other channels are `501` until they have markets
-     * @param string $country Path param: ISO 3166-1 alpha-2 country code, e.g. us
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
+     * @param string $channel Path param: Use sms. Other recognized channels return 501.
+     * @param string $country path param: Use a two-letter ISO 3166-1 country code
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -132,7 +132,8 @@ final class MarketsService implements MarketsContract
      * | Body | Effect |
      * | --- | --- |
      * | `"brand": { … }` | supplies or corrects the identity, and takes one of your own |
-     * | `"brand": { "inherit": true }` | runs on your organization's, giving up your own |
+     * | `"brand": { "field": null }` | clears that field of your own; a field the brand must have is `400` |
+     * | `"brand": { "inherit": true }` | runs on your organization's, giving up your own: `409` once it is in review or has campaigns, `400` for an organization |
      * | `"brand": null` | the same thing, said the short way |
      * | key omitted | left exactly as it is |
      *
@@ -162,13 +163,13 @@ final class MarketsService implements MarketsContract
      *
      * Nothing is submitted to a regime here. Send `x-profile-id` with an organization key to write one of your profiles' markets.
      *
-     * @param string $type Path param: Sender type, e.g. 10dlc (or ten_dlc), local or alphanumeric. Only 10dlc in us declares a brand; every market takes its answers.
-     * @param string $channel Path param: The channel: `sms`. Other channels are `501` until they have markets
-     * @param string $country Path param: ISO 3166-1 alpha-2 country code, e.g. us
-     * @param MarketCompliance|MarketComplianceShape $compliance Body param: The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets fill this map with the document keys their own requirements name.
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
+     * @param string $channel Path param: Use sms. Other recognized channels return 501.
+     * @param string $country path param: Use a two-letter ISO 3166-1 country code
+     * @param MarketCompliance|MarketComplianceShape $compliance Body param: The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
      * @param bool $sandbox Body param
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -209,8 +210,8 @@ final class MarketsService implements MarketsContract
      *
      * Send `x-profile-id` with an organization key to list one of your profiles' markets.
      *
-     * @param string $channel The channel: `sms`. Other channels are `501` until they have markets
-     * @param string $xProfileID Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $channel Use sms. Other recognized channels return 501.
+     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -245,20 +246,19 @@ final class MarketsService implements MarketsContract
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns, with `202`.
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`) or `local`
-     * @param string $channel Path param: The channel: `sms`. Other channels are `501` until their numbers are available
-     * @param string $country Path param: ISO 3166-1 alpha-2 country code, e.g. `US`
-     * @param list<SMSNumberRequest|SMSNumberRequestShape|null> $numbers Body param: The numbers, one entry per area code, e.g. [{"area_code": "415", "quantity": 2}, {"quantity": 1}].
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
+     * @param string $channel Path param: Use sms. Other recognized channels return 501.
+     * @param string $country path param: Use a two-letter ISO 3166-1 country code
+     * @param list<SMSNumberRequest|SMSNumberRequestShape> $numbers Body param: The numbers, one entry per area code, e.g. [{"area_code": "415", "quantity": 2}, {"quantity": 1}].
      * quantity defaults to 1, and an entry without area_code means any area code. Required.
      *
      * POST adds them to what the market or campaign already asks for; PATCH replaces that list
-     * with them, and has to cover every number already held, since none is ever released.
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
+     * with them, and has to cover every number already held, since none is ever released. The sum of all quantities must not exceed 49.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param string|null $campaignID Body param: The campaign to add the numbers to, as campaigns[].id reports it. Required on SMS US TEN_DLC,
      * where every number belongs to a campaign; refused on a market without campaigns.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -299,11 +299,11 @@ final class MarketsService implements MarketsContract
      *
      * A market you do not hold is `404`. Add numbers with `POST` on the same path.
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`), `local`, `mobile`, `toll_free`, `short_code`, `alphanumeric`
-     * @param string $channel Path param: The channel: `sms`. Other channels are `501` until their numbers are available
-     * @param string $country Path param: ISO 3166-1 country code, e.g. `US`
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
+     * @param string $channel Path param: Use sms. Other recognized channels return 501.
+     * @param string $country path param: Use a two-letter ISO 3166-1 country code
      * @param string|null $campaignID query param: Only the numbers of this campaign (US TEN_DLC); all of the market's when absent
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -350,20 +350,19 @@ final class MarketsService implements MarketsContract
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns.
      *
-     * @param string $type Path param: Sender type: `ten_dlc` (or `10dlc`) or `local`
-     * @param string $channel Path param: The channel: `sms`. Other channels are `501` until their numbers are available
-     * @param string $country Path param: ISO 3166-1 alpha-2 country code, e.g. `US`
-     * @param list<SMSNumberRequest|SMSNumberRequestShape|null> $numbers Body param: The numbers, one entry per area code, e.g. [{"area_code": "415", "quantity": 2}, {"quantity": 1}].
+     * @param string $type path param: Sender type, case-insensitive: LOCAL, TOLL_FREE, SHORT_CODE, ALPHANUMERIC, TEN_DLC, MOBILE, 10DLC
+     * @param string $channel Path param: Use sms. Other recognized channels return 501.
+     * @param string $country path param: Use a two-letter ISO 3166-1 country code
+     * @param list<SMSNumberRequest|SMSNumberRequestShape> $numbers Body param: The numbers, one entry per area code, e.g. [{"area_code": "415", "quantity": 2}, {"quantity": 1}].
      * quantity defaults to 1, and an entry without area_code means any area code. Required.
      *
      * POST adds them to what the market or campaign already asks for; PATCH replaces that list
-     * with them, and has to cover every number already held, since none is ever released.
+     * with them, and has to cover every number already held, since none is ever released. The sum of all quantities must not exceed 49.
      * @param string|null $campaignID Body param: The campaign to add the numbers to, as campaigns[].id reports it. Required on SMS US TEN_DLC,
      * where every number belongs to a campaign; refused on a market without campaigns.
-     * @param bool $sandbox Body param: Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution
-     * @param string $idempotencyKey Header param: Unique key to ensure idempotent request processing. Must be 1-255 alphanumeric characters, hyphens, or underscores. Responses are cached for 24 hours per key per customer.
-     * @param string $xProfileID Header param: Profile UUID to scope the request to a child profile. Only organization API keys can use this header. The profile must belong to the calling organization.
+     * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

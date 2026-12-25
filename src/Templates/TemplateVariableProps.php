@@ -10,6 +10,8 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
+ * For variable, supply variableType and a sample (optional for authentication templates). For link, supply url. For media, supply mediaType.
+ *
  * @phpstan-type TemplateVariablePropsShape = array{
  *   mediaType: string,
  *   sample: string,
@@ -25,6 +27,9 @@ final class TemplateVariableProps implements BaseModel
     /** @use SdkModel<TemplateVariablePropsShape> */
     use SdkModel;
 
+    /**
+     * Media format. A header media slot can supply a sample without a static URL.
+     */
     #[Required]
     public string $mediaType;
 
@@ -40,6 +45,9 @@ final class TemplateVariableProps implements BaseModel
     #[Required]
     public string $url;
 
+    /**
+     * Variable type: text, link, image or file.
+     */
     #[Required]
     public string $variableType;
 
@@ -105,6 +113,9 @@ final class TemplateVariableProps implements BaseModel
         return $self;
     }
 
+    /**
+     * Media format. A header media slot can supply a sample without a static URL.
+     */
     public function withMediaType(string $mediaType): self
     {
         $self = clone $this;
@@ -135,6 +146,9 @@ final class TemplateVariableProps implements BaseModel
         return $self;
     }
 
+    /**
+     * Variable type: text, link, image or file.
+     */
     public function withVariableType(string $variableType): self
     {
         $self = clone $this;

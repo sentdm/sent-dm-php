@@ -146,7 +146,7 @@ final class Template implements BaseModel
     public ?string $slug;
 
     /**
-     * Template status: DRAFT, PENDING, APPROVED, REJECTED. A template created with
+     * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
      * submit_for_review: false starts as DRAFT and stays there until it is submitted.
      */
     #[Optional]
@@ -417,7 +417,7 @@ final class Template implements BaseModel
     }
 
     /**
-     * Template status: DRAFT, PENDING, APPROVED, REJECTED. A template created with
+     * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
      * submit_for_review: false starts as DRAFT and stays there until it is submitted.
      */
     public function withStatus(string $status): self

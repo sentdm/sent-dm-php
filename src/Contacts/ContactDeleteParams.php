@@ -12,7 +12,7 @@ use SentDm\Core\Contracts\BaseModel;
 /**
  * **Deprecated.** Use `PATCH /v3/contacts/{id}` with `{"opt_out": true}` instead, and expect this to be removed in a future release. It still behaves exactly as before, so nothing needs to change today.
  *
- * Opting a contact out stops every send to them, which is what deleting one was mostly used for — and it keeps the record of who they were and that they asked. A delete discards the consent history along with the contact, which is the part you need if anyone ever asks why you stopped, or why you started again.
+ * Opting out stops sends while keeping the contact visible. Deletion removes the association. Sent retains opt-out history and restores the opt-out when the contact is added again.
  *
  * Dissociates a contact from the authenticated customer.
  *
@@ -30,8 +30,7 @@ final class ContactDeleteParams implements BaseModel
     use SdkParams;
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     #[Optional]
     public ?bool $sandbox;
@@ -62,8 +61,7 @@ final class ContactDeleteParams implements BaseModel
     }
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects
-     * Useful for testing integrations without actual execution.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      */
     public function withSandbox(bool $sandbox): self
     {
