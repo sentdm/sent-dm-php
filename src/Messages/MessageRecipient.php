@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SentDm\Messages;
 
-use SentDm\Core\Attributes\Required;
+use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
@@ -12,7 +12,10 @@ use SentDm\Core\Contracts\BaseModel;
  * What one recipient of a send got, as the API reports it.
  *
  * @phpstan-type MessageRecipientShape = array{
- *   body: string|null, channel: string|null, messageID: string, to: string
+ *   body?: string|null,
+ *   channel?: string|null,
+ *   messageID?: string|null,
+ *   to?: string|null,
  * }
  */
 final class MessageRecipient implements BaseModel
@@ -23,45 +26,27 @@ final class MessageRecipient implements BaseModel
     /**
      * Body preview when available. Automatic routing can show an SMS preview before the final channel is selected. Simulated recipients can omit it.
      */
-    #[Required]
+    #[Optional(nullable: true)]
     public ?string $body;
 
     /**
      * Requested channel: sms, whatsapp, rcs or mms. Automatic routing returns sent on live requests and can be null in sandbox.
      */
-    #[Required]
+    #[Optional(nullable: true)]
     public ?string $channel;
 
     /**
      * Identifier for tracking this recipient's message.
      */
-    #[Required('message_id')]
-    public string $messageID;
+    #[Optional('message_id')]
+    public ?string $messageID;
 
     /**
      * Recipient as supplied, which can omit the leading plus.
      */
-    #[Required]
-    public string $to;
+    #[Optional]
+    public ?string $to;
 
-    /**
-     * `new MessageRecipient()` is missing required properties by the API.
-     *
-     * To enforce required parameters use
-     * ```
-     * MessageRecipient::with(body: ..., channel: ..., messageID: ..., to: ...)
-     * ```
-     *
-     * Otherwise ensure the following setters are called
-     *
-     * ```
-     * (new MessageRecipient)
-     *   ->withBody(...)
-     *   ->withChannel(...)
-     *   ->withMessageID(...)
-     *   ->withTo(...)
-     * ```
-     */
     public function __construct()
     {
         $this->initialize();
@@ -73,17 +58,17 @@ final class MessageRecipient implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      */
     public static function with(
-        ?string $body,
-        ?string $channel,
-        string $messageID,
-        string $to
+        ?string $body = null,
+        ?string $channel = null,
+        ?string $messageID = null,
+        ?string $to = null,
     ): self {
         $self = new self;
 
-        $self['body'] = $body;
-        $self['channel'] = $channel;
-        $self['messageID'] = $messageID;
-        $self['to'] = $to;
+        null !== $body && $self['body'] = $body;
+        null !== $channel && $self['channel'] = $channel;
+        null !== $messageID && $self['messageID'] = $messageID;
+        null !== $to && $self['to'] = $to;
 
         return $self;
     }

@@ -10,7 +10,6 @@ use SentDm\Channels\Voice\APIResponseOfVoiceNumber;
 use SentDm\Channels\Voice\APIResponseOfVoiceNumberCreated;
 use SentDm\Channels\Voice\APIResponseOfVoiceSecret;
 use SentDm\Channels\Voice\VoiceCreateParams;
-use SentDm\Channels\Voice\VoiceCreateParams\Body;
 use SentDm\Channels\Voice\VoiceListParams;
 use SentDm\Channels\Voice\VoiceRetrieveParams;
 use SentDm\Channels\Voice\VoiceRotateSecretParams;
@@ -37,7 +36,6 @@ use SentDm\ServiceContracts\Channels\VoiceRawContract;
  *
  * Call `GET /v3/compliance/requirements` first — it answers what a market demands before you hold it, with a body you can fill in and post.
  *
- * @phpstan-import-type BodyShape from \SentDm\Channels\Voice\VoiceCreateParams\Body
  * @phpstan-import-type RequestOpts from \SentDm\RequestOptions
  */
 final class VoiceRawService implements VoiceRawContract
@@ -66,7 +64,14 @@ final class VoiceRawService implements VoiceRawContract
      * With `sandbox: true` the request is validated and a simulated number reported with `202`; nothing is written and no number is bought.
      *
      * @param array{
-     *   body: Body|BodyShape, idempotencyKey?: string, xProfileID?: string
+     *   agentID?: string|null,
+     *   areaCode?: string|null,
+     *   callbackURL?: string|null,
+     *   defaultForAppCalls?: bool|null,
+     *   number?: string|null,
+     *   sandbox?: bool,
+     *   idempotencyKey?: string,
+     *   xProfileID?: string,
      * }|VoiceCreateParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -82,16 +87,22 @@ final class VoiceRawService implements VoiceRawContract
             $params,
             $requestOptions,
         );
+        $header_params = [
+            'idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id',
+        ];
 
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'post',
             path: 'v3/channels/voice',
             headers: Util::array_transform_keys(
-                array_diff_key($parsed, array_flip(['body'])),
-                ['idempotencyKey' => 'Idempotency-Key', 'xProfileID' => 'x-profile-id'],
+                array_intersect_key($parsed, array_flip(array_keys($header_params))),
+                $header_params,
             ),
-            body: (object) $parsed['body'],
+            body: (object) array_diff_key(
+                $parsed,
+                array_flip(array_keys($header_params))
+            ),
             options: $options,
             convert: APIResponseOfVoiceNumberCreated::class,
         );

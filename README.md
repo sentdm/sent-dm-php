@@ -13,7 +13,7 @@ The REST API documentation can be found on [docs.sent.dm](https://docs.sent.dm).
 <!-- x-release-please-start-version -->
 
 ```
-composer require "sentdm/sent-dm-php 0.51.0"
+composer require "sentdm/sent-dm-php 0.52.0"
 ```
 
 <!-- x-release-please-end -->
@@ -30,7 +30,15 @@ use SentDm\Client;
 
 $client = new Client(apiKey: getenv('SENT_DM_API_KEY') ?: 'My API Key');
 
-$messageSendResponse = $client->messages->send();
+$messageSendResponse = $client->messages->send(
+  channel: ['sms', 'whatsapp'],
+  template: [
+    'id' => '7ba7b820-9dad-11d1-80b4-00c04fd430c8',
+    'name' => 'order_confirmation',
+    'parameters' => ['name' => 'John Doe', 'order_id' => '12345'],
+  ],
+  to: ['+14155551234', '+14155555678'],
+);
 
 var_dump($messageSendResponse->data);
 ```
@@ -126,7 +134,16 @@ use SentDm\Client;
 $client = new Client(requestOptions: ['maxRetries' => 0]);
 
 // Or, configure per-request:
-$result = $client->messages->send(requestOptions: ['maxRetries' => 5]);
+$result = $client->messages->send(
+  channel: ['sms'],
+  template: [
+    'id' => '7ba7b820-9dad-11d1-80b4-00c04fd430c8',
+    'name' => 'order_confirmation',
+    'parameters' => ['name' => 'John Doe', 'order_id' => '12345'],
+  ],
+  to: ['+14155551234'],
+  requestOptions: ['maxRetries' => 5],
+);
 ```
 
 ## Advanced concepts
@@ -143,6 +160,13 @@ Note: the `extra*` parameters of the same name overrides the documented paramete
 <?php
 
 $messageSendResponse = $client->messages->send(
+  channel: ['sms'],
+  template: [
+    'id' => '7ba7b820-9dad-11d1-80b4-00c04fd430c8',
+    'name' => 'order_confirmation',
+    'parameters' => ['name' => 'John Doe', 'order_id' => '12345'],
+  ],
+  to: ['+14155551234'],
   requestOptions: [
     'extraQueryParams' => ['my_query_parameter' => 'value'],
     'extraBodyParams' => ['my_body_parameter' => 'value'],

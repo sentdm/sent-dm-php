@@ -51,7 +51,7 @@ final class TenDlcService implements TenDlcContract
      *
      * ## What to send
      *
-     * The new campaign's fields, at the top level of the body: use cases, consent narrative, volume, sample messages and keywords, under their keys (`description`, `message_flow`, `use_cases`, `volume`, …). It has to be complete. A rejected field is keyed by its name (`description`). `id` and `inherit` are ignored, so an entry of `campaigns` can be sent as read.
+     * The new campaign's fields, at the top level of the body: use cases, consent narrative, daily volume, sample messages and keywords, under their keys (`description`, `message_flow`, `use_cases`, `volume`, …). Send `volume` as a positive whole number in a string, e.g. `"1000"`. Supply all required fields. Errors name the rejected field. `id` and `inherit` are ignored.
      *
      * The identity is the market's and is not sent here. A market whose identity has no registration yet, or one not yet submitted for review, is `400`.
      *
@@ -61,7 +61,7 @@ final class TenDlcService implements TenDlcContract
      *
      * **Each accepted creation adds a new campaign**, charged on submission. Reuse an `Idempotency-Key` to replay a stored success. If the outcome is unclear, check the market before retrying.
      *
-     * To change a campaign, use `PATCH /v3/channels/sms/US/TEN_DLC/campaigns/{campaignId}`; `PATCH /v3/channels/sms/US/TEN_DLC` changes the brand and documents only, and refuses a campaign or numbers (`400`).
+     * To change a campaign, use `PATCH /v3/channels/sms/US/TEN_DLC/campaigns/{campaignId}`. `PATCH /v3/channels/sms/US/TEN_DLC` changes brand fields, answers and documents. It rejects `compliance.campaign` and `numbers` (`400`).
      *
      * Returns **the market**, in the shape `GET /v3/channels/sms/US/TEN_DLC` returns, with `202`.
      *
@@ -76,7 +76,7 @@ final class TenDlcService implements TenDlcContract
      * @param string $privacyPolicyLink Body param: Privacy policy URL. TCR privacyPolicyLink.
      * @param string $termsAndConditionsLink Body param: Terms and conditions URL. TCR termsAndConditionsLink.
      * @param list<TenDlcCampaignUseCase|TenDlcCampaignUseCaseShape> $useCases Body param: Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared.
-     * @param string $volume Body param: Expected monthly volume. Required when submitting a campaign. Omit on a partial update to keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
+     * @param string $volume Body param: Expected daily volume. Required for a new campaign. Send the expected messages per day as a positive whole number in a string, e.g. "1000". Omit on a partial update to keep the stored value. Below 2000 messages per day the campaign registers as LOW_VOLUME. At or above that threshold the standard tier applies: a single use case or MIXED. Submission to TCR locks the volume tier.
      * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
@@ -182,7 +182,7 @@ final class TenDlcService implements TenDlcContract
      * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param string $termsAndConditionsLink Body param: Terms and conditions URL. TCR termsAndConditionsLink.
      * @param list<TenDlcCampaignUseCase|TenDlcCampaignUseCaseShape> $useCases Body param: Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared.
-     * @param string $volume Body param: Expected monthly volume. Required when submitting a campaign. Omit on a partial update to keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
+     * @param string $volume Body param: Expected daily volume. Required for a new campaign. Send the expected messages per day as a positive whole number in a string, e.g. "1000". Omit on a partial update to keep the stored value. Below 2000 messages per day the campaign registers as LOW_VOLUME. At or above that threshold the standard tier applies: a single use case or MIXED. Submission to TCR locks the volume tier.
      * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions

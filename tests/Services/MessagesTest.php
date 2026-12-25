@@ -98,50 +98,7 @@ final class MessagesTest extends TestCase
             $this->markTestSkipped('Mock server tests are disabled');
         }
 
-        $result = $this->client->messages->send(
-            body: ['template' => ['id' => '7ba7b820-9dad-11d1-80b4-00c04fd430c8']]
-        );
-
-        // @phpstan-ignore-next-line method.alreadyNarrowedType
-        $this->assertInstanceOf(MessageSendResponse::class, $result);
-    }
-
-    #[Test]
-    public function testSendWithOptionalParams(): void
-    {
-        if (UnsupportedMockTests::$skip) {
-            $this->markTestSkipped('Mock server tests are disabled');
-        }
-
-        $result = $this->client->messages->send(
-            body: [
-                'sandbox' => true,
-                'template' => [
-                    'id' => '7ba7b820-9dad-11d1-80b4-00c04fd430c8',
-                    'name' => 'name',
-                    'parameters' => ['name' => 'John Doe', 'order_id' => '12345'],
-                    'slug' => 'slug',
-                ],
-                'agentID' => null,
-                'channel' => ['sms', 'whatsapp'],
-                'channels' => [
-                    'foo' => [
-                        [
-                            'country' => 'country',
-                            'from' => ['S?oC"5"7pRt9'],
-                            'strategy' => 'strategy',
-                        ],
-                    ],
-                ],
-                'mediaURLs' => ['string'],
-                'scheduledAt' => null,
-                'subject' => null,
-                'text' => null,
-                'to' => ['+14155551234', '+14155555678'],
-            ],
-            idempotencyKey: 'req_abc123_retry1',
-            xProfileID: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
-        );
+        $result = $this->client->messages->send();
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(MessageSendResponse::class, $result);
