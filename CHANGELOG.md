@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.53.0](https://github.com/sentdm/sent-dm-php/compare/v0.52.0...v0.53.0) (2026-12-25)
+
+
+### Features
+
+* **api:** sync OpenAPI spec from production ([1b6c1bd](https://github.com/sentdm/sent-dm-php/commit/1b6c1bdb16adba47a540b550732c026b875c6c4d))
+
 ## [0.52.0](https://github.com/sentdm/sent-dm-php/compare/v0.51.0...v0.52.0) (2026-12-25)
 
 
