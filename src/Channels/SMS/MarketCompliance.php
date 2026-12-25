@@ -26,13 +26,13 @@ final class MarketCompliance implements BaseModel
     use SdkModel;
 
     /**
-     * Business identity. The identity the registration is filed against. Omit to have none; { "inherit": true } to register under your organization's.
+     * Business identity. A US 10DLC registration requires a brand. Supply the business identity or use { "inherit": true } on a profile to inherit the organization's brand.
      */
     #[Optional]
     public ?Brand $brand;
 
     /**
-     * Messaging campaign. What the programme sends and how recipients consented. Omit to run on your organization's; supplying it takes one of your own. { "inherit": true } says so outright. Required when `compliance.campaign.inherit != true`.
+     * Messaging campaign. Describe what the campaign sends and how recipients consented. To inherit the organization's campaign and brand on a profile, send { "inherit": true } in both objects. Required when `compliance.campaign.inherit != true`.
      */
     #[Optional]
     public ?Campaign $campaign;
@@ -63,7 +63,7 @@ final class MarketCompliance implements BaseModel
     }
 
     /**
-     * Business identity. The identity the registration is filed against. Omit to have none; { "inherit": true } to register under your organization's.
+     * Business identity. A US 10DLC registration requires a brand. Supply the business identity or use { "inherit": true } on a profile to inherit the organization's brand.
      *
      * @param Brand|BrandShape $brand
      */
@@ -76,7 +76,7 @@ final class MarketCompliance implements BaseModel
     }
 
     /**
-     * Messaging campaign. What the programme sends and how recipients consented. Omit to run on your organization's; supplying it takes one of your own. { "inherit": true } says so outright. Required when `compliance.campaign.inherit != true`.
+     * Messaging campaign. Describe what the campaign sends and how recipients consented. To inherit the organization's campaign and brand on a profile, send { "inherit": true } in both objects. Required when `compliance.campaign.inherit != true`.
      *
      * @param Campaign|CampaignShape $campaign
      */

@@ -10,7 +10,7 @@ use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Business identity. The identity the registration is filed against. Omit to have none; { "inherit": true } to register under your organization's.
+ * Business identity. A US 10DLC registration requires a brand. Supply the business identity or use { "inherit": true } on a profile to inherit the organization's brand.
  *
  * @phpstan-type BrandShape = array{
  *   businessName?: string|null,
@@ -87,7 +87,7 @@ final class Brand implements BaseModel
     public ?string $entityType;
 
     /**
-     * Run on the organization's brand. True to register under the parent organization's identity rather than one of this profile's own; every field below is then neither asked for nor accepted. Omitted, the brand is the organization's unless this block supplies identity fields, which says plainly enough that it wants one of its own.
+     * Run on the organization's brand. Set to true to use the parent organization's brand. Omit the other brand fields when inheriting.
      */
     #[Optional]
     public ?bool $inherit;
@@ -277,7 +277,7 @@ final class Brand implements BaseModel
     }
 
     /**
-     * Run on the organization's brand. True to register under the parent organization's identity rather than one of this profile's own; every field below is then neither asked for nor accepted. Omitted, the brand is the organization's unless this block supplies identity fields, which says plainly enough that it wants one of its own.
+     * Run on the organization's brand. Set to true to use the parent organization's brand. Omit the other brand fields when inheriting.
      */
     public function withInherit(bool $inherit): self
     {
