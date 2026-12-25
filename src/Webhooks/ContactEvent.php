@@ -68,7 +68,9 @@ final class ContactEvent implements BaseModel
     public ?ContactEventPayload $payload;
 
     /**
-     * The event-specific body.
+     * Groups every delivery that came from one action, so a subscriber can batch without the feed
+     * having to send an aggregate event that averages several states. Omitted on families that do
+     * not set it.
      */
     #[Optional('request_id', nullable: true)]
     public ?string $requestID;
@@ -169,7 +171,9 @@ final class ContactEvent implements BaseModel
     }
 
     /**
-     * The event-specific body.
+     * Groups every delivery that came from one action, so a subscriber can batch without the feed
+     * having to send an aggregate event that averages several states. Omitted on families that do
+     * not set it.
      */
     public function withRequestID(?string $requestID): self
     {

@@ -27,7 +27,7 @@ final class CallParticipantTarget implements BaseModel
     public ?string $kind;
 
     /**
-     * The app user's identity, or the phone number in E.164 format.
+     * For user, an identity matching ^[A-Za-z0-9_-]{1,200}$. For number, an E.164 phone number.
      */
     #[Optional]
     public ?string $value;
@@ -64,7 +64,7 @@ final class CallParticipantTarget implements BaseModel
     }
 
     /**
-     * The app user's identity, or the phone number in E.164 format.
+     * For user, an identity matching ^[A-Za-z0-9_-]{1,200}$. For number, an E.164 phone number.
      */
     public function withValue(string $value): self
     {
