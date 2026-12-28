@@ -7,12 +7,14 @@ namespace SentDm\ServiceContracts;
 use SentDm\Core\Exceptions\APIException;
 use SentDm\RequestOptions;
 use SentDm\Templates\APIResponseTemplate;
-use SentDm\Templates\Template;
+use SentDm\Templates\StlDocument;
 use SentDm\Templates\TemplateDefinition;
+use SentDm\Templates\TemplateListItem;
 use SentDm\TemplatesPage;
 
 /**
- * @phpstan-import-type TemplateDefinitionShape from \SentDm\Templates\TemplateDefinition
+ * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateCreateParams\Definition
+ * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateUpdateParams\Definition as DefinitionShape1
  * @phpstan-import-type RequestOpts from \SentDm\RequestOptions
  */
 interface TemplatesContract
@@ -24,8 +26,11 @@ interface TemplatesContract
      * (default: false). Accepted only from an organization that has been enabled for it, and only at
      * creation — it cannot be changed afterwards.
      * @param string|null $category body param: Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION
+     * @param array<string,mixed>|null $channelDefinitions Body param: STL documents of channels that send content of their own instead of definition, by channel name
+     * (for example sms). Only with an STL definition; a null value gives that channel nothing of its own.
      * @param string|null $creationSource body param: Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp
-     * @param TemplateDefinition|TemplateDefinitionShape $definition Body param: Complete definition of a message template including header, body, footer, and buttons
+     * @param DefinitionShape $definition Body param: A legacy definition, or an STL document (an object with `stlVersion`, see stl.schema.json).
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
      * @param string|null $language Body param: Template language code (e.g., en_US) (optional, auto-detected if not provided)
      * @param string|null $name Body param: Template display name (optional). When omitted or blank, a name is generated from the template's
      * content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255 characters after trimming.
@@ -40,8 +45,9 @@ interface TemplatesContract
     public function create(
         ?bool $autoCreateForSp = null,
         ?string $category = null,
+        ?array $channelDefinitions = null,
         ?string $creationSource = null,
-        TemplateDefinition|array|null $definition = null,
+        TemplateDefinition|array|StlDocument|null $definition = null,
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
@@ -54,14 +60,17 @@ interface TemplatesContract
     /**
      * @api
      *
-     * @param string $id Template ID from route parameter
-     * @param string $xProfileID An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
+     * @param string $id Path param: Template ID from route parameter
+     * @param int|null $version Query param: The one version to return in versions, a number from 1. Without it, the latest version and each older one a
+     * channel still needs. A legacy template has version 1 only.
+     * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function retrieve(
         string $id,
+        ?int $version = null,
         ?string $xProfileID = null,
         RequestOptions|array|null $requestOptions = null,
     ): APIResponseTemplate;
@@ -71,7 +80,11 @@ interface TemplatesContract
      *
      * @param string $id Path param: Template ID from route parameter
      * @param string|null $category body param: Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING, UTILITY or AUTHENTICATION
-     * @param TemplateDefinition|TemplateDefinitionShape|null $definition Body param: Complete definition of a message template including header, body, footer, and buttons
+     * @param array<string,mixed>|null $channelDefinitions Body param: STL documents of channels that send content of their own instead of definition, by channel name
+     * (for example sms). STL templates only; a null value takes that channel's own document away.
+     * @param DefinitionShape1|null $definition Body param: A legacy definition (header, body, footer, buttons), or an STL document (an object with `stlVersion`, see stl.schema.json).
+     * An STL document is accepted on an STL template only.
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
      * @param string|null $language Body param: Template language code (e.g., en_US)
      * @param string|null $name Body param: Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace and case.
      * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
@@ -85,7 +98,8 @@ interface TemplatesContract
     public function update(
         string $id,
         ?string $category = null,
-        TemplateDefinition|array|null $definition = null,
+        ?array $channelDefinitions = null,
+        TemplateDefinition|array|StlDocument|null $definition = null,
         ?string $language = null,
         ?string $name = null,
         ?bool $sandbox = null,
@@ -110,7 +124,7 @@ interface TemplatesContract
      * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
      *
-     * @return TemplatesPage<Template>
+     * @return TemplatesPage<TemplateListItem>
      *
      * @throws APIException
      */
