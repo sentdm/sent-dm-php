@@ -23,6 +23,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   reason?: string|null,
  *   templateID?: string|null,
  *   templateName?: string|null,
+ *   version?: int|null,
  * }
  */
 final class TemplateEventPayload implements BaseModel
@@ -111,6 +112,13 @@ final class TemplateEventPayload implements BaseModel
     public ?string $templateName;
 
     /**
+     * The template version the event is about: the edit a review decided, while an approved version keeps sending
+     * until each channel approves the edit. Omitted when the event is not about a version.
+     */
+    #[Optional(nullable: true)]
+    public ?int $version;
+
+    /**
      * `new TemplateEventPayload()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -145,6 +153,7 @@ final class TemplateEventPayload implements BaseModel
         ?string $reason = null,
         ?string $templateID = null,
         ?string $templateName = null,
+        ?int $version = null,
     ): self {
         $self = new self;
 
@@ -159,6 +168,7 @@ final class TemplateEventPayload implements BaseModel
         null !== $reason && $self['reason'] = $reason;
         null !== $templateID && $self['templateID'] = $templateID;
         null !== $templateName && $self['templateName'] = $templateName;
+        null !== $version && $self['version'] = $version;
 
         return $self;
     }
@@ -289,6 +299,18 @@ final class TemplateEventPayload implements BaseModel
     {
         $self = clone $this;
         $self['templateName'] = $templateName;
+
+        return $self;
+    }
+
+    /**
+     * The template version the event is about: the edit a review decided, while an approved version keeps sending
+     * until each channel approves the edit. Omitted when the event is not about a version.
+     */
+    public function withVersion(?int $version): self
+    {
+        $self = clone $this;
+        $self['version'] = $version;
 
         return $self;
     }

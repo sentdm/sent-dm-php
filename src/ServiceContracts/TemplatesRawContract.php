@@ -8,9 +8,9 @@ use SentDm\Core\Contracts\BaseResponse;
 use SentDm\Core\Exceptions\APIException;
 use SentDm\RequestOptions;
 use SentDm\Templates\APIResponseTemplate;
-use SentDm\Templates\Template;
 use SentDm\Templates\TemplateCreateParams;
 use SentDm\Templates\TemplateDeleteParams;
+use SentDm\Templates\TemplateListItem;
 use SentDm\Templates\TemplateListParams;
 use SentDm\Templates\TemplateRetrieveParams;
 use SentDm\Templates\TemplateUpdateParams;
@@ -39,7 +39,7 @@ interface TemplatesRawContract
     /**
      * @api
      *
-     * @param string $id Template ID from route parameter
+     * @param string $id Path param: Template ID from route parameter
      * @param array<string,mixed>|TemplateRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -76,7 +76,7 @@ interface TemplatesRawContract
      * @param array<string,mixed>|TemplateListParams $params
      * @param RequestOpts|null $requestOptions
      *
-     * @return BaseResponse<TemplatesPage<Template>>
+     * @return BaseResponse<TemplatesPage<TemplateListItem>>
      *
      * @throws APIException
      */

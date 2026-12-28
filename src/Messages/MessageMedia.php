@@ -29,6 +29,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   mimeType?: string|null,
  *   sizeBytes?: int|null,
  *   sourceHashSha256?: string|null,
+ *   thumbnailURL?: string|null,
  *   url?: string|null,
  * }
  */
@@ -65,6 +66,12 @@ final class MessageMedia implements BaseModel
     public ?string $sourceHashSha256;
 
     /**
+     * Outbound RCS only: the picture the phone shows while the file loads. Null when none was given.
+     */
+    #[Optional('thumbnailUrl', nullable: true)]
+    public ?string $thumbnailURL;
+
+    /**
      * Where the file lives. Outbound: the URL the customer gave us and the carrier fetched. Inbound:
      * the URL the carrier hosts it at, relayed unchanged.
      */
@@ -86,6 +93,7 @@ final class MessageMedia implements BaseModel
         ?string $mimeType = null,
         ?int $sizeBytes = null,
         ?string $sourceHashSha256 = null,
+        ?string $thumbnailURL = null,
         ?string $url = null,
     ): self {
         $self = new self;
@@ -94,6 +102,7 @@ final class MessageMedia implements BaseModel
         null !== $mimeType && $self['mimeType'] = $mimeType;
         null !== $sizeBytes && $self['sizeBytes'] = $sizeBytes;
         null !== $sourceHashSha256 && $self['sourceHashSha256'] = $sourceHashSha256;
+        null !== $thumbnailURL && $self['thumbnailURL'] = $thumbnailURL;
         null !== $url && $self['url'] = $url;
 
         return $self;
@@ -142,6 +151,17 @@ final class MessageMedia implements BaseModel
     {
         $self = clone $this;
         $self['sourceHashSha256'] = $sourceHashSha256;
+
+        return $self;
+    }
+
+    /**
+     * Outbound RCS only: the picture the phone shows while the file loads. Null when none was given.
+     */
+    public function withThumbnailURL(?string $thumbnailURL): self
+    {
+        $self = clone $this;
+        $self['thumbnailURL'] = $thumbnailURL;
 
         return $self;
     }

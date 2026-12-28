@@ -12,7 +12,9 @@ use SentDm\Core\Contracts\BaseModel;
 /**
  * Template response for v3 API.
  *
- * @phpstan-import-type TemplateDefinitionShape from \SentDm\Templates\TemplateDefinition
+ * @phpstan-import-type AnyTemplateDefinitionVariants from \SentDm\Templates\AnyTemplateDefinition
+ * @phpstan-import-type AnyTemplateDefinitionShape from \SentDm\Templates\AnyTemplateDefinition
+ * @phpstan-import-type TemplateVersionShape from \SentDm\Templates\TemplateVersion
  *
  * @phpstan-type TemplateShape = array{
  *   customerID: string,
@@ -23,8 +25,9 @@ use SentDm\Core\Contracts\BaseModel;
  *   autoReplySender?: string|null,
  *   category?: string|null,
  *   channels?: list<string>|null,
+ *   contentFormat?: string|null,
  *   createdAt?: \DateTimeInterface|null,
- *   definition?: null|TemplateDefinition|TemplateDefinitionShape,
+ *   definition?: AnyTemplateDefinitionShape|null,
  *   isPublished?: bool|null,
  *   language?: string|null,
  *   name?: string|null,
@@ -32,6 +35,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   status?: string|null,
  *   updatedAt?: \DateTimeInterface|null,
  *   variables?: list<string>|null,
+ *   versions?: list<TemplateVersion|TemplateVersionShape>|null,
  * }
  */
 final class Template implements BaseModel
@@ -109,16 +113,24 @@ final class Template implements BaseModel
     public ?array $channels;
 
     /**
+     * legacy for a template with a definition, or content for one written as content (STL).
+     */
+    #[Optional('content_format')]
+    public ?string $contentFormat;
+
+    /**
      * When the template was created.
      */
     #[Optional('created_at')]
     public ?\DateTimeInterface $createdAt;
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons.
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
+     *
+     * @var AnyTemplateDefinitionVariants|null $definition
      */
     #[Optional(nullable: true)]
-    public ?TemplateDefinition $definition;
+    public TemplateDefinition|StlDocument|null $definition;
 
     /**
      * Whether the template is published and active.
@@ -148,6 +160,10 @@ final class Template implements BaseModel
     /**
      * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
      * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+     *
+     * Describes what the template sends, as do channels and variables: while an edit of an approved
+     * template is in review, or after it was rejected, the template stays APPROVED and keeps sending its approved
+     * content, and GET /v3/templates/{id} lists the edit in versions.
      */
     #[Optional]
     public ?string $status;
@@ -165,6 +181,17 @@ final class Template implements BaseModel
      */
     #[Optional(list: 'string', nullable: true)]
     public ?array $variables;
+
+    /**
+     * The template's versions, newest first, with the content of each and its review on each channel: the latest version,
+     * each older one a channel still needs (it sends it, or its newest review is there) with only those channels, and the
+     * draft when it was not submitted or was edited since. GET /v3/templates/{id}?version= lists that version alone.
+     * A legacy template keeps no earlier versions, so it lists one, number 1: the template as it is now.
+     *
+     * @var list<TemplateVersion>|null $versions
+     */
+    #[Optional(list: TemplateVersion::class)]
+    public ?array $versions;
 
     /**
      * `new Template()` is missing required properties by the API.
@@ -191,8 +218,9 @@ final class Template implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param list<string>|null $channels
-     * @param TemplateDefinition|TemplateDefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      * @param list<string>|null $variables
+     * @param list<TemplateVersion|TemplateVersionShape>|null $versions
      */
     public static function with(
         string $customerID,
@@ -203,8 +231,9 @@ final class Template implements BaseModel
         ?string $autoReplySender = null,
         ?string $category = null,
         ?array $channels = null,
+        ?string $contentFormat = null,
         ?\DateTimeInterface $createdAt = null,
-        TemplateDefinition|array|null $definition = null,
+        TemplateDefinition|array|StlDocument|null $definition = null,
         ?bool $isPublished = null,
         ?string $language = null,
         ?string $name = null,
@@ -212,6 +241,7 @@ final class Template implements BaseModel
         ?string $status = null,
         ?\DateTimeInterface $updatedAt = null,
         ?array $variables = null,
+        ?array $versions = null,
     ): self {
         $self = new self;
 
@@ -224,6 +254,7 @@ final class Template implements BaseModel
         null !== $autoReplySender && $self['autoReplySender'] = $autoReplySender;
         null !== $category && $self['category'] = $category;
         null !== $channels && $self['channels'] = $channels;
+        null !== $contentFormat && $self['contentFormat'] = $contentFormat;
         null !== $createdAt && $self['createdAt'] = $createdAt;
         null !== $definition && $self['definition'] = $definition;
         null !== $isPublished && $self['isPublished'] = $isPublished;
@@ -233,6 +264,7 @@ final class Template implements BaseModel
         null !== $status && $self['status'] = $status;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
         null !== $variables && $self['variables'] = $variables;
+        null !== $versions && $self['versions'] = $versions;
 
         return $self;
     }
@@ -347,6 +379,17 @@ final class Template implements BaseModel
     }
 
     /**
+     * legacy for a template with a definition, or content for one written as content (STL).
+     */
+    public function withContentFormat(string $contentFormat): self
+    {
+        $self = clone $this;
+        $self['contentFormat'] = $contentFormat;
+
+        return $self;
+    }
+
+    /**
      * When the template was created.
      */
     public function withCreatedAt(\DateTimeInterface $createdAt): self
@@ -358,12 +401,12 @@ final class Template implements BaseModel
     }
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons.
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
-     * @param TemplateDefinition|TemplateDefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      */
     public function withDefinition(
-        TemplateDefinition|array|null $definition
+        TemplateDefinition|array|StlDocument|null $definition
     ): self {
         $self = clone $this;
         $self['definition'] = $definition;
@@ -419,6 +462,10 @@ final class Template implements BaseModel
     /**
      * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
      * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+     *
+     * Describes what the template sends, as do channels and variables: while an edit of an approved
+     * template is in review, or after it was rejected, the template stays APPROVED and keeps sending its approved
+     * content, and GET /v3/templates/{id} lists the edit in versions.
      */
     public function withStatus(string $status): self
     {
@@ -448,6 +495,22 @@ final class Template implements BaseModel
     {
         $self = clone $this;
         $self['variables'] = $variables;
+
+        return $self;
+    }
+
+    /**
+     * The template's versions, newest first, with the content of each and its review on each channel: the latest version,
+     * each older one a channel still needs (it sends it, or its newest review is there) with only those channels, and the
+     * draft when it was not submitted or was edited since. GET /v3/templates/{id}?version= lists that version alone.
+     * A legacy template keeps no earlier versions, so it lists one, number 1: the template as it is now.
+     *
+     * @param list<TemplateVersion|TemplateVersionShape> $versions
+     */
+    public function withVersions(array $versions): self
+    {
+        $self = clone $this;
+        $self['versions'] = $versions;
 
         return $self;
     }
