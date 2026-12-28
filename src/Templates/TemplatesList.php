@@ -13,11 +13,11 @@ use SentDm\Webhooks\PaginationMeta;
  * A paginated list of templates.
  *
  * @phpstan-import-type PaginationMetaShape from \SentDm\Webhooks\PaginationMeta
- * @phpstan-import-type TemplateShape from \SentDm\Templates\Template
+ * @phpstan-import-type TemplateListItemShape from \SentDm\Templates\TemplateListItem
  *
  * @phpstan-type TemplatesListShape = array{
  *   pagination?: null|PaginationMeta|PaginationMetaShape,
- *   templates?: list<Template|TemplateShape>|null,
+ *   templates?: list<TemplateListItem|TemplateListItemShape>|null,
  * }
  */
 final class TemplatesList implements BaseModel
@@ -34,9 +34,9 @@ final class TemplatesList implements BaseModel
     /**
      * The templates on this page.
      *
-     * @var list<Template>|null $templates
+     * @var list<TemplateListItem>|null $templates
      */
-    #[Optional(list: Template::class)]
+    #[Optional(list: TemplateListItem::class)]
     public ?array $templates;
 
     public function __construct()
@@ -50,7 +50,7 @@ final class TemplatesList implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param PaginationMeta|PaginationMetaShape|null $pagination
-     * @param list<Template|TemplateShape>|null $templates
+     * @param list<TemplateListItem|TemplateListItemShape>|null $templates
      */
     public static function with(
         PaginationMeta|array|null $pagination = null,
@@ -80,7 +80,7 @@ final class TemplatesList implements BaseModel
     /**
      * The templates on this page.
      *
-     * @param list<Template|TemplateShape> $templates
+     * @param list<TemplateListItem|TemplateListItemShape> $templates
      */
     public function withTemplates(array $templates): self
     {
