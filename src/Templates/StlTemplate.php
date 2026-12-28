@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace SentDm\Templates\StlDocument;
+namespace SentDm\Templates;
 
 use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
-use SentDm\Templates\StlDocument\Template\Category;
-use SentDm\Templates\StlDocument\Template\Variable;
+use SentDm\Templates\StlTemplate\Category;
+use SentDm\Templates\StlTemplate\Variable;
 
 /**
  * Aliases: Message template, Templates. Group: Approved templates and free-form messages. Usage: Map it to the channel's template object where one exists (WhatsApp; Viber in Russia, Ukraine and Belarus) to submit for approval; free-form channels read only its variables. Leave it out for a free-form message.
  *
- * @phpstan-import-type VariableShape from \SentDm\Templates\StlDocument\Template\Variable
+ * @phpstan-import-type VariableShape from \SentDm\Templates\StlTemplate\Variable
  *
- * @phpstan-type TemplateShape = array{
+ * @phpstan-type StlTemplateShape = array{
  *   category?: null|Category|value-of<Category>,
  *   name?: string|null,
  *   variables?: array<string,Variable|VariableShape>|null,
  * }
  */
-final class Template implements BaseModel
+final class StlTemplate implements BaseModel
 {
-    /** @use SdkModel<TemplateShape> */
+    /** @use SdkModel<StlTemplateShape> */
     use SdkModel;
 
     /**

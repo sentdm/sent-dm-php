@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SentDm\Templates\StlDocument\Template;
+namespace SentDm\Templates\StlTemplate;
 
 use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Attributes\Required;

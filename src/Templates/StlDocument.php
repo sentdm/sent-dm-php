@@ -19,7 +19,6 @@ use SentDm\Templates\StlDocument\Location;
 use SentDm\Templates\StlDocument\Media1 as Media;
 use SentDm\Templates\StlDocument\Offer;
 use SentDm\Templates\StlDocument\StlVersion;
-use SentDm\Templates\StlDocument\Template;
 
 /**
  * One message written in STL. Shared properties work on every channel that has the feature; x_<channel> blocks hold features only one channel has. Channel limits live in the descriptions, not in the shared properties, because they differ per channel. Extension blocks do encode their channel's limits.
@@ -34,7 +33,7 @@ use SentDm\Templates\StlDocument\Template;
  * @phpstan-import-type LocationShape from \SentDm\Templates\StlDocument\Location
  * @phpstan-import-type Media1Shape from \SentDm\Templates\StlDocument\Media1
  * @phpstan-import-type OfferShape from \SentDm\Templates\StlDocument\Offer
- * @phpstan-import-type TemplateShape from \SentDm\Templates\StlDocument\Template
+ * @phpstan-import-type StlTemplateShape from \SentDm\Templates\StlTemplate
  *
  * @phpstan-type StlDocumentShape = array{
  *   body: string,
@@ -53,7 +52,7 @@ use SentDm\Templates\StlDocument\Template;
  *   media?: list<Media|Media1Shape>|null,
  *   offer?: null|Offer|OfferShape,
  *   subject?: string|null,
- *   template?: null|\SentDm\Templates\StlDocument\Template|TemplateShape,
+ *   template?: null|StlTemplate|StlTemplateShape,
  * }
  */
 final class StlDocument implements BaseModel
@@ -160,7 +159,7 @@ final class StlDocument implements BaseModel
      * Aliases: Message template, Templates. Group: Approved templates and free-form messages. Usage: Map it to the channel's template object where one exists (WhatsApp; Viber in Russia, Ukraine and Belarus) to submit for approval; free-form channels read only its variables. Leave it out for a free-form message.
      */
     #[Optional]
-    public ?Template $template;
+    public ?StlTemplate $template;
 
     /**
      * `new StlDocument()` is missing required properties by the API.
@@ -198,7 +197,7 @@ final class StlDocument implements BaseModel
      * @param Location|LocationShape|null $location
      * @param list<Media|Media1Shape>|null $media
      * @param Offer|OfferShape|null $offer
-     * @param Template|TemplateShape|null $template
+     * @param StlTemplate|StlTemplateShape|null $template
      */
     public static function with(
         string $body,
@@ -217,7 +216,7 @@ final class StlDocument implements BaseModel
         ?array $media = null,
         Offer|array|null $offer = null,
         ?string $subject = null,
-        Template|array|null $template = null,
+        StlTemplate|array|null $template = null,
     ): self {
         $self = new self;
 
@@ -440,11 +439,10 @@ final class StlDocument implements BaseModel
     /**
      * Aliases: Message template, Templates. Group: Approved templates and free-form messages. Usage: Map it to the channel's template object where one exists (WhatsApp; Viber in Russia, Ukraine and Belarus) to submit for approval; free-form channels read only its variables. Leave it out for a free-form message.
      *
-     * @param Template|TemplateShape $template
+     * @param StlTemplate|StlTemplateShape $template
      */
-    public function withTemplate(
-        Template|array $template
-    ): self {
+    public function withTemplate(StlTemplate|array $template): self
+    {
         $self = clone $this;
         $self['template'] = $template;
 
