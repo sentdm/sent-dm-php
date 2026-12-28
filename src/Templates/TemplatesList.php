@@ -7,17 +7,18 @@ namespace SentDm\Templates;
 use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
+use SentDm\Templates\TemplatesList\Template;
 use SentDm\Webhooks\PaginationMeta;
 
 /**
  * A paginated list of templates.
  *
  * @phpstan-import-type PaginationMetaShape from \SentDm\Webhooks\PaginationMeta
- * @phpstan-import-type TemplateShape from \SentDm\Templates\Template
+ * @phpstan-import-type TemplateShape from \SentDm\Templates\TemplatesList\Template
  *
  * @phpstan-type TemplatesListShape = array{
  *   pagination?: null|PaginationMeta|PaginationMetaShape,
- *   templates?: list<Template|TemplateShape>|null,
+ *   templates?: list<\SentDm\Templates\TemplatesList\Template|TemplateShape>|null,
  * }
  */
 final class TemplatesList implements BaseModel
