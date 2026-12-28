@@ -17,15 +17,15 @@ use SentDm\Core\Conversion\MapOf;
  *
  * @see SentDm\Services\TemplatesService::create()
  *
- * @phpstan-import-type DefinitionVariants from \SentDm\Templates\TemplateCreateParams\Definition
- * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateCreateParams\Definition
+ * @phpstan-import-type AnyTemplateDefinitionVariants from \SentDm\Templates\AnyTemplateDefinition
+ * @phpstan-import-type AnyTemplateDefinitionShape from \SentDm\Templates\AnyTemplateDefinition
  *
  * @phpstan-type TemplateCreateParamsShape = array{
  *   autoCreateForSp?: bool|null,
  *   category?: string|null,
  *   channelDefinitions?: array<string,mixed>|null,
  *   creationSource?: string|null,
- *   definition?: DefinitionShape|null,
+ *   definition?: AnyTemplateDefinitionShape|null,
  *   language?: string|null,
  *   name?: string|null,
  *   sandbox?: bool|null,
@@ -74,10 +74,9 @@ final class TemplateCreateParams implements BaseModel
     public ?string $creationSource;
 
     /**
-     * A legacy definition, or an STL document (an object with `stlVersion`, see stl.schema.json).
-     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
-     * @var DefinitionVariants|null $definition
+     * @var AnyTemplateDefinitionVariants|null $definition
      */
     #[Optional]
     public TemplateDefinition|StlDocument|null $definition;
@@ -124,7 +123,7 @@ final class TemplateCreateParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param array<string,mixed>|null $channelDefinitions
-     * @param DefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      */
     public static function with(
         ?bool $autoCreateForSp = null,
@@ -206,10 +205,9 @@ final class TemplateCreateParams implements BaseModel
     }
 
     /**
-     * A legacy definition, or an STL document (an object with `stlVersion`, see stl.schema.json).
-     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
-     * @param DefinitionShape $definition
+     * @param AnyTemplateDefinitionShape $definition
      */
     public function withDefinition(
         TemplateDefinition|array|StlDocument $definition

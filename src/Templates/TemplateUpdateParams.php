@@ -27,13 +27,13 @@ use SentDm\Core\Conversion\MapOf;
  *
  * @see SentDm\Services\TemplatesService::update()
  *
- * @phpstan-import-type DefinitionVariants from \SentDm\Templates\TemplateUpdateParams\Definition
- * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateUpdateParams\Definition
+ * @phpstan-import-type AnyTemplateDefinitionVariants from \SentDm\Templates\AnyTemplateDefinition
+ * @phpstan-import-type AnyTemplateDefinitionShape from \SentDm\Templates\AnyTemplateDefinition
  *
  * @phpstan-type TemplateUpdateParamsShape = array{
  *   category?: string|null,
  *   channelDefinitions?: array<string,mixed>|null,
- *   definition?: DefinitionShape|null,
+ *   definition?: AnyTemplateDefinitionShape|null,
  *   language?: string|null,
  *   name?: string|null,
  *   sandbox?: bool|null,
@@ -68,11 +68,9 @@ final class TemplateUpdateParams implements BaseModel
     public ?array $channelDefinitions;
 
     /**
-     * A legacy definition (header, body, footer, buttons), or an STL document (an object with `stlVersion`, see stl.schema.json).
-     * An STL document is accepted on an STL template only.
-     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
-     * @var DefinitionVariants|null $definition
+     * @var AnyTemplateDefinitionVariants|null $definition
      */
     #[Optional(nullable: true)]
     public TemplateDefinition|StlDocument|null $definition;
@@ -118,7 +116,7 @@ final class TemplateUpdateParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param array<string,mixed>|null $channelDefinitions
-     * @param DefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      */
     public static function with(
         ?string $category = null,
@@ -172,11 +170,9 @@ final class TemplateUpdateParams implements BaseModel
     }
 
     /**
-     * A legacy definition (header, body, footer, buttons), or an STL document (an object with `stlVersion`, see stl.schema.json).
-     * An STL document is accepted on an STL template only.
-     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL (an object with `stlVersion`).
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
-     * @param DefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      */
     public function withDefinition(
         TemplateDefinition|array|StlDocument|null $definition

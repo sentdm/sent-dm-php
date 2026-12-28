@@ -12,8 +12,8 @@ use SentDm\Core\Contracts\BaseModel;
 /**
  * Template response for v3 API.
  *
- * @phpstan-import-type DefinitionVariants from \SentDm\Templates\Template\Definition
- * @phpstan-import-type DefinitionShape from \SentDm\Templates\Template\Definition
+ * @phpstan-import-type AnyTemplateDefinitionVariants from \SentDm\Templates\AnyTemplateDefinition
+ * @phpstan-import-type AnyTemplateDefinitionShape from \SentDm\Templates\AnyTemplateDefinition
  * @phpstan-import-type TemplateVersionShape from \SentDm\Templates\TemplateVersion
  *
  * @phpstan-type TemplateShape = array{
@@ -27,7 +27,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   channels?: list<string>|null,
  *   contentFormat?: string|null,
  *   createdAt?: \DateTimeInterface|null,
- *   definition?: DefinitionShape|null,
+ *   definition?: AnyTemplateDefinitionShape|null,
  *   isPublished?: bool|null,
  *   language?: string|null,
  *   name?: string|null,
@@ -125,12 +125,9 @@ final class Template implements BaseModel
     public ?\DateTimeInterface $createdAt;
 
     /**
-     * What the template sends, in the shape a create or an update takes, so a caller can read what the template says
-     * before it sends it. For a template written as content (STL), the document of the newest version some channel sends,
-     * null while none does. versions on GET /v3/templates/{id} has each version's, and says which one a
-     * channel sends.
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
-     * @var DefinitionVariants|null $definition
+     * @var AnyTemplateDefinitionVariants|null $definition
      */
     #[Optional(nullable: true)]
     public TemplateDefinition|StlDocument|null $definition;
@@ -221,7 +218,7 @@ final class Template implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param list<string>|null $channels
-     * @param DefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      * @param list<string>|null $variables
      * @param list<TemplateVersion|TemplateVersionShape>|null $versions
      */
@@ -404,12 +401,9 @@ final class Template implements BaseModel
     }
 
     /**
-     * What the template sends, in the shape a create or an update takes, so a caller can read what the template says
-     * before it sends it. For a template written as content (STL), the document of the newest version some channel sends,
-     * null while none does. versions on GET /v3/templates/{id} has each version's, and says which one a
-     * channel sends.
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
-     * @param DefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      */
     public function withDefinition(
         TemplateDefinition|array|StlDocument|null $definition

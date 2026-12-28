@@ -7,21 +7,18 @@ namespace SentDm\Templates;
 use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
-use SentDm\Templates\TemplateVersion\ChannelDefinition;
 
 /**
  * One version of a template.
  *
- * @phpstan-import-type ChannelDefinitionVariants from \SentDm\Templates\TemplateVersion\ChannelDefinition
- * @phpstan-import-type DefinitionVariants from \SentDm\Templates\TemplateVersion\Definition
- * @phpstan-import-type ChannelDefinitionShape from \SentDm\Templates\TemplateVersion\ChannelDefinition
+ * @phpstan-import-type AnyTemplateDefinitionShape from \SentDm\Templates\AnyTemplateDefinition
  * @phpstan-import-type TemplateVersionChannelShape from \SentDm\Templates\TemplateVersionChannel
- * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateVersion\Definition
+ * @phpstan-import-type AnyTemplateDefinitionVariants from \SentDm\Templates\AnyTemplateDefinition
  *
  * @phpstan-type TemplateVersionShape = array{
- *   channelDefinitions?: array<string,ChannelDefinitionShape>|null,
+ *   channelDefinitions?: array<string,AnyTemplateDefinitionShape>|null,
  *   channels?: list<TemplateVersionChannel|TemplateVersionChannelShape>|null,
- *   definition?: DefinitionShape|null,
+ *   definition?: AnyTemplateDefinitionShape|null,
  *   status?: string|null,
  *   submittedAt?: \DateTimeInterface|null,
  *   version?: int|null,
@@ -36,11 +33,11 @@ final class TemplateVersion implements BaseModel
      * For a template written as content (STL): the content of the channels that have their own, by channel. A channel not
      * listed uses definition. Omitted when there is none.
      *
-     * @var array<string,ChannelDefinitionVariants>|null $channelDefinitions
+     * @var array<string,AnyTemplateDefinitionVariants>|null $channelDefinitions
      */
     #[Optional(
         'channel_definitions',
-        map: ChannelDefinition::class,
+        map: AnyTemplateDefinition::class,
         nullable: true
     )]
     public ?array $channelDefinitions;
@@ -55,9 +52,9 @@ final class TemplateVersion implements BaseModel
     public ?array $channels;
 
     /**
-     * The version's content.
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
-     * @var DefinitionVariants|null $definition
+     * @var AnyTemplateDefinitionVariants|null $definition
      */
     #[Optional(nullable: true)]
     public TemplateDefinition|StlDocument|null $definition;
@@ -92,9 +89,9 @@ final class TemplateVersion implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param array<string,ChannelDefinitionShape>|null $channelDefinitions
+     * @param array<string,AnyTemplateDefinitionShape>|null $channelDefinitions
      * @param list<TemplateVersionChannel|TemplateVersionChannelShape>|null $channels
-     * @param DefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      */
     public static function with(
         ?array $channelDefinitions = null,
@@ -120,7 +117,7 @@ final class TemplateVersion implements BaseModel
      * For a template written as content (STL): the content of the channels that have their own, by channel. A channel not
      * listed uses definition. Omitted when there is none.
      *
-     * @param array<string,ChannelDefinitionShape>|null $channelDefinitions
+     * @param array<string,AnyTemplateDefinitionShape>|null $channelDefinitions
      */
     public function withChannelDefinitions(?array $channelDefinitions): self
     {
@@ -145,9 +142,9 @@ final class TemplateVersion implements BaseModel
     }
 
     /**
-     * The version's content.
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
-     * @param DefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      */
     public function withDefinition(
         TemplateDefinition|array|StlDocument|null $definition

@@ -24,8 +24,7 @@ use SentDm\TemplatesPage;
  *
  * A template is substituted at send time from the values you pass, so the copy lives here rather than in your application. WhatsApp templates additionally need Meta's approval before they can be sent, and a template's channel status reports where that stands — an approved SMS template and an unapproved WhatsApp one are the same template in two states.
  *
- * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateCreateParams\Definition
- * @phpstan-import-type DefinitionShape from \SentDm\Templates\TemplateUpdateParams\Definition as DefinitionShape1
+ * @phpstan-import-type AnyTemplateDefinitionShape from \SentDm\Templates\AnyTemplateDefinition
  * @phpstan-import-type RequestOpts from \SentDm\RequestOptions
  */
 final class TemplatesRawService implements TemplatesRawContract
@@ -48,7 +47,7 @@ final class TemplatesRawService implements TemplatesRawContract
      *   category?: string|null,
      *   channelDefinitions?: array<string,mixed>|null,
      *   creationSource?: string|null,
-     *   definition?: DefinitionShape,
+     *   definition?: AnyTemplateDefinitionShape,
      *   language?: string|null,
      *   name?: string|null,
      *   sandbox?: bool,
@@ -155,7 +154,7 @@ final class TemplatesRawService implements TemplatesRawContract
      * @param array{
      *   category?: string|null,
      *   channelDefinitions?: array<string,mixed>|null,
-     *   definition?: DefinitionShape1|null,
+     *   definition?: AnyTemplateDefinitionShape|null,
      *   language?: string|null,
      *   name?: string|null,
      *   sandbox?: bool,
