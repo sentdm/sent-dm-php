@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use SentDm\Client;
 use SentDm\Core\Util;
 use SentDm\Templates\APIResponseTemplate;
-use SentDm\Templates\Template;
+use SentDm\Templates\TemplatesList\Template;
 use SentDm\TemplatesPage;
 use Tests\UnsupportedMockTests;
 
