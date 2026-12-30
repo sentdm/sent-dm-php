@@ -17,6 +17,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   availableChannels?: string|null,
  *   countryCode?: string|null,
  *   createdAt?: \DateTimeInterface|null,
+ *   createdByAgentID?: string|null,
  *   customerID?: string|null,
  *   defaultChannel?: string|null,
  *   formatE164?: string|null,
@@ -58,6 +59,13 @@ final class ContactResponse implements BaseModel
      */
     #[Optional('created_at')]
     public ?\DateTimeInterface $createdAt;
+
+    /**
+     * The agent that created this contact, or null when no agent is recorded, which includes
+     * every contact from before this was recorded. Read-only.
+     */
+    #[Optional('created_by_agent_id', nullable: true)]
+    public ?string $createdByAgentID;
 
     /**
      * Which customer owns this — the key's own, or the profile named in x-profile-id. Says whose
@@ -147,6 +155,7 @@ final class ContactResponse implements BaseModel
         ?string $availableChannels = null,
         ?string $countryCode = null,
         ?\DateTimeInterface $createdAt = null,
+        ?string $createdByAgentID = null,
         ?string $customerID = null,
         ?string $defaultChannel = null,
         ?string $formatE164 = null,
@@ -165,6 +174,7 @@ final class ContactResponse implements BaseModel
         null !== $availableChannels && $self['availableChannels'] = $availableChannels;
         null !== $countryCode && $self['countryCode'] = $countryCode;
         null !== $createdAt && $self['createdAt'] = $createdAt;
+        null !== $createdByAgentID && $self['createdByAgentID'] = $createdByAgentID;
         null !== $customerID && $self['customerID'] = $customerID;
         null !== $defaultChannel && $self['defaultChannel'] = $defaultChannel;
         null !== $formatE164 && $self['formatE164'] = $formatE164;
@@ -220,6 +230,18 @@ final class ContactResponse implements BaseModel
     {
         $self = clone $this;
         $self['createdAt'] = $createdAt;
+
+        return $self;
+    }
+
+    /**
+     * The agent that created this contact, or null when no agent is recorded, which includes
+     * every contact from before this was recorded. Read-only.
+     */
+    public function withCreatedByAgentID(?string $createdByAgentID): self
+    {
+        $self = clone $this;
+        $self['createdByAgentID'] = $createdByAgentID;
 
         return $self;
     }

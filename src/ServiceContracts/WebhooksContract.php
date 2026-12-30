@@ -118,6 +118,7 @@ interface WebhooksContract
      * @api
      *
      * @param string|null $agentID query param: Only the webhooks of this Sent agent
+     * @param string|null $createdByAgentID Query param: Only webhooks this agent created. Use `none` for webhooks no agent created.
      * @param bool|null $isActive Query param
      * @param int $page Query param
      * @param int $pageSize Query param
@@ -131,6 +132,7 @@ interface WebhooksContract
      */
     public function list(
         ?string $agentID = null,
+        ?string $createdByAgentID = null,
         ?bool $isActive = null,
         ?int $page = null,
         ?int $pageSize = null,

@@ -12,7 +12,7 @@ use SentDm\Core\Contracts\BaseModel;
 /**
  * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
  *
- * Retrieves all sender profiles within an organization, including brand information for each profile. Profiles represent different brands, departments, or use cases within an organization, each with their own messaging configuration.
+ * Retrieves all sender profiles within an organization, including brand information for each profile. Profiles represent different brands, departments, or use cases within an organization, each with their own messaging configuration. When authenticated as a specific sender profile, only that profile is returned.
  *
  * @deprecated
  * @see SentDm\Services\ProfilesService::list()
