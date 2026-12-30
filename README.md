@@ -13,7 +13,7 @@ The REST API documentation can be found on [docs.sent.dm](https://docs.sent.dm).
 <!-- x-release-please-start-version -->
 
 ```
-composer require "sentdm/sent-dm-php 0.52.0"
+composer require "sentdm/sent-dm-php 0.53.0"
 ```
 
 <!-- x-release-please-end -->
@@ -45,10 +45,10 @@ var_dump($messageSendResponse->data);
 
 ### Value Objects
 
-It is recommended to use the static `with` constructor `TemplateBodyContent::with(template: 'template', ...)`
+It is recommended to use the static `with` constructor `StlDocument::with(body: 'x', ...)`
 and named parameters to initialize value objects.
 
-However, builders are also provided `(new TemplateBodyContent)->withTemplate('template')`.
+However, builders are also provided `(new StlDocument)->withBody('x')`.
 
 ### Pagination
 

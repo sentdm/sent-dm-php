@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use SentDm\Client;
 use SentDm\Core\Util;
 use SentDm\Templates\APIResponseTemplate;
-use SentDm\Templates\TemplatesList\Template;
+use SentDm\Templates\TemplateListItem;
 use SentDm\TemplatesPage;
 use Tests\UnsupportedMockTests;
 
@@ -87,7 +87,7 @@ final class TemplatesTest extends TestCase
 
         if ($item = $page->getItems()[0] ?? null) {
             // @phpstan-ignore-next-line method.alreadyNarrowedType
-            $this->assertInstanceOf(Template::class, $item);
+            $this->assertInstanceOf(TemplateListItem::class, $item);
         }
     }
 

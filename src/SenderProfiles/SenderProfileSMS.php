@@ -98,8 +98,8 @@ final class SenderProfileSMS implements BaseModel
 
     /**
      * The sender's identity, where the caller chooses it rather than the carrier assigning it. Required
-     * when number_type is ALPHANUMERIC; omit for carrier-assigned types and one is
-     * provisioned.
+     * when number_type is ALPHANUMERIC, with at least one letter; omit for carrier-assigned
+     * types and one is provisioned. A number is refused: a new profile holds none.
      */
     #[Optional('sender_value', nullable: true)]
     public ?string $senderValue;
@@ -228,8 +228,8 @@ final class SenderProfileSMS implements BaseModel
 
     /**
      * The sender's identity, where the caller chooses it rather than the carrier assigning it. Required
-     * when number_type is ALPHANUMERIC; omit for carrier-assigned types and one is
-     * provisioned.
+     * when number_type is ALPHANUMERIC, with at least one letter; omit for carrier-assigned
+     * types and one is provisioned. A number is refused: a new profile holds none.
      */
     public function withSenderValue(?string $senderValue): self
     {

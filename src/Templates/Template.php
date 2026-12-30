@@ -8,28 +8,28 @@ use SentDm\Core\Attributes\Optional;
 use SentDm\Core\Attributes\Required;
 use SentDm\Core\Concerns\SdkModel;
 use SentDm\Core\Contracts\BaseModel;
-use SentDm\Templates\Template\Definition;
-use SentDm\Templates\Template\Version;
 
 /**
  * Template response for v3 API.
  *
- * @phpstan-import-type DefinitionVariants from \SentDm\Templates\Template\Definition
- * @phpstan-import-type DefinitionShape from \SentDm\Templates\Template\Definition
- * @phpstan-import-type VersionShape from \SentDm\Templates\Template\Version
+ * @phpstan-import-type AnyTemplateDefinitionVariants from \SentDm\Templates\AnyTemplateDefinition
+ * @phpstan-import-type AnyTemplateDefinitionShape from \SentDm\Templates\AnyTemplateDefinition
+ * @phpstan-import-type TemplateVersionShape from \SentDm\Templates\TemplateVersion
  *
  * @phpstan-type TemplateShape = array{
  *   customerID: string,
  *   id?: string|null,
  *   autoReplyAction?: string|null,
  *   autoReplyChannel?: string|null,
+ *   autoReplyKeywords?: list<string>|null,
  *   autoReplyNumberType?: string|null,
  *   autoReplySender?: string|null,
  *   category?: string|null,
  *   channels?: list<string>|null,
  *   contentFormat?: string|null,
  *   createdAt?: \DateTimeInterface|null,
- *   definition?: DefinitionShape|null,
+ *   createdByAgentID?: string|null,
+ *   definition?: AnyTemplateDefinitionShape|null,
  *   isPublished?: bool|null,
  *   language?: string|null,
  *   name?: string|null,
@@ -37,7 +37,7 @@ use SentDm\Templates\Template\Version;
  *   status?: string|null,
  *   updatedAt?: \DateTimeInterface|null,
  *   variables?: list<string>|null,
- *   versions?: list<Version|VersionShape>|null,
+ *   versions?: list<TemplateVersion|TemplateVersionShape>|null,
  * }
  */
 final class Template implements BaseModel
@@ -77,10 +77,19 @@ final class Template implements BaseModel
     /**
      * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
      * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one
-     * of the account's own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+     * of the account's own numbers. All absent: the whole account. Set when the auto-reply is created, and fixed after.
      */
     #[Optional('auto_reply_channel', nullable: true)]
     public ?string $autoReplyChannel;
+
+    /**
+     * The words that trigger the auto-reply, in upper case. Omitted for an ordinary template, like
+     * auto_reply_action.
+     *
+     * @var list<string>|null $autoReplyKeywords
+     */
+    #[Optional('auto_reply_keywords', list: 'string', nullable: true)]
+    public ?array $autoReplyKeywords;
 
     #[Optional('auto_reply_number_type', nullable: true)]
     public ?string $autoReplyNumberType;
@@ -127,15 +136,20 @@ final class Template implements BaseModel
     public ?\DateTimeInterface $createdAt;
 
     /**
-     * What the template sends, in the shape a create or an update takes, so a caller can read what the template says
-     * before it sends it. For a template written as content (STL), the document of the newest version some channel sends,
-     * null while none does. versions on GET /v3/templates/{id} has each version's, and says which one a
-     * channel sends.
-     *
-     * @var DefinitionVariants|null $definition
+     * The agent that created this template, or null when every agent of the account can use it. Read-only: set by
+     * Sent when a deployed agent, or the Composer for the agent it builds, creates the template, and never changed
+     * afterwards.
      */
-    #[Optional(union: Definition::class, nullable: true)]
-    public mixed $definition;
+    #[Optional('created_by_agent_id', nullable: true)]
+    public ?string $createdByAgentID;
+
+    /**
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
+     *
+     * @var AnyTemplateDefinitionVariants|null $definition
+     */
+    #[Optional(nullable: true)]
+    public TemplateDefinition|StlDocument|null $definition;
 
     /**
      * Whether the template is published and active.
@@ -193,9 +207,9 @@ final class Template implements BaseModel
      * draft when it was not submitted or was edited since. GET /v3/templates/{id}?version= lists that version alone.
      * A legacy template keeps no earlier versions, so it lists one, number 1: the template as it is now.
      *
-     * @var list<Version>|null $versions
+     * @var list<TemplateVersion>|null $versions
      */
-    #[Optional(list: Version::class)]
+    #[Optional(list: TemplateVersion::class)]
     public ?array $versions;
 
     /**
@@ -222,23 +236,26 @@ final class Template implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param list<string>|null $autoReplyKeywords
      * @param list<string>|null $channels
-     * @param DefinitionShape|null $definition
+     * @param AnyTemplateDefinitionShape|null $definition
      * @param list<string>|null $variables
-     * @param list<Version|VersionShape>|null $versions
+     * @param list<TemplateVersion|TemplateVersionShape>|null $versions
      */
     public static function with(
         string $customerID,
         ?string $id = null,
         ?string $autoReplyAction = null,
         ?string $autoReplyChannel = null,
+        ?array $autoReplyKeywords = null,
         ?string $autoReplyNumberType = null,
         ?string $autoReplySender = null,
         ?string $category = null,
         ?array $channels = null,
         ?string $contentFormat = null,
         ?\DateTimeInterface $createdAt = null,
-        mixed $definition = null,
+        ?string $createdByAgentID = null,
+        TemplateDefinition|array|StlDocument|null $definition = null,
         ?bool $isPublished = null,
         ?string $language = null,
         ?string $name = null,
@@ -255,12 +272,14 @@ final class Template implements BaseModel
         null !== $id && $self['id'] = $id;
         null !== $autoReplyAction && $self['autoReplyAction'] = $autoReplyAction;
         null !== $autoReplyChannel && $self['autoReplyChannel'] = $autoReplyChannel;
+        null !== $autoReplyKeywords && $self['autoReplyKeywords'] = $autoReplyKeywords;
         null !== $autoReplyNumberType && $self['autoReplyNumberType'] = $autoReplyNumberType;
         null !== $autoReplySender && $self['autoReplySender'] = $autoReplySender;
         null !== $category && $self['category'] = $category;
         null !== $channels && $self['channels'] = $channels;
         null !== $contentFormat && $self['contentFormat'] = $contentFormat;
         null !== $createdAt && $self['createdAt'] = $createdAt;
+        null !== $createdByAgentID && $self['createdByAgentID'] = $createdByAgentID;
         null !== $definition && $self['definition'] = $definition;
         null !== $isPublished && $self['isPublished'] = $isPublished;
         null !== $language && $self['language'] = $language;
@@ -321,12 +340,26 @@ final class Template implements BaseModel
     /**
      * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
      * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one
-     * of the account's own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+     * of the account's own numbers. All absent: the whole account. Set when the auto-reply is created, and fixed after.
      */
     public function withAutoReplyChannel(?string $autoReplyChannel): self
     {
         $self = clone $this;
         $self['autoReplyChannel'] = $autoReplyChannel;
+
+        return $self;
+    }
+
+    /**
+     * The words that trigger the auto-reply, in upper case. Omitted for an ordinary template, like
+     * auto_reply_action.
+     *
+     * @param list<string>|null $autoReplyKeywords
+     */
+    public function withAutoReplyKeywords(?array $autoReplyKeywords): self
+    {
+        $self = clone $this;
+        $self['autoReplyKeywords'] = $autoReplyKeywords;
 
         return $self;
     }
@@ -406,15 +439,26 @@ final class Template implements BaseModel
     }
 
     /**
-     * What the template sends, in the shape a create or an update takes, so a caller can read what the template says
-     * before it sends it. For a template written as content (STL), the document of the newest version some channel sends,
-     * null while none does. versions on GET /v3/templates/{id} has each version's, and says which one a
-     * channel sends.
-     *
-     * @param DefinitionShape|null $definition
+     * The agent that created this template, or null when every agent of the account can use it. Read-only: set by
+     * Sent when a deployed agent, or the Composer for the agent it builds, creates the template, and never changed
+     * afterwards.
      */
-    public function withDefinition(mixed $definition): self
+    public function withCreatedByAgentID(?string $createdByAgentID): self
     {
+        $self = clone $this;
+        $self['createdByAgentID'] = $createdByAgentID;
+
+        return $self;
+    }
+
+    /**
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
+     *
+     * @param AnyTemplateDefinitionShape|null $definition
+     */
+    public function withDefinition(
+        TemplateDefinition|array|StlDocument|null $definition
+    ): self {
         $self = clone $this;
         $self['definition'] = $definition;
 
@@ -512,7 +556,7 @@ final class Template implements BaseModel
      * draft when it was not submitted or was edited since. GET /v3/templates/{id}?version= lists that version alone.
      * A legacy template keeps no earlier versions, so it lists one, number 1: the template as it is now.
      *
-     * @param list<Version|VersionShape> $versions
+     * @param list<TemplateVersion|TemplateVersionShape> $versions
      */
     public function withVersions(array $versions): self
     {

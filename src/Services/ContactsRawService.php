@@ -172,10 +172,11 @@ final class ContactsRawService implements ContactsRawContract
     /**
      * @api
      *
-     * Lists contacts by search term and channel. A nonblank `phone` selects a single contact instead, bypassing those filters and paging. An unmatched phone returns 404.
+     * Lists contacts by search term, channel and the agent that created them. A nonblank `phone` selects a single contact instead, bypassing those filters and paging. An unmatched phone returns 404.
      *
      * @param array{
      *   channel?: string|null,
+     *   createdByAgentID?: string|null,
      *   page?: int,
      *   pageSize?: int,
      *   phone?: string|null,
@@ -197,7 +198,7 @@ final class ContactsRawService implements ContactsRawContract
             $requestOptions,
         );
         $query_params = array_flip(
-            ['channel', 'page', 'pageSize', 'phone', 'search']
+            ['channel', 'createdByAgentID', 'page', 'pageSize', 'phone', 'search']
         );
 
         /** @var array<string,string> */
@@ -209,7 +210,9 @@ final class ContactsRawService implements ContactsRawContract
             path: 'v3/contacts',
             query: Util::array_transform_keys(
                 array_intersect_key($parsed, $query_params),
-                ['pageSize' => 'page_size']
+                [
+                    'createdByAgentID' => 'created_by_agent_id', 'pageSize' => 'page_size',
+                ],
             ),
             headers: Util::array_transform_keys(
                 $header_params,

@@ -10,9 +10,9 @@ use SentDm\RequestOptions;
 use SentDm\Templates\APIResponseTemplate;
 use SentDm\Templates\TemplateCreateParams;
 use SentDm\Templates\TemplateDeleteParams;
+use SentDm\Templates\TemplateListItem;
 use SentDm\Templates\TemplateListParams;
 use SentDm\Templates\TemplateRetrieveParams;
-use SentDm\Templates\TemplatesList\Template;
 use SentDm\Templates\TemplateUpdateParams;
 use SentDm\TemplatesPage;
 
@@ -76,7 +76,7 @@ interface TemplatesRawContract
      * @param array<string,mixed>|TemplateListParams $params
      * @param RequestOpts|null $requestOptions
      *
-     * @return BaseResponse<TemplatesPage<Template>>
+     * @return BaseResponse<TemplatesPage<TemplateListItem>>
      *
      * @throws APIException
      */

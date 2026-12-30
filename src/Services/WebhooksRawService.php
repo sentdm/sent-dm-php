@@ -200,6 +200,7 @@ final class WebhooksRawService implements WebhooksRawContract
      *
      * @param array{
      *   agentID?: string|null,
+     *   createdByAgentID?: string|null,
      *   isActive?: bool|null,
      *   page?: int,
      *   pageSize?: int,
@@ -221,7 +222,7 @@ final class WebhooksRawService implements WebhooksRawContract
             $requestOptions,
         );
         $query_params = array_flip(
-            ['agentID', 'isActive', 'page', 'pageSize', 'search']
+            ['agentID', 'createdByAgentID', 'isActive', 'page', 'pageSize', 'search']
         );
 
         /** @var array<string,string> */
@@ -235,6 +236,7 @@ final class WebhooksRawService implements WebhooksRawContract
                 array_intersect_key($parsed, $query_params),
                 [
                     'agentID' => 'agent_id',
+                    'createdByAgentID' => 'created_by_agent_id',
                     'isActive' => 'is_active',
                     'pageSize' => 'page_size',
                 ],

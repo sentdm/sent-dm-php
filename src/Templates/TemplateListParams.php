@@ -10,12 +10,13 @@ use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Retrieves a paginated list of message templates for the authenticated customer. Supports filtering by status, category, and search term. Each template's `channel_statuses` says where it stands on each channel it was submitted for; `definition` is what the template sends now, null for a template written as content (STL) until a version is approved. `GET /v3/templates/{id}` has its versions and their content.
+ * Retrieves a paginated list of message templates for the authenticated customer. Supports filtering by status, category, and search term. Each template's `channel_statuses` says where it stands on each channel it was submitted for; `definition` is what the template sends now, null for a template written as content (STL) until a version is approved. `GET /v3/templates/{id}` has its versions and their content. `created_by_agent_id` lists the templates one agent created; `created_by_agent_id=none` lists the templates no agent created. Every caller, a deployed agent included, lists and can use every template of its account; the filter only narrows the list.
  *
  * @see SentDm\Services\TemplatesService::list()
  *
  * @phpstan-type TemplateListParamsShape = array{
  *   category?: string|null,
+ *   createdByAgentID?: string|null,
  *   isWelcomePlayground?: bool|null,
  *   page?: int|null,
  *   pageSize?: int|null,
@@ -35,6 +36,13 @@ final class TemplateListParams implements BaseModel
      */
     #[Optional(nullable: true)]
     public ?string $category;
+
+    /**
+     * Optional creator filter: an agent id lists the templates that agent created; `none` lists the templates no agent
+     * created, which every agent of the account can use.
+     */
+    #[Optional(nullable: true)]
+    public ?string $createdByAgentID;
 
     /**
      * Accepted and ignored. It used to filter on the welcome-playground marker inside a template's LOB
@@ -84,6 +92,7 @@ final class TemplateListParams implements BaseModel
      */
     public static function with(
         ?string $category = null,
+        ?string $createdByAgentID = null,
         ?bool $isWelcomePlayground = null,
         ?int $page = null,
         ?int $pageSize = null,
@@ -94,6 +103,7 @@ final class TemplateListParams implements BaseModel
         $self = new self;
 
         null !== $category && $self['category'] = $category;
+        null !== $createdByAgentID && $self['createdByAgentID'] = $createdByAgentID;
         null !== $isWelcomePlayground && $self['isWelcomePlayground'] = $isWelcomePlayground;
         null !== $page && $self['page'] = $page;
         null !== $pageSize && $self['pageSize'] = $pageSize;
@@ -111,6 +121,18 @@ final class TemplateListParams implements BaseModel
     {
         $self = clone $this;
         $self['category'] = $category;
+
+        return $self;
+    }
+
+    /**
+     * Optional creator filter: an agent id lists the templates that agent created; `none` lists the templates no agent
+     * created, which every agent of the account can use.
+     */
+    public function withCreatedByAgentID(?string $createdByAgentID): self
+    {
+        $self = clone $this;
+        $self['createdByAgentID'] = $createdByAgentID;
 
         return $self;
     }
