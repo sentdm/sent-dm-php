@@ -199,6 +199,7 @@ final class WebhooksService implements WebhooksContract
      * Retrieves a paginated list of webhooks for the authenticated customer.
      *
      * @param string|null $agentID query param: Only the webhooks of this Sent agent
+     * @param string|null $createdByAgentID Query param: Only webhooks this agent created. Use `none` for webhooks no agent created.
      * @param bool|null $isActive Query param
      * @param int $page Query param
      * @param int $pageSize Query param
@@ -212,6 +213,7 @@ final class WebhooksService implements WebhooksContract
      */
     public function list(
         ?string $agentID = null,
+        ?string $createdByAgentID = null,
         ?bool $isActive = null,
         ?int $page = null,
         ?int $pageSize = null,
@@ -222,6 +224,7 @@ final class WebhooksService implements WebhooksContract
         $params = Util::removeNulls(
             [
                 'agentID' => $agentID,
+                'createdByAgentID' => $createdByAgentID,
                 'isActive' => $isActive,
                 'page' => $page,
                 'pageSize' => $pageSize,

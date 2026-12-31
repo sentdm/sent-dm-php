@@ -78,6 +78,7 @@ interface ContactsContract
      * @api
      *
      * @param string|null $channel Query param: Optional channel filter (sms, whatsapp)
+     * @param string|null $createdByAgentID Query param: Only contacts this agent created. Use `none` for contacts with no agent recorded.
      * @param int $page Query param: Page number (1-indexed)
      * @param int $pageSize Query param: Number of items per page
      * @param string|null $phone Query param: Optional phone number filter (alternative to list view)
@@ -91,6 +92,7 @@ interface ContactsContract
      */
     public function list(
         ?string $channel = null,
+        ?string $createdByAgentID = null,
         ?int $page = null,
         ?int $pageSize = null,
         ?string $phone = null,

@@ -10,12 +10,13 @@ use SentDm\Core\Concerns\SdkParams;
 use SentDm\Core\Contracts\BaseModel;
 
 /**
- * Lists contacts by search term and channel. A nonblank `phone` selects a single contact instead, bypassing those filters and paging. An unmatched phone returns 404.
+ * Lists contacts by search term, channel and the agent that created them. A nonblank `phone` selects a single contact instead, bypassing those filters and paging. An unmatched phone returns 404.
  *
  * @see SentDm\Services\ContactsService::list()
  *
  * @phpstan-type ContactListParamsShape = array{
  *   channel?: string|null,
+ *   createdByAgentID?: string|null,
  *   page?: int|null,
  *   pageSize?: int|null,
  *   phone?: string|null,
@@ -34,6 +35,12 @@ final class ContactListParams implements BaseModel
      */
     #[Optional(nullable: true)]
     public ?string $channel;
+
+    /**
+     * Only contacts this agent created. Use `none` for contacts with no agent recorded.
+     */
+    #[Optional(nullable: true)]
+    public ?string $createdByAgentID;
 
     /**
      * Page number (1-indexed).
@@ -74,6 +81,7 @@ final class ContactListParams implements BaseModel
      */
     public static function with(
         ?string $channel = null,
+        ?string $createdByAgentID = null,
         ?int $page = null,
         ?int $pageSize = null,
         ?string $phone = null,
@@ -83,6 +91,7 @@ final class ContactListParams implements BaseModel
         $self = new self;
 
         null !== $channel && $self['channel'] = $channel;
+        null !== $createdByAgentID && $self['createdByAgentID'] = $createdByAgentID;
         null !== $page && $self['page'] = $page;
         null !== $pageSize && $self['pageSize'] = $pageSize;
         null !== $phone && $self['phone'] = $phone;
@@ -99,6 +108,17 @@ final class ContactListParams implements BaseModel
     {
         $self = clone $this;
         $self['channel'] = $channel;
+
+        return $self;
+    }
+
+    /**
+     * Only contacts this agent created. Use `none` for contacts with no agent recorded.
+     */
+    public function withCreatedByAgentID(?string $createdByAgentID): self
+    {
+        $self = clone $this;
+        $self['createdByAgentID'] = $createdByAgentID;
 
         return $self;
     }

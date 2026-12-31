@@ -153,7 +153,8 @@ final class SMSCreateParams implements BaseModel
 
     /**
      * The sender's identity where the caller chooses it. Required when number_type is
-     * ALPHANUMERIC; optional for carrier-assigned types, which are procured afterwards.
+     * ALPHANUMERIC, with at least one letter; optional for carrier-assigned types, which are procured
+     * afterwards. A number is accepted only when this account already holds it.
      */
     #[Optional('sender_value', nullable: true)]
     public ?string $senderValue;
@@ -330,7 +331,8 @@ final class SMSCreateParams implements BaseModel
 
     /**
      * The sender's identity where the caller chooses it. Required when number_type is
-     * ALPHANUMERIC; optional for carrier-assigned types, which are procured afterwards.
+     * ALPHANUMERIC, with at least one letter; optional for carrier-assigned types, which are procured
+     * afterwards. A number is accepted only when this account already holds it.
      */
     public function withSenderValue(?string $senderValue): self
     {

@@ -62,7 +62,8 @@ interface SMSContract
      * available when the profile inherits the organization's campaign. The sum of all quantities must not exceed 49.
      * @param bool $sandbox Body param: Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      * @param string|null $senderValue Body param: The sender's identity where the caller chooses it. Required when number_type is
-     * ALPHANUMERIC; optional for carrier-assigned types, which are procured afterwards.
+     * ALPHANUMERIC, with at least one letter; optional for carrier-assigned types, which are procured
+     * afterwards. A number is accepted only when this account already holds it.
      * @param string $idempotencyKey Header param: Use a fresh key per operation. Use 1–255 letters, decimal digits, hyphens or underscores (ASCII recommended; the server also accepts Unicode letters and decimal digits in a single UTF-16 unit). Other keys are ignored. Eligible stored successes replay for 24 hours; see Idempotency.
      * @param string $xProfileID Header param: An organization can select one of its profiles. The caller's own UUID leaves scope unchanged. A profile key cannot select another account.
      * @param RequestOpts|null $requestOptions
