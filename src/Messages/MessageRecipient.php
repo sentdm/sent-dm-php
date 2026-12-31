@@ -24,7 +24,7 @@ final class MessageRecipient implements BaseModel
     use SdkModel;
 
     /**
-     * Body preview when available. Automatic routing can show an SMS preview before the final channel is selected. Simulated recipients can omit it.
+     * Body preview when available. Automatic routing can show an SMS preview before the final channel is selected. A preview longer than 4,096 characters is cut there. Simulated recipients can omit it.
      */
     #[Optional(nullable: true)]
     public ?string $body;
@@ -74,7 +74,7 @@ final class MessageRecipient implements BaseModel
     }
 
     /**
-     * Body preview when available. Automatic routing can show an SMS preview before the final channel is selected. Simulated recipients can omit it.
+     * Body preview when available. Automatic routing can show an SMS preview before the final channel is selected. A preview longer than 4,096 characters is cut there. Simulated recipients can omit it.
      */
     public function withBody(?string $body): self
     {

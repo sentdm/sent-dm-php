@@ -14,6 +14,7 @@ use SentDm\Core\Contracts\BaseModel;
  * @phpstan-type TemplateChannelStatusShape = array{
  *   channel?: string|null,
  *   reason?: string|null,
+ *   reviewer?: string|null,
  *   status?: string|null,
  *   updatedAt?: \DateTimeInterface|null,
  * }
@@ -34,6 +35,13 @@ final class TemplateChannelStatus implements BaseModel
      */
     #[Optional(nullable: true)]
     public ?string $reason;
+
+    /**
+     * Who a channel in review is waiting on: meta once it was submitted to Meta, or sent for Sent's own
+     * review. Null for a channel not in review, and for WhatsApp while it was not submitted to Meta.
+     */
+    #[Optional(nullable: true)]
+    public ?string $reviewer;
 
     /**
      * APPROVED while the channel sends the template. Otherwise where its review stands: PENDING while it is in review,
@@ -62,6 +70,7 @@ final class TemplateChannelStatus implements BaseModel
     public static function with(
         ?string $channel = null,
         ?string $reason = null,
+        ?string $reviewer = null,
         ?string $status = null,
         ?\DateTimeInterface $updatedAt = null,
     ): self {
@@ -69,6 +78,7 @@ final class TemplateChannelStatus implements BaseModel
 
         null !== $channel && $self['channel'] = $channel;
         null !== $reason && $self['reason'] = $reason;
+        null !== $reviewer && $self['reviewer'] = $reviewer;
         null !== $status && $self['status'] = $status;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
 
@@ -93,6 +103,18 @@ final class TemplateChannelStatus implements BaseModel
     {
         $self = clone $this;
         $self['reason'] = $reason;
+
+        return $self;
+    }
+
+    /**
+     * Who a channel in review is waiting on: meta once it was submitted to Meta, or sent for Sent's own
+     * review. Null for a channel not in review, and for WhatsApp while it was not submitted to Meta.
+     */
+    public function withReviewer(?string $reviewer): self
+    {
+        $self = clone $this;
+        $self['reviewer'] = $reviewer;
 
         return $self;
     }

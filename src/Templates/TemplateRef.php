@@ -36,7 +36,7 @@ final class TemplateRef implements BaseModel
     public ?string $name;
 
     /**
-     * Values by variable name. Omit or leave blank to use a configured default. Missing media slots are required only when all resolved channels are WhatsApp.
+     * Values by variable name. Omit or leave blank to use a configured default. Missing media slots are required only when all resolved channels are WhatsApp. At most 100 values of up to 4,096 characters each, and 32,768 characters over all names and values. A value is inserted as it is: a placeholder written inside one is sent as text.
      *
      * @var array<string,string>|null $parameters
      */
@@ -100,7 +100,7 @@ final class TemplateRef implements BaseModel
     }
 
     /**
-     * Values by variable name. Omit or leave blank to use a configured default. Missing media slots are required only when all resolved channels are WhatsApp.
+     * Values by variable name. Omit or leave blank to use a configured default. Missing media slots are required only when all resolved channels are WhatsApp. At most 100 values of up to 4,096 characters each, and 32,768 characters over all names and values. A value is inserted as it is: a placeholder written inside one is sent as text.
      *
      * @param array<string,string>|null $parameters
      */

@@ -141,9 +141,10 @@ final class ContactsService implements ContactsContract
     /**
      * @api
      *
-     * Lists contacts by search term and channel. A nonblank `phone` selects a single contact instead, bypassing those filters and paging. An unmatched phone returns 404.
+     * Lists contacts by search term, channel and the agent that created them. A nonblank `phone` selects a single contact instead, bypassing those filters and paging. An unmatched phone returns 404.
      *
      * @param string|null $channel Query param: Optional channel filter (sms, whatsapp)
+     * @param string|null $createdByAgentID Query param: Only contacts this agent created. Use `none` for contacts with no agent recorded.
      * @param int $page Query param: Page number (1-indexed)
      * @param int $pageSize Query param: Number of items per page
      * @param string|null $phone Query param: Optional phone number filter (alternative to list view)
@@ -157,6 +158,7 @@ final class ContactsService implements ContactsContract
      */
     public function list(
         ?string $channel = null,
+        ?string $createdByAgentID = null,
         ?int $page = null,
         ?int $pageSize = null,
         ?string $phone = null,
@@ -167,6 +169,7 @@ final class ContactsService implements ContactsContract
         $params = Util::removeNulls(
             [
                 'channel' => $channel,
+                'createdByAgentID' => $createdByAgentID,
                 'page' => $page,
                 'pageSize' => $pageSize,
                 'phone' => $phone,

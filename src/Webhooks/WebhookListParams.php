@@ -16,6 +16,7 @@ use SentDm\Core\Contracts\BaseModel;
  *
  * @phpstan-type WebhookListParamsShape = array{
  *   agentID?: string|null,
+ *   createdByAgentID?: string|null,
  *   isActive?: bool|null,
  *   page?: int|null,
  *   pageSize?: int|null,
@@ -34,6 +35,12 @@ final class WebhookListParams implements BaseModel
      */
     #[Optional(nullable: true)]
     public ?string $agentID;
+
+    /**
+     * Only webhooks this agent created. Use `none` for webhooks no agent created.
+     */
+    #[Optional(nullable: true)]
+    public ?string $createdByAgentID;
 
     #[Optional(nullable: true)]
     public ?bool $isActive;
@@ -62,6 +69,7 @@ final class WebhookListParams implements BaseModel
      */
     public static function with(
         ?string $agentID = null,
+        ?string $createdByAgentID = null,
         ?bool $isActive = null,
         ?int $page = null,
         ?int $pageSize = null,
@@ -71,6 +79,7 @@ final class WebhookListParams implements BaseModel
         $self = new self;
 
         null !== $agentID && $self['agentID'] = $agentID;
+        null !== $createdByAgentID && $self['createdByAgentID'] = $createdByAgentID;
         null !== $isActive && $self['isActive'] = $isActive;
         null !== $page && $self['page'] = $page;
         null !== $pageSize && $self['pageSize'] = $pageSize;
@@ -87,6 +96,17 @@ final class WebhookListParams implements BaseModel
     {
         $self = clone $this;
         $self['agentID'] = $agentID;
+
+        return $self;
+    }
+
+    /**
+     * Only webhooks this agent created. Use `none` for webhooks no agent created.
+     */
+    public function withCreatedByAgentID(?string $createdByAgentID): self
+    {
+        $self = clone $this;
+        $self['createdByAgentID'] = $createdByAgentID;
 
         return $self;
     }

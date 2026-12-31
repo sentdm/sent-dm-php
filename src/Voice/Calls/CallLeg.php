@@ -43,13 +43,13 @@ final class CallLeg implements BaseModel
     public ?string $currency;
 
     /**
-     * inbound for the caller's leg to your number, outbound for a leg placed on your behalf.
+     * inbound for the caller's leg (to your number, or from your app user on a call to a phone), outbound for a leg placed on your behalf.
      */
     #[Optional]
     public ?string $direction;
 
     /**
-     * The phone number the leg reached, in E.164 format: your number for the inbound leg, the number dialed for an outbound one. Null for a leg to one of your app users or a room.
+     * The phone number the leg reached, in E.164 format: your number for the inbound leg, the number dialed for an outbound one. Null for a leg to or from one of your app users, or to a room.
      */
     #[Optional(nullable: true)]
     public ?string $number;
@@ -116,7 +116,7 @@ final class CallLeg implements BaseModel
     }
 
     /**
-     * inbound for the caller's leg to your number, outbound for a leg placed on your behalf.
+     * inbound for the caller's leg (to your number, or from your app user on a call to a phone), outbound for a leg placed on your behalf.
      */
     public function withDirection(string $direction): self
     {
@@ -127,7 +127,7 @@ final class CallLeg implements BaseModel
     }
 
     /**
-     * The phone number the leg reached, in E.164 format: your number for the inbound leg, the number dialed for an outbound one. Null for a leg to one of your app users or a room.
+     * The phone number the leg reached, in E.164 format: your number for the inbound leg, the number dialed for an outbound one. Null for a leg to or from one of your app users, or to a room.
      */
     public function withNumber(?string $number): self
     {

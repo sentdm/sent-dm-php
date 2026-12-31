@@ -18,6 +18,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   phoneNumberID?: string|null,
  *   reason?: string|null,
  *   reasonCode?: string|null,
+ *   senderID?: string|null,
  *   solutionID?: string|null,
  *   status?: null|Status|value-of<Status>,
  *   wabaID?: string|null,
@@ -57,6 +58,12 @@ final class WhatsappChannel implements BaseModel
     public ?string $reasonCode;
 
     /**
+     * The WhatsApp sender's UUID, usable in agent channels.sender_ids. Omitted where nothing is stored yet, as in a sandbox answer.
+     */
+    #[Optional('sender_id', nullable: true)]
+    public ?string $senderID;
+
+    /**
      * The organization's recorded solution for a shared account. Null for its own account.
      */
     #[Optional('solution_id', nullable: true)]
@@ -91,6 +98,7 @@ final class WhatsappChannel implements BaseModel
         ?string $phoneNumberID = null,
         ?string $reason = null,
         ?string $reasonCode = null,
+        ?string $senderID = null,
         ?string $solutionID = null,
         Status|string|null $status = null,
         ?string $wabaID = null,
@@ -101,6 +109,7 @@ final class WhatsappChannel implements BaseModel
         null !== $phoneNumberID && $self['phoneNumberID'] = $phoneNumberID;
         null !== $reason && $self['reason'] = $reason;
         null !== $reasonCode && $self['reasonCode'] = $reasonCode;
+        null !== $senderID && $self['senderID'] = $senderID;
         null !== $solutionID && $self['solutionID'] = $solutionID;
         null !== $status && $self['status'] = $status;
         null !== $wabaID && $self['wabaID'] = $wabaID;
@@ -152,6 +161,17 @@ final class WhatsappChannel implements BaseModel
     {
         $self = clone $this;
         $self['reasonCode'] = $reasonCode;
+
+        return $self;
+    }
+
+    /**
+     * The WhatsApp sender's UUID, usable in agent channels.sender_ids. Omitted where nothing is stored yet, as in a sandbox answer.
+     */
+    public function withSenderID(?string $senderID): self
+    {
+        $self = clone $this;
+        $self['senderID'] = $senderID;
 
         return $self;
     }

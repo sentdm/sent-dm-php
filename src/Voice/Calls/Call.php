@@ -61,7 +61,7 @@ final class Call implements BaseModel
     public ?\DateTimeInterface $answeredAt;
 
     /**
-     * The caller id shown on the phone leg, in E.164 format: the one your answer chose, or the owning number when it chose none. Null for a call with no phone leg.
+     * The caller id shown on the phone leg, in E.164 format: the one your answer chose, which may be the number that called, or the owning number when it chose none. Null for a call with no phone leg.
      */
     #[Optional('caller_id_used', nullable: true)]
     public ?string $callerIDUsed;
@@ -91,7 +91,7 @@ final class Call implements BaseModel
     public ?\DateTimeInterface $endedAt;
 
     /**
-     * Why the call did not complete: callback_timeout, invalid_answer, insufficient_balance, payment_method_missing, destination_blocked, callback_not_configured, concurrent_call_limit, rejected, no_answer, or for an agent call agent_busy or agent_unreachable. Null while the call is live, when it completed, and when it failed without a recorded reason.
+     * Why the call did not complete: callback_timeout, invalid_answer, insufficient_balance, payment_method_missing, destination_blocked, callback_not_configured, concurrent_call_limit, rejected, no_answer, or for an agent call agent_busy, agent_unreachable or caller_excluded (every agent on the number excludes the caller's country). Null while the call is live, when it completed, and when it failed without a recorded reason.
      */
     #[Optional('failure_reason', nullable: true)]
     public ?string $failureReason;
@@ -255,7 +255,7 @@ final class Call implements BaseModel
     }
 
     /**
-     * The caller id shown on the phone leg, in E.164 format: the one your answer chose, or the owning number when it chose none. Null for a call with no phone leg.
+     * The caller id shown on the phone leg, in E.164 format: the one your answer chose, which may be the number that called, or the owning number when it chose none. Null for a call with no phone leg.
      */
     public function withCallerIDUsed(?string $callerIDUsed): self
     {
@@ -310,7 +310,7 @@ final class Call implements BaseModel
     }
 
     /**
-     * Why the call did not complete: callback_timeout, invalid_answer, insufficient_balance, payment_method_missing, destination_blocked, callback_not_configured, concurrent_call_limit, rejected, no_answer, or for an agent call agent_busy or agent_unreachable. Null while the call is live, when it completed, and when it failed without a recorded reason.
+     * Why the call did not complete: callback_timeout, invalid_answer, insufficient_balance, payment_method_missing, destination_blocked, callback_not_configured, concurrent_call_limit, rejected, no_answer, or for an agent call agent_busy, agent_unreachable or caller_excluded (every agent on the number excludes the caller's country). Null while the call is live, when it completed, and when it failed without a recorded reason.
      */
     public function withFailureReason(?string $failureReason): self
     {

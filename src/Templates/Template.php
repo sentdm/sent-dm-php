@@ -21,12 +21,14 @@ use SentDm\Core\Contracts\BaseModel;
  *   id?: string|null,
  *   autoReplyAction?: string|null,
  *   autoReplyChannel?: string|null,
+ *   autoReplyKeywords?: list<string>|null,
  *   autoReplyNumberType?: string|null,
  *   autoReplySender?: string|null,
  *   category?: string|null,
  *   channels?: list<string>|null,
  *   contentFormat?: string|null,
  *   createdAt?: \DateTimeInterface|null,
+ *   createdByAgentID?: string|null,
  *   definition?: AnyTemplateDefinitionShape|null,
  *   isPublished?: bool|null,
  *   language?: string|null,
@@ -75,10 +77,19 @@ final class Template implements BaseModel
     /**
      * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
      * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one
-     * of the account's own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+     * of the account's own numbers. All absent: the whole account. Set when the auto-reply is created, and fixed after.
      */
     #[Optional('auto_reply_channel', nullable: true)]
     public ?string $autoReplyChannel;
+
+    /**
+     * The words that trigger the auto-reply, in upper case. Omitted for an ordinary template, like
+     * auto_reply_action.
+     *
+     * @var list<string>|null $autoReplyKeywords
+     */
+    #[Optional('auto_reply_keywords', list: 'string', nullable: true)]
+    public ?array $autoReplyKeywords;
 
     #[Optional('auto_reply_number_type', nullable: true)]
     public ?string $autoReplyNumberType;
@@ -123,6 +134,14 @@ final class Template implements BaseModel
      */
     #[Optional('created_at')]
     public ?\DateTimeInterface $createdAt;
+
+    /**
+     * The agent that created this template, or null when every agent of the account can use it. Read-only: set by
+     * Sent when a deployed agent, or the Composer for the agent it builds, creates the template, and never changed
+     * afterwards.
+     */
+    #[Optional('created_by_agent_id', nullable: true)]
+    public ?string $createdByAgentID;
 
     /**
      * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
@@ -217,6 +236,7 @@ final class Template implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param list<string>|null $autoReplyKeywords
      * @param list<string>|null $channels
      * @param AnyTemplateDefinitionShape|null $definition
      * @param list<string>|null $variables
@@ -227,12 +247,14 @@ final class Template implements BaseModel
         ?string $id = null,
         ?string $autoReplyAction = null,
         ?string $autoReplyChannel = null,
+        ?array $autoReplyKeywords = null,
         ?string $autoReplyNumberType = null,
         ?string $autoReplySender = null,
         ?string $category = null,
         ?array $channels = null,
         ?string $contentFormat = null,
         ?\DateTimeInterface $createdAt = null,
+        ?string $createdByAgentID = null,
         TemplateDefinition|array|StlDocument|null $definition = null,
         ?bool $isPublished = null,
         ?string $language = null,
@@ -250,12 +272,14 @@ final class Template implements BaseModel
         null !== $id && $self['id'] = $id;
         null !== $autoReplyAction && $self['autoReplyAction'] = $autoReplyAction;
         null !== $autoReplyChannel && $self['autoReplyChannel'] = $autoReplyChannel;
+        null !== $autoReplyKeywords && $self['autoReplyKeywords'] = $autoReplyKeywords;
         null !== $autoReplyNumberType && $self['autoReplyNumberType'] = $autoReplyNumberType;
         null !== $autoReplySender && $self['autoReplySender'] = $autoReplySender;
         null !== $category && $self['category'] = $category;
         null !== $channels && $self['channels'] = $channels;
         null !== $contentFormat && $self['contentFormat'] = $contentFormat;
         null !== $createdAt && $self['createdAt'] = $createdAt;
+        null !== $createdByAgentID && $self['createdByAgentID'] = $createdByAgentID;
         null !== $definition && $self['definition'] = $definition;
         null !== $isPublished && $self['isPublished'] = $isPublished;
         null !== $language && $self['language'] = $language;
@@ -316,12 +340,26 @@ final class Template implements BaseModel
     /**
      * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
      * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one
-     * of the account's own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+     * of the account's own numbers. All absent: the whole account. Set when the auto-reply is created, and fixed after.
      */
     public function withAutoReplyChannel(?string $autoReplyChannel): self
     {
         $self = clone $this;
         $self['autoReplyChannel'] = $autoReplyChannel;
+
+        return $self;
+    }
+
+    /**
+     * The words that trigger the auto-reply, in upper case. Omitted for an ordinary template, like
+     * auto_reply_action.
+     *
+     * @param list<string>|null $autoReplyKeywords
+     */
+    public function withAutoReplyKeywords(?array $autoReplyKeywords): self
+    {
+        $self = clone $this;
+        $self['autoReplyKeywords'] = $autoReplyKeywords;
 
         return $self;
     }
@@ -396,6 +434,19 @@ final class Template implements BaseModel
     {
         $self = clone $this;
         $self['createdAt'] = $createdAt;
+
+        return $self;
+    }
+
+    /**
+     * The agent that created this template, or null when every agent of the account can use it. Read-only: set by
+     * Sent when a deployed agent, or the Composer for the agent it builds, creates the template, and never changed
+     * afterwards.
+     */
+    public function withCreatedByAgentID(?string $createdByAgentID): self
+    {
+        $self = clone $this;
+        $self['createdByAgentID'] = $createdByAgentID;
 
         return $self;
     }

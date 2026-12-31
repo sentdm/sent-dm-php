@@ -17,6 +17,7 @@ use SentDm\Core\Conversion\ListOf;
  *   agentID?: string|null,
  *   consecutiveFailures?: int|null,
  *   createdAt?: \DateTimeInterface|null,
+ *   createdByAgentID?: string|null,
  *   customerID?: string|null,
  *   displayName?: string|null,
  *   endpointURL?: string|null,
@@ -56,6 +57,13 @@ final class WebhookResponse implements BaseModel
 
     #[Optional('created_at')]
     public ?\DateTimeInterface $createdAt;
+
+    /**
+     * The agent that created this webhook, or null when no agent did, which includes every webhook from before this
+     * was recorded. Read-only, and only a label: it does not limit the events the webhook receives.
+     */
+    #[Optional('created_by_agent_id', nullable: true)]
+    public ?string $createdByAgentID;
 
     /**
      * Customer that owns the webhook. An inherited webhook belongs to the organization,
@@ -145,6 +153,7 @@ final class WebhookResponse implements BaseModel
         ?string $agentID = null,
         ?int $consecutiveFailures = null,
         ?\DateTimeInterface $createdAt = null,
+        ?string $createdByAgentID = null,
         ?string $customerID = null,
         ?string $displayName = null,
         ?string $endpointURL = null,
@@ -167,6 +176,7 @@ final class WebhookResponse implements BaseModel
         null !== $agentID && $self['agentID'] = $agentID;
         null !== $consecutiveFailures && $self['consecutiveFailures'] = $consecutiveFailures;
         null !== $createdAt && $self['createdAt'] = $createdAt;
+        null !== $createdByAgentID && $self['createdByAgentID'] = $createdByAgentID;
         null !== $customerID && $self['customerID'] = $customerID;
         null !== $displayName && $self['displayName'] = $displayName;
         null !== $endpointURL && $self['endpointURL'] = $endpointURL;
@@ -220,6 +230,18 @@ final class WebhookResponse implements BaseModel
     {
         $self = clone $this;
         $self['createdAt'] = $createdAt;
+
+        return $self;
+    }
+
+    /**
+     * The agent that created this webhook, or null when no agent did, which includes every webhook from before this
+     * was recorded. Read-only, and only a label: it does not limit the events the webhook receives.
+     */
+    public function withCreatedByAgentID(?string $createdByAgentID): self
+    {
+        $self = clone $this;
+        $self['createdByAgentID'] = $createdByAgentID;
 
         return $self;
     }
