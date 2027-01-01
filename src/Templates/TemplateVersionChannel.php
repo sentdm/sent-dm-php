@@ -15,6 +15,7 @@ use SentDm\Core\Contracts\BaseModel;
  *   channel?: string|null,
  *   live?: bool|null,
  *   reason?: string|null,
+ *   reviewer?: string|null,
  *   status?: string|null,
  *   updatedAt?: \DateTimeInterface|null,
  * }
@@ -43,6 +44,13 @@ final class TemplateVersionChannel implements BaseModel
     public ?string $reason;
 
     /**
+     * Who a channel in review is waiting on: meta once it was submitted to Meta, or sent for Sent's own
+     * review. Null for a channel not in review, and for WhatsApp while it was not submitted to Meta.
+     */
+    #[Optional(nullable: true)]
+    public ?string $reviewer;
+
+    /**
      * PENDING, APPROVED, REJECTED, REVOKED when an approval was withdrawn, SUPERSEDED when a newer version replaced it
      * before a decision, or the state WhatsApp reports for the template (PAUSED, DISABLED, DELETED and the like).
      */
@@ -69,6 +77,7 @@ final class TemplateVersionChannel implements BaseModel
         ?string $channel = null,
         ?bool $live = null,
         ?string $reason = null,
+        ?string $reviewer = null,
         ?string $status = null,
         ?\DateTimeInterface $updatedAt = null,
     ): self {
@@ -77,6 +86,7 @@ final class TemplateVersionChannel implements BaseModel
         null !== $channel && $self['channel'] = $channel;
         null !== $live && $self['live'] = $live;
         null !== $reason && $self['reason'] = $reason;
+        null !== $reviewer && $self['reviewer'] = $reviewer;
         null !== $status && $self['status'] = $status;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
 
@@ -112,6 +122,18 @@ final class TemplateVersionChannel implements BaseModel
     {
         $self = clone $this;
         $self['reason'] = $reason;
+
+        return $self;
+    }
+
+    /**
+     * Who a channel in review is waiting on: meta once it was submitted to Meta, or sent for Sent's own
+     * review. Null for a channel not in review, and for WhatsApp while it was not submitted to Meta.
+     */
+    public function withReviewer(?string $reviewer): self
+    {
+        $self = clone $this;
+        $self['reviewer'] = $reviewer;
 
         return $self;
     }
